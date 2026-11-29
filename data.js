@@ -8681,7 +8681,7 @@ window.SF = {
       "name": "Abby",
       "shifts": [
        "",
-       "",
+       "3:30 Bar",
        "3:30 Bar",
        "Sup Server",
        "3:30 serve",
@@ -8693,7 +8693,7 @@ window.SF = {
       "name": "Allegra",
       "shifts": [
        "3:30 serve",
-       "3:30 Bar",
+       "",
        "3:30 serve",
        "3:30 serve",
        "",
@@ -8859,7 +8859,7 @@ window.SF = {
       "name": "Abby",
       "shifts": [
        "",
-       "3:30 Bar",
+       "",
        "3:30 Bar",
        "3:30 Bar",
        "3:30 serve",
@@ -8871,7 +8871,7 @@ window.SF = {
       "name": "Allegra",
       "shifts": [
        "3:30 serve",
-       "",
+       "3:30 Bar",
        "3:30 serve",
        "",
        "",
@@ -9186,10 +9186,10 @@ window.SF = {
     "coverage": [
      "MD (Sam on expo)",
      "Sup Server (Sully on MD)",
+     "3:30 serve",
      "",
      "",
-     "",
-     "",
+     "3:30 serve",
      ""
     ],
     "covNotes": [
@@ -9242,7 +9242,7 @@ window.SF = {
       "name": "Brittany",
       "shifts": [
        "",
-       "",
+       "3:30 serve",
        "",
        "",
        "",
@@ -9266,12 +9266,12 @@ window.SF = {
       "name": "Jackie",
       "shifts": [
        "Sup Server",
-       "3:30 serve",
-       "3:30 serve",
+       "",
+       "R/O",
        "",
        "",
-       "3:30 serve",
-       "3:30 serve"
+       "R/O",
+       ""
       ]
      },
      {
@@ -9331,7 +9331,7 @@ window.SF = {
        "",
        "",
        "",
-       ""
+       "3:30 serve"
       ]
      },
      {
@@ -20092,5 +20092,5 @@ window.SF = {
    }
   ]
  },
- "build": "1795983822"
+ "build": "1795983879"
 };

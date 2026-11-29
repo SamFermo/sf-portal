@@ -5809,10 +5809,10 @@
       "coverage": [
         "MD (Sam on expo)",
         "Sup Server (Sully on MD)",
+        "3:30 serve",
         "",
         "",
-        "",
-        "",
+        "3:30 serve",
         ""
       ],
       "covNotes": [
@@ -5853,7 +5853,7 @@
           "name": "Allegra",
           "shifts": [
             "3:30 serve",
-            "3:30 serve",
+            "",
             "3:30 serve",
             "",
             "",
@@ -5865,7 +5865,7 @@
           "name": "Brittany",
           "shifts": [
             "",
-            "",
+            "3:30 serve",
             "",
             "",
             "",
@@ -5877,24 +5877,24 @@
           "name": "Denise",
           "shifts": [
             "",
-            "R/O",
-            "R/O",
             "",
             "",
-            "R/O",
-            "R/O"
+            "",
+            "",
+            "3:30 serve",
+            ""
           ]
         },
         {
           "name": "Jackie",
           "shifts": [
             "Sup Server",
-            "3:30 serve",
-            "3:30 serve",
+            "",
+            "R/O",
             "",
             "",
-            "3:30 serve",
-            "3:30 serve"
+            "R/O",
+            ""
           ]
         },
         {
@@ -5942,7 +5942,7 @@
             "",
             "",
             "",
-            "3:30 serve"
+            ""
           ]
         },
         {
@@ -5954,7 +5954,7 @@
             "",
             "",
             "",
-            ""
+            "3:30 serve"
           ]
         },
         {
@@ -5962,10 +5962,10 @@
           "shifts": [
             "",
             "MD",
-            "3:30 serve",
+            "MD",
             "",
             "",
-            "3:30 serve",
+            "MD",
             ""
           ]
         }
