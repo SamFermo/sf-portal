@@ -1948,22 +1948,22 @@ window.SF = {
   },
   {
    "section": "Red",
-   "name": "Albino Rocca Langhe Nebbiolo DOC",
+   "name": "G.D. Vajra Langhe Nebbiolo DOC",
    "vintage": "2025",
-   "region": "Roero hills and Barbaresco, Piedmont, Italy",
+   "region": "Barolo, Langhe, Piedmont, Italy",
    "type": "red",
    "glass": "17",
-   "bottle": "70",
-   "grapes": "Mainly Nebbiolo, with a small share of Cabernet Franc",
-   "pour": "Tasting notes not yet confirmed for this bottling. As a Langhe Nebbiolo from a Barbaresco family, expect the grape's signature: red cherry and wild strawberry, rose and dried herbs, bright acidity and a firm but lighter tannic frame than the estate's Barbaresco.",
-   "producer": "Albino Rocca is a family estate in the village of Barbaresco itself, bottling since 1960 and now run by Angelo Rocca's daughters Daniela, Monica and Paola with Paola's husband Carlo Castellengo. About 18 hectares, 10 of them Nebbiolo, in the Ovello (Vigna Loreto), Ronchi and Montersino vineyards; farmed sustainably (SQNPI and Green Experience certified). This wine, which the estate calls Rosso di Rocca, is not young Barbaresco: the fruit comes mostly from Castagnito and Magliano Alfieri in the Roero hills, with a small part from Barbaresco. It replaced the G.D. Vajra Langhe Nebbiolo in October 2026, at $17 a glass and $70 a bottle.",
-   "winemaking": "Matured for several months in stainless steel, with none of the long cask aging of the estate's Barbaresco. We have no sheet specific to the 2025, so ask your lead before quoting exact percentages.",
+   "bottle": "75",
+   "grapes": "100% Nebbiolo",
+   "pour": "Bright, lighter-bodied Nebbiolo: red cherry, wild strawberry and pomegranate, rose, a little sage and licorice, crunchy acidity and fine, light tannins. It keeps opening up in the glass. Tasting notes come from earlier vintages; we have no sheet for the 2025 yet.",
+   "producer": "G.D. Vajra was founded in 1972 by Aldo Vaira in Vergne, the highest hamlet in the Barolo commune. Aldo farmed organically from 1971, among the first in Piedmont, and his children Giuseppe, Francesca and Isidoro now run the cellar, the business and the vineyards. The vineyards sit high, about 350 to 480 meters, which gives perfume and finesse over power. This wine comes from the estate's younger Nebbiolo vines and replaced the Albino Rocca in November 2026, at $17 a glass and $75 a bottle.",
+   "winemaking": "Picked in the early hours of the day, with a gentle, long maceration to keep the wine lifted. Aged roughly 8 to 14 months in older Slavonian oak casks, so there is no new-oak flavor. Ask your lead before quoting exact numbers for the 2025.",
    "has_notes": false,
    "specs": [],
    "pronguide": [
     {
-     "term": "Albino Rocca",
-     "pron": "al-BEE-noh ROK-kah"
+     "term": "Vajra",
+     "pron": "VAI-rah"
     },
     {
      "term": "Langhe",
@@ -1974,11 +1974,11 @@ window.SF = {
      "pron": "neb-BYOH-loh"
     },
     {
-     "term": "Barbaresco",
-     "pron": "bar-bah-RES-koh"
+     "term": "Barolo",
+     "pron": "bah-ROH-loh"
     }
    ],
-   "added": "2026-10-09"
+   "added": "2026-11-29"
   },
   {
    "section": "Red",
@@ -19206,14 +19206,14 @@ window.SF = {
     "name": "G.D. Vajra Langhe Nebbiolo 2025",
     "short": "Vajra Nebbiolo",
     "type": "Red",
-    "status": "cellar",
+    "status": "core-glass",
     "orderable": true,
     "replaces": "albino-rocca-langhe-nebbiolo",
     "vendor": "Winebow",
     "unit": 12,
     "rule": "pace",
     "cost": 17.25,
-    "usual": "Sam 2026-11-11: back in for the Albino Rocca. Abe quoted $17.25 (2025 vintage) 11/9, low until more land 11/16. Key keeps the old 2024 vintage (keys never change). The Nebbiolo Revel buttons still count off the Albino Rocca until it is poured out.",
+    "usual": "Sam 2026-11-29: on the list by the glass in place of the Albino Rocca, 17/75. Abe quoted $17.25 (2025 vintage) 11/9. Key keeps the old 2024 vintage (keys never change). Revel: GL Nebbiolo / Nebbiolo Btl. count off this key since 11/29.",
     "glass": 17,
     "bottle": 75
    },
@@ -19222,15 +19222,14 @@ window.SF = {
     "name": "Albino Rocca Langhe Nebbiolo 2025",
     "short": "Albino Rocca Nebbiolo",
     "type": "Red",
-    "status": "core-glass",
+    "status": "cellar",
     "vendor": "Elliot Bay",
-    "unit": 12,
-    "rule": "pace",
     "cost": 16.8,
     "usual": "maybe 2 cases, Nebbiolo can fly",
-    "hold": "switching to the Vajra from Abe (Sam 11/11); pour out what's left",
+    "hold": "Off the list 2026-11-29 (Sam: moved on to the Vajra; Vajra took the glass spot and the Nebbiolo Revel buttons). No reorder; any bottles left sell as a verbal.",
     "glass": 17,
-    "bottle": 70
+    "bottle": 70,
+    "phaseOut": true
    },
    {
     "key": "louis-armand-premier-cru-champagne",
@@ -19804,10 +19803,10 @@ window.SF = {
    "Corte Pavone Btl.": "corte-pavone-rosso-di-montalcino-2023",
    "Corte Pavone Btl": "corte-pavone-rosso-di-montalcino-2023",
    "Corte Pavone": "corte-pavone-rosso-di-montalcino-2023",
-   "GL Nebbiolo": "albino-rocca-langhe-nebbiolo",
-   "Nebbiolo Btl.": "albino-rocca-langhe-nebbiolo",
-   "Nebbiolo Btl": "albino-rocca-langhe-nebbiolo",
-   "Nebbiolo": "albino-rocca-langhe-nebbiolo",
+   "GL Nebbiolo": "g-d-vajra-langhe-nebbiolo-2024",
+   "Nebbiolo Btl.": "g-d-vajra-langhe-nebbiolo-2024",
+   "Nebbiolo Btl": "g-d-vajra-langhe-nebbiolo-2024",
+   "Nebbiolo": "g-d-vajra-langhe-nebbiolo-2024",
    "GL Champagne": "louis-armand-premier-cru-champagne",
    "Louis Armand Btl.": "louis-armand-premier-cru-champagne",
    "Louis Armand Btl": "louis-armand-premier-cru-champagne",
@@ -20093,5 +20092,5 @@ window.SF = {
    }
   ]
  },
- "build": "1795874801"
+ "build": "1795983822"
 };
