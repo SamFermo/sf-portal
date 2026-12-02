@@ -8684,7 +8684,7 @@ window.SF = {
        "3:30 Bar",
        "3:30 Bar",
        "Sup Server",
-       "3:30 serve",
+       "",
        "",
        ""
       ]
@@ -8732,7 +8732,7 @@ window.SF = {
        "3:30 serve",
        "3:30 serve",
        "3:30 serve",
-       "",
+       "3:30 serve",
        "",
        "3:30 serve"
       ]
@@ -9185,7 +9185,7 @@ window.SF = {
     ],
     "coverage": [
      "MD (Sam on expo)",
-     "Sup Server (Sully on MD)",
+     "",
      "3:30 serve",
      "",
      "",
@@ -9254,7 +9254,7 @@ window.SF = {
       "name": "Denise",
       "shifts": [
        "",
-       "",
+       "Sup Server",
        "",
        "",
        "",
@@ -18904,16 +18904,15 @@ window.SF = {
     "phone": "+13123718727",
     "email": "damianwinegroup@gmail.com",
     "cutoffDow": 3,
-    "cutoffTime": "16:00",
+    "cutoffTime": "16:30",
     "deliveryDow": 4,
-    "confirmed": false,
+    "confirmed": true,
     "minimum": {
      "usd": 350,
      "cases": 3
     },
-    "note": "Order before 4pm. $20 delivery fee below the minimum. Prosecco gets the 3-case price on any quantity. Ships from Grape Expectations' warehouse.",
-    "orderNote": "Please email me the invoice too.",
-    "orderPref": "Marsha has not said"
+    "note": "Delivers Tue-Fri, order by 4:30pm the day before (Marsha confirmed to Sam 12/1). Text orders. Emails invoices already. $350 or 3-case minimum, $20 delivery fee below it (Adrian's terms). Prosecco gets the 3-case price on any quantity. Ships from Grape Expectations' warehouse.",
+    "orderPref": "Text (Sam has ordered by text since 11/10)"
    },
    "Vinifera": {
     "rep": "Eugenio",
@@ -20092,5 +20091,5 @@ window.SF = {
    }
   ]
  },
- "build": "1796158396"
+ "build": "1796220405"
 };
