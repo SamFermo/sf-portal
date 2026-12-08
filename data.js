@@ -8825,7 +8825,7 @@ window.SF = {
     "label": "",
     "notes": [],
     "coverage": [
-     "MD (Sam on expo)",
+     "",
      "",
      "",
      "",
@@ -8863,7 +8863,7 @@ window.SF = {
        "3:30 Bar",
        "3:30 Bar",
        "3:30 serve",
-       "",
+       "3:30 Bar",
        ""
       ]
      },
@@ -8930,12 +8930,12 @@ window.SF = {
      {
       "name": "Katie",
       "shifts": [
+       "MD",
+       "MD",
+       "MD",
+       "MD",
        "",
-       "MD",
-       "MD",
-       "MD",
        "",
-       "3:30 Bar",
        "MD"
       ]
      },
@@ -9005,7 +9005,7 @@ window.SF = {
     "coverage": [
      "",
      "",
-     "3:30 serve",
+     "",
      "",
      "",
      "",
@@ -9098,7 +9098,7 @@ window.SF = {
       "shifts": [
        "3:30 serve",
        "Sup Server",
-       "",
+       "3:30 serve",
        "",
        "",
        "",
@@ -9184,7 +9184,7 @@ window.SF = {
      "Christmas, Closed"
     ],
     "coverage": [
-     "MD (Sam on expo)",
+     "",
      "",
      "",
      "",
@@ -9289,7 +9289,7 @@ window.SF = {
      {
       "name": "Katie",
       "shifts": [
-       "",
+       "MD",
        "",
        "3:30 Bar",
        "",
@@ -16611,7 +16611,7 @@ window.SF = {
     "coverage": [
      "",
      "",
-     "1-close",
+     "",
      "",
      "",
      "1-close",
@@ -16728,7 +16728,7 @@ window.SF = {
       "shifts": [
        "1-close",
        "1-close",
-       "",
+       "1-close",
        "1-close",
        "1-close",
        "R/O",
@@ -20043,5 +20043,5 @@ window.SF = {
    }
   ]
  },
- "build": "1796578670"
+ "build": "1796691432"
 };
