@@ -129,56 +129,70 @@
     "steps": [
       {
         "n": 1,
-        "title": "Greet within 2 minutes",
-        "detail": "Welcome the table, offer water (still or sparkling), and set the menu format: a small menu that changes daily, and the chef asks for the whole order at once."
+        "title": "Welcome at the door",
+        "detail": "Every guest is greeted three separate times before they reach the table, starting the moment they walk in: eye contact and a hello. Use their name from the book, walk them to the table, and pull out a chair."
       },
       {
         "n": 2,
+        "title": "Greet within 2 minutes",
+        "detail": "Welcome the table, offer water (still or sparkling), and set the menu format: a small menu that changes daily, and the chef asks for the whole order at once. Use the guest's name if the book has it; if not, learn it."
+      },
+      {
+        "n": 3,
         "title": "Set the pace",
         "detail": "Every table, every time — don't assume they'll volunteer it. As the greeting lands, ask: \"So I can time your courses right — are we settling in for the evening, or keeping an eye on the clock tonight?\" Settling in gets a little air between courses; on the clock gets a tight fire and a word to expo. The whole order goes in at once and the kitchen stacks up fast — nobody tells you they're in a hurry until they already are."
       },
       {
-        "n": 3,
+        "n": 4,
         "title": "Drinks",
-        "detail": "Take the cocktail and wine order. Guide by-the-glass, mention what's notable tonight, and flag anything 86'd before they decide."
+        "detail": "Take the cocktail and wine order. Guide by-the-glass, mention what's notable tonight, and flag anything 86'd before they decide. Suggest a featured wine or cocktail rather than just taking the order."
       },
       {
-        "n": 4,
+        "n": 5,
         "title": "Full food order at once",
         "detail": "Per the chef's request, take the entire food order in one pass. Note allergies and call out raw / under-cooked items (marked * on the menu)."
       },
       {
-        "n": 5,
+        "n": 6,
         "title": "Fire & pace",
         "detail": "Coordinate firing and pacing with expo. Read the table — match the pace to their turn so the next seating lands clean."
       },
       {
-        "n": 6,
-        "title": "Mark & maintain",
-        "detail": "Mark the table for each course, crumb between courses, keep water and wine topped, and reset silver as needed."
-      },
-      {
         "n": 7,
-        "title": "Check back",
-        "detail": "Quality check two bites into each course. Catch problems early, never at the end."
+        "title": "Mark & maintain",
+        "detail": "Mark the table for each course, crumb between courses, keep water and wine topped, and reset silver as needed. The whole team owns every table: servers, bussers and runners cover for each other so service stays seamless."
       },
       {
         "n": 8,
-        "title": "Dessert & digestivi",
-        "detail": "Offer dessert, then the after-dinner list — amaro flights, grappa, port, and the digestivi selection."
+        "title": "Check back",
+        "detail": "Quality check two bites into each course. Catch problems early, never at the end. Before glasses go empty, offer a second drink or a wine pairing for the next course."
       },
       {
         "n": 9,
+        "title": "Dessert & digestivi",
+        "detail": "Always offer something to finish: dessert, coffee, then the after-dinner list of amaro flights, grappa, port, and the digestivi selection."
+      },
+      {
+        "n": 10,
         "title": "Present the check",
         "detail": "If asked about the 23% service charge: it replaces tipping, 100% goes to the house, and no additional tip is expected."
       },
       {
-        "n": 10,
+        "n": 11,
+        "title": "Farewell",
+        "detail": "Every guest gets three goodbyes before they leave. Thank them by name and invite them back."
+      },
+      {
+        "n": 12,
         "title": "Reset",
         "detail": "Reset the table promptly and cleanly for the next turn."
       }
     ],
     "standards": [
+      {
+        "title": "Hospitality",
+        "body": "Make a positive first impression, show guests they're appreciated, and be genuine. That's what brings them back."
+      },
       {
         "title": "Service charge",
         "body": "We've eliminated tipping. A 23% service fee applies to food and beverage; 100% goes to the house. Deliver this plainly and confidently if a guest asks — it's the model, not an apology."
