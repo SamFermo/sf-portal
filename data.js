@@ -1621,7 +1621,7 @@ window.SF = {
    "vintage": "2022",
    "region": "Farnetella estate, Tuscany, Italy",
    "type": "white",
-   "glass": "",
+   "glass": "21",
    "bottle": "90",
    "grapes": "100% Chardonnay",
    "pour": "Deep straw yellow. Ripe Chardonnay fruit with a touch of tropical, vanilla and a little spice from the barrel, and a creamy texture from months of lees stirring. Fuller than anything else on the white list, but the acidity keeps it fresh and the finish long. Our richest white: point Chardonnay drinkers and big-white fans here. Porcini risotto, fish mains and white meats.",
@@ -1672,7 +1672,7 @@ window.SF = {
      "pron": "beh-rar-DEN-gah"
     }
    ],
-   "added": "2026-11-21"
+   "added": "2026-12-12"
   },
   {
    "section": "White/Rosé/Orange",
@@ -18847,7 +18847,7 @@ window.SF = {
  },
  "wineInv": {
   "_note": "Wine inventory master for the portal's Wine Inventory tab. Revel button names map to a wine key; a glass button depletes 1/glassesPerBottle of a bottle. Temporary source: 'San Fermo Wine Master & Count' Google Sheet (2026-09-29). 2026-09-30: statuses follow Adrian's printed menu (core-glass = has a glass price on it, core-bottle = bottle only, cellar = off the printed list but kept for verbals/back stock). phaseOut:true = crossed off on his copy, sell through. Keys never change (counts are keyed by them), so a few keys carry an old vintage. 2026-10-27: house white key now holds Brigaldara Soave (key unchanged, counts keyed by it); Contesa Pecorino added, took the Vermentino's glass spot; Specialty Cellars wines ship from Grape Expectations' warehouse. 2026-10-28 (Guinan, Task 1): vendors block = reps, text numbers, cutoff and delivery weekday (Mon=0; default order Thu, deliver Fri until the rep confirms), minimums. Per wine on the list: unit = bottles per case or pack as the rep sells it; rule = Adrian's pattern (par6 keep about 6 as loose bottles, case = 1 case, cases3 = multiples of 3 cases, sixpack2 = two 6-packs, eugenio = Vinifera 5-case mix, pace = sized from sales and rounded to the unit); cost = USD per bottle from the Master sheet Wines tab, null where not on file; usual = Adrian's words. Vandori is cellar on the display but orderable:true (bar prosecco, no Revel button).",
-  "updated": "2026-11-01",
+  "updated": "2026-12-12",
   "glassesPerBottle": 4,
   "vendors": {
    "Elliot Bay": {
@@ -19283,13 +19283,14 @@ window.SF = {
     "name": "Felsina \"I Sistri\" Chardonnay, Toscana 2022",
     "short": "I Sistri Chardonnay",
     "type": "White",
-    "status": "core-bottle",
+    "status": "core-glass",
     "vendor": "Elliot Bay",
     "unit": 12,
-    "rule": "par6",
+    "rule": "pace",
     "cost": 21.0,
-    "usual": "keep about 6. Sam 2026-11-18: won the white tasting, takes the Derthona spot. $21 is Todd post-off from $24.50 (11/8 book); confirm on his invoice. Bottle $90 on the 11/22 print.",
-    "bottle": 90
+    "usual": "keep about 6. Sam 2026-11-18: won the white tasting, takes the Derthona spot. $21 is Todd post-off from $24.50 (11/8 book); confirm on his invoice. Bottle $90 on the 11/22 print. Sam 2026-12-12: moved to a glass pour at $21 (Revel GL Chardonnay, product 18726); order by pace now.",
+    "bottle": 90,
+    "glass": 21
    },
    {
     "key": "copertino-riserva-negroamaro-2016",
@@ -19867,7 +19868,8 @@ window.SF = {
    "Verdicchio": "umani-ronchi-casal-di-serra-verdicchio-2023",
    "I Sistri Chardonnay Btl.": "felsina-i-sistri-chardonnay-2022",
    "I Sistri Chardonnay Btl": "felsina-i-sistri-chardonnay-2022",
-   "I Sistri Btl.": "felsina-i-sistri-chardonnay-2022"
+   "I Sistri Btl.": "felsina-i-sistri-chardonnay-2022",
+   "GL Chardonnay": "felsina-i-sistri-chardonnay-2022"
   },
   "ignore": [
    "Corkage",
@@ -20057,5 +20059,5 @@ window.SF = {
    }
   ]
  },
- "build": "1797084298"
+ "build": "1797132906"
 };
