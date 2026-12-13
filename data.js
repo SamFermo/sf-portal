@@ -17397,6 +17397,15 @@ window.SF = {
      "mast": null
     },
     {
+     "name": "Chris Reid",
+     "role": "Line Cook",
+     "fwc": {
+      "status": "info",
+      "text": "New hire 12/13, card not on file yet"
+     },
+     "mast": null
+    },
+    {
      "name": "Darren Mercier",
      "role": "Line Cook",
      "fwc": {
@@ -17810,6 +17819,10 @@ window.SF = {
     },
     {
      "name": "Jackson Partch",
+     "role": "Line Cook"
+    },
+    {
+     "name": "Chris Reid",
      "role": "Line Cook"
     },
     {
@@ -20059,5 +20072,5 @@ window.SF = {
    }
   ]
  },
- "build": "1797132906"
+ "build": "1797191955"
 };
