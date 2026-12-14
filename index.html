@@ -2396,7 +2396,7 @@ select.wb-in option{color:#241f15;}
 </div>
 
 <script>
-const BUILD='1797213090';   // stamped by build-data.py at every deploy
+const BUILD='1797213544';   // stamped by build-data.py at every deploy
 let SF; const $=id=>document.getElementById(id);
 function staleCheck(){
   // iOS home-screen apps cache index.html hard but data.js always loads fresh.
@@ -2458,8 +2458,9 @@ function navTabs(){
   else head=head.concat(nv.map(function(v){return [v[0],v[2]];}));
   // The Attic is a floor tool. The line has no use for a seat clock and it only adds
   // a chip they will never open, so BOH does not get it.
-  // ATTIC-BOH-2026-12-13 (Sam): a staff doc with attic:true keeps the Attic even on BOH (Jose, Chris Hoey).
-  const base=(me&&String(me.area||'').toLowerCase()==='boh'&&me.attic!==true)?TABS.filter(function(x){return x[0]!=='board';}):TABS;
+  // ATTIC-BOH-2026-12-13 (Sam): BOH sees the Attic too. attic:true on the staff doc = full use (Jose, Chris Hoey);
+  // every other BOH login gets it view-only (atViewOnly), no chat, no taps that write.
+  const base=TABS;
   let t=isMgr()?head.concat(base,[['frontdesk','Front Desk']]):head.concat(base);
   if(typeof wiCanTab==='function'&&wiCanTab())t=t.concat([['wineinv','Wine']]);   // managers + wine team
   if(isMgr())t=t.concat([['orders','Farm Order']]);
@@ -2704,7 +2705,7 @@ function renderHome(){
     ['compliance','✓','Compliance','FWC & MAST cards, yours and the roster'],
     ['standards','▦','Standards','House documents, room, duties & service'],
     ['directory','✉','Directory','The team & contacts']];
-  if(me&&String(me.area||'').toLowerCase()==='boh'&&me.attic!==true){ const bi=std.findIndex(function(x){return x[0]==='board';}); if(bi>=0)std.splice(bi,1); }   // the line has no Attic tab, so no card either
+  if(false){ const bi=std.findIndex(function(x){return x[0]==='board';}); if(bi>=0)std.splice(bi,1); }   // the line has no Attic tab, so no card either
   if(mgr) std.push(['frontdesk','⚿','Front Desk','Passwords, contacts & accounts']);   // sits beside Directory
   // Investors get Recap + Fresh Talk only. The standard card block and Farm Order are staff surfaces.
   // An odd card count leaves one card alone on its row: center it, same look as the orphan rule.
@@ -12204,7 +12205,9 @@ function comboFor(t){const u=String(t).trim().toUpperCase();return getCombos().f
 function comboPrimary(t){const c=comboFor(t);return c?String(c.primary):String(t).trim();}
 let comboPick=null;   // null = idle, [] = picking
 let comboPrimaryPick=null;  // chosen reference table; null = default to lowest number
-function atCanMD(){return isMgr()||(typeof isHost==='function'&&isHost());}
+/* ATTIC-VIEWONLY-2026-12-13 (Sam): kitchen logins without attic:true can look, not touch. */
+function atViewOnly(){return !!(me&&String(me.area||'').toLowerCase()==='boh'&&me.attic!==true&&!(typeof isHost==='function'&&isHost()));}
+function atCanMD(){if(atViewOnly())return false;return isMgr()||(typeof isHost==='function'&&isHost());}
 function startCombo(){if(!atCanMD())return;comboPick=[];comboPrimaryPick=null;renderBoard();}
 function cancelCombo(){comboPick=null;comboPrimaryPick=null;renderBoard();}
 function toggleComboPick(t){if(!comboPick)return;const i=comboPick.indexOf(t);if(i>=0){comboPick.splice(i,1);if(comboPrimaryPick===t)comboPrimaryPick=null;}else comboPick.push(t);renderBoard();}
@@ -12242,8 +12245,8 @@ function comboUIHTML(){
   return h+`</div>`;
 }
 
-function addBoard(k){const inp=$('in-'+k),v=(inp.value||'').trim();if(!v)return;const b=getBoard();b[k]=b[k]||[];b[k].push(v);persistBoard(b);renderBoard();setTimeout(()=>{const x=$('in-'+k);if(x)x.focus();},0);}
-function rmBoard(k,i){const b=getBoard();(b[k]||[]).splice(i,1);persistBoard(b);renderBoard();}
+function addBoard(k){if(atViewOnly())return;const inp=$('in-'+k),v=(inp.value||'').trim();if(!v)return;const b=getBoard();b[k]=b[k]||[];b[k].push(v);persistBoard(b);renderBoard();setTimeout(()=>{const x=$('in-'+k);if(x)x.focus();},0);}
+function rmBoard(k,i){if(atViewOnly())return;const b=getBoard();(b[k]||[]).splice(i,1);persistBoard(b);renderBoard();}
 
 /* ===== THE ATTIC — the floor board, rebuilt 2026-08-14 =======================
    Replaced the old "Tables" tab. Three things drove the rewrite:
@@ -12387,7 +12390,7 @@ function atNotesUnseen(r){
 }
 /* who still needs to act on this table, used for the nav glow */
 function atNeedsMe(r){
-  if(!r)return false;
+  if(!r||atViewOnly())return false;
   const meN=currentUserName();
   if(r.flag&&!r.flagAck)return atIsMD()&&r.flagBy!==meN;
   if(atNotesUnseen(r))return true;
@@ -12410,6 +12413,7 @@ function atPrep(t,patch,what){
 /* Notes are a shared list two devices add to at once: build the new list from the SERVER copy
    inside a transaction, so a send or a Got it on one device can't wipe the other's. */
 function atTxNotes(t,mut,what,extra,onFail){
+  if(atViewOnly())return;
   const pid=atDocId(t), prev=ATBL[pid]?JSON.parse(JSON.stringify(ATBL[pid])):null;
   const x=atPrep(t,Object.assign({},extra||{},{notes:mut(atNotes(atRec(t)))}),what), mine=ATBL[pid]; atLsSet(); renderBoard();
   if(DEMO||!(fbReady&&fbDb))return;
@@ -12430,6 +12434,7 @@ function atUnseenKeys(r,meN){ return atNotes(r).filter(function(n){return n&&n.b
 function atNoteFail(t,text,lead){ return function(){
   alert((lead||('Table '+t+': that note did NOT send.'))+'\n\nYour note: "'+text+'"\n\nNothing was saved. Check the connection and do it again.'); }; }
 function atWrite(t,patch,what){
+  if(atViewOnly())return;
   const x=atPrep(t,patch,what); atLsSet();
   if(!DEMO&&fbReady&&fbDb){
     fbDb.collection('tables').doc(x.id).set(x.w,{merge:true}).catch(function(){atSyncErr=true;renderBoard();});
@@ -12483,6 +12488,7 @@ function atTickCds(){
 
 /* --- actions ---------------------------------------------------------------- */
 function atTap(t){
+  if(atViewOnly())return;
   if(atMoveFrom){ atDoMove(atMoveFrom,t); return; }
   if(atOpen===t){atOpen='';atDraft=null;}
   else{
@@ -12551,6 +12557,7 @@ function atPostNote(t){
    carries an unread MD note, with one Got it. Acks straight away, no panel. Empty when nothing
    is pending. Same rules as atNeedsMe for the server side. */
 function atNeedsHTML(){
+  if(atViewOnly())return '';
   const meN=currentUserName()||'', items=[];
   atSecTiles().forEach(function(g){ const t=g.t, r=atRec(t); if(!r)return;
     const unseen=atNotes(r).filter(function(x){return x&&x.by!==meN&&(x.seenBy||[]).indexOf(meN)<0;});
@@ -12583,6 +12590,7 @@ function atUnseat(t){
 function atStartMove(t){if(!atIsMD())return;atMoveFrom=t;atOpen='';atDraft=null;renderBoard();}
 function atCancelMove(){atMoveFrom='';renderBoard();}
 function atDoMove(from,to){
+  if(atViewOnly()){atMoveFrom='';return;}
   if(String(from).toUpperCase()===String(to).toUpperCase()){atMoveFrom='';renderBoard();return;}
   const r=atRec(from), dst=atRec(to);
   if(!r||r.state!=='seated'){atMoveFrom='';renderBoard();return;}
@@ -12814,7 +12822,7 @@ function atticPaneHTML(){
       '<button class="at-secbtn at-signout" onclick="hostSignOut()">Sign out</button></div>'; }
   else h+='<div class="at-bar"><div class="at-roles">'+(isMgr()
       ?'<button class="at-rb'+(atIsMD()?' on':'')+'" onclick="atSetRole(\'md\')">MD</button><button class="at-rb'+(!atIsMD()?' on':'')+'" onclick="atSetRole(\'server\')">Server</button>'
-      :'<span class="at-rb on">Server</span>')+'</div>'+
+      :'<span class="at-rb on">'+(atViewOnly()?'Kitchen · view only':'Server')+'</span>')+'</div>'+
     '<button class="at-secbtn" onclick="atToggleSecs()">'+esc(atSec)+' <span class="at-caret">'+(atSecOpen?'⌃':'⌄')+'</span></button></div>';
   if(atSecOpen){
     h+='<div class="at-secs">'+order.map(function(n){
@@ -12850,6 +12858,7 @@ function chatList(){
     .sort(function(a,b){return (a.at||0)-(b.at||0);});   // client sort, no index needed
 }
 function chatSend(){
+  if(atViewOnly())return;
   const el=$('chat-in'); if(!el)return;
   const v=(el.value||'').trim(); if(!v)return;
   const id='c'+Date.now()+'-'+Math.random().toString(36).slice(2,7);
@@ -12869,7 +12878,7 @@ document.addEventListener('pointerdown',function(){ chatLastTouch=Date.now(); },
    pull the button out from under the finger (iOS drops a tap whose target is replaced mid-gesture). */
 document.addEventListener('click',function(e){ if(atSplit()&&!(e&&e.target&&e.target.closest&&e.target.closest('.at-chatcol')))return; if(chatOnScreen()&&chatLoaded&&chatUnread()>0){ chatMarkSeen(); renderBoard(); } },false);
 function chatMarkSeen(){
-  const meN=currentUserName(); if(!meN||DEMO)return;
+  const meN=currentUserName(); if(!meN||DEMO||atViewOnly())return;
   if(!chatOnScreen()||!chatAttentive())return;
   Object.keys(CHAT).forEach(function(k){
     const m=CHAT[k]; if(!m||m.by===meN)return;
@@ -12881,14 +12890,14 @@ function chatMarkSeen(){
 }
 /* Your own words, or an MD clearing anything. A wrong 86 should not sit up all
    night waiting for whoever typed it to come back to their phone. */
-function chatCanDelete(m){const meN=currentUserName();return !!meN&&!!m&&(m.by===meN||atIsMD());}
+function chatCanDelete(m){const meN=currentUserName();return !atViewOnly()&&!!meN&&!!m&&(m.by===meN||atIsMD());}
 function chatDelete(id){
   const m=CHAT[id]; if(!chatCanDelete(m))return;
   delete CHAT[id]; chatLsSet(); renderBoard();
   if(!DEMO&&fbReady&&fbDb)fbDb.collection('chat').doc(id).delete().catch(function(){chatSyncErr=true;renderBoard();});
 }
 function chatUnread(){
-  const meN=currentUserName(); if(!meN)return 0;
+  const meN=currentUserName(); if(!meN||atViewOnly())return 0;
   return chatList().filter(function(m){return m.by!==meN&&(m.seen||[]).indexOf(meN)<0;}).length;
 }
 /* REACTIONS (2026-11-22) — double-tap a message, pick one of ten. Stored on the message as
@@ -12897,6 +12906,7 @@ function chatUnread(){
 const CHAT_EMOJI=['👍','✅','👀','🙏','❤️','😂','🔥','😬','🏃','❌'];
 let chatPickFor='', chatTapId='', chatTapAt=0;
 function chatReact(id,emo){
+  if(atViewOnly()){ chatPickFor=''; return; }
   const meN=currentUserName(), m=CHAT[id]; chatPickFor='';
   if(!meN||!m){ renderBoard(); return; }
   const r=Object.assign({},m.reacts||{}), off=r[meN]===emo;
@@ -12931,6 +12941,7 @@ document.addEventListener('click',function(e){
   const t=e&&e.target&&e.target.closest?e.target:null; if(!t)return;
   const b=t.closest('[data-emo]');
   if(b&&b.closest('.chat-wrap')){ e.preventDefault(); chatReact(b.getAttribute('data-cid'),b.getAttribute('data-emo')); return; }
+  if(atViewOnly())return;   // view-only: no reaction picker
   const msg=t.closest('.chat-msg[data-cid]');
   if(!msg||t.closest('button')){ if(chatPickFor&&!t.closest('.chat-rpick')){ chatPickFor=''; renderBoard(); } chatTapId=''; return; }
   const id=msg.getAttribute('data-cid'), now=Date.now();
@@ -12950,7 +12961,7 @@ document.addEventListener('click',function(e){
 const GIPHY_KEY='MUvUFPgpoXkk8cjdH5HauIC499YEsaI5';   // GIPHY beta key 'San Fermo portal' (Sam's account, 12/13; 100 calls/hour)
 let gifOpen=false, gifDraft='', gifRes=[], gifBusy=false, gifErr='', gifSeq=0, gifShownQ=null;
 function gifSafe(u){ return typeof u==='string'&&/^https:\/\/media\d*\.giphy\.com\//.test(u); }
-function gifToggle(){ gifOpen=!gifOpen; if(gifOpen&&gifShownQ===null)gifSearch(''); else renderBoard(); }
+function gifToggle(){ if(atViewOnly())return; gifOpen=!gifOpen; if(gifOpen&&gifShownQ===null)gifSearch(''); else renderBoard(); }
 async function gifSearch(q){
   q=String(q==null?gifDraft:q).trim(); gifDraft=q;
   if(!GIPHY_KEY){ gifErr='GIF search isn\'t set up yet.'; gifShownQ=q; renderBoard(); return; }
@@ -12969,6 +12980,7 @@ async function gifSearch(q){
   if(seq===gifSeq){ gifBusy=false; renderBoard(); }
 }
 function gifSend(i){
+  if(atViewOnly())return;
   const g=gifRes[i]; if(!g||!gifSafe(g.url))return;
   const id='c'+Date.now()+'-'+Math.random().toString(36).slice(2,7);
   const doc={date:atDay(),at:Date.now(),by:currentUserName()||'',role:atRole(),text:'',gif:{id:g.id,url:g.url,w:g.w,h:g.h},seen:[]};
@@ -13013,6 +13025,7 @@ function chatPaneHTML(){
       chatReactsHTML(m)+
       '</div>';
   });
+  if(atViewOnly())return h+'</div><div class="chat-hint">Kitchen view: you can read the floor chat but not post.</div>';
   h+='</div><div class="chat-input-row"><textarea class="chat-in" id="chat-in" rows="1" placeholder="Message the floor…"></textarea>'+
     '<button class="chat-gifbtn'+(gifOpen?' on':'')+'" onclick="gifToggle()" aria-label="GIFs">GIF</button>'+
     '<button class="chat-send" onclick="chatSend()">Send</button></div>'+gifPanelHTML()+
