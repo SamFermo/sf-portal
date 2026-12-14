@@ -809,6 +809,19 @@ body.tour-on{padding-bottom:230px;}
   border:1px solid var(--gold); border-radius:11px; color:var(--gold); font-family:inherit;
   font-size:13.5px; font-weight:700; letter-spacing:.03em; cursor:pointer;}
 .chat-send:active{background:rgba(230,200,120,.3);}
+/* GIFS-2026-12-13 */
+.chat-gifbtn{flex:0 0 auto; height:44px; padding:0 12px; background:transparent; border:1px solid rgba(230,200,120,.35); color:var(--ink); border-radius:10px; font-weight:700; font-size:13px; letter-spacing:.04em;}
+.chat-gifbtn.on{background:rgba(230,200,120,.18);}
+.chat-gif{display:block; max-width:220px; width:100%; height:auto; border-radius:8px; margin-top:4px;}
+.gif-panel{margin-top:10px; border:1px solid rgba(205,216,244,.14); border-radius:12px; padding:8px; background:rgba(8,12,26,.55);}
+.gif-row{display:flex; gap:6px;}
+.gif-row input{flex:1; min-width:0; height:38px; border-radius:8px; border:1px solid rgba(205,216,244,.2); background:rgba(0,0,0,.25); color:var(--ink); padding:0 10px; font-size:16px;}
+.gif-row button{height:38px; padding:0 12px; border-radius:8px; border:1px solid rgba(230,200,120,.35); background:rgba(230,200,120,.12); color:var(--ink); font-weight:600;}
+.gif-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:6px; max-height:260px; overflow-y:auto; margin-top:8px;}
+.gif-grid button{padding:0; border:0; background:none; cursor:pointer;}
+.gif-grid img{display:block; width:100%; height:90px; object-fit:cover; border-radius:6px;}
+.gif-msg{font-size:12px; opacity:.75; padding:10px 4px;}
+.gif-attr{font-size:10px; opacity:.55; text-align:right; margin-top:6px;}
 .chat-x{background:transparent; border:0; color:var(--ink-mute); font-size:12px; line-height:1;
   padding:2px 0 2px 8px; cursor:pointer; font-family:inherit;}
 .chat-msg{touch-action:manipulation; position:relative;}
@@ -2383,7 +2396,7 @@ select.wb-in option{color:#241f15;}
 </div>
 
 <script>
-const BUILD='1797201836';   // stamped by build-data.py at every deploy
+const BUILD='1797212208';   // stamped by build-data.py at every deploy
 let SF; const $=id=>document.getElementById(id);
 function staleCheck(){
   // iOS home-screen apps cache index.html hard but data.js always loads fresh.
@@ -12929,6 +12942,57 @@ document.addEventListener('click',function(e){
     if(chatPickFor&&chatPickFor!==id){ chatPickFor=''; renderBoard(); }
   }
 },false);
+/* GIFS-2026-12-13 (Sam): a GIF button next to Send searches GIPHY; tapping one sends it as its own
+   message {text:'', gif:{id,url,w,h}}. GIPHY keys are public by design (web SDK pattern), so the key
+   lives here. Only media*.giphy.com URLs are ever rendered, on send and on display. Empty key = the
+   button says search isn't set up, nothing breaks. */
+const GIPHY_KEY='MUvUFPgpoXkk8cjdH5HauIC499YEsaI5';   // GIPHY beta key 'San Fermo portal' (Sam's account, 12/13; 100 calls/hour)
+let gifOpen=false, gifDraft='', gifRes=[], gifBusy=false, gifErr='', gifSeq=0, gifShownQ=null;
+function gifSafe(u){ return typeof u==='string'&&/^https:\/\/media\d*\.giphy\.com\//.test(u); }
+function gifToggle(){ gifOpen=!gifOpen; if(gifOpen&&gifShownQ===null)gifSearch(''); else renderBoard(); }
+async function gifSearch(q){
+  q=String(q==null?gifDraft:q).trim(); gifDraft=q;
+  if(!GIPHY_KEY){ gifErr='GIF search isn\'t set up yet.'; gifShownQ=q; renderBoard(); return; }
+  const seq=++gifSeq; gifBusy=true; gifErr=''; renderBoard();
+  try{
+    const u='https://api.giphy.com/v1/gifs/'+(q?'search':'trending')+'?api_key='+encodeURIComponent(GIPHY_KEY)+
+      '&limit=24&rating=pg&bundle=messaging_non_clips'+(q?'&q='+encodeURIComponent(q):'');
+    const r=await fetch(u); if(!r.ok)throw new Error('http '+r.status);
+    const j=await r.json(); if(seq!==gifSeq)return;
+    gifRes=(j.data||[]).map(function(g){
+      const im=g.images||{}, t=im.fixed_width_small||im.fixed_width||{}, f=im.fixed_width||im.downsized||{};
+      return {id:String(g.id||''), thumb:t.url, url:f.url, w:+f.width||200, h:+f.height||150, title:String(g.title||'GIF')};
+    }).filter(function(g){ return gifSafe(g.thumb)&&gifSafe(g.url); });
+    gifShownQ=q;
+  }catch(e){ if(seq===gifSeq)gifErr='Couldn\'t load GIFs. Check the connection and try again.'; }
+  if(seq===gifSeq){ gifBusy=false; renderBoard(); }
+}
+function gifSend(i){
+  const g=gifRes[i]; if(!g||!gifSafe(g.url))return;
+  const id='c'+Date.now()+'-'+Math.random().toString(36).slice(2,7);
+  const doc={date:atDay(),at:Date.now(),by:currentUserName()||'',role:atRole(),text:'',gif:{id:g.id,url:g.url,w:g.w,h:g.h},seen:[]};
+  CHAT[id]=doc; chatLsSet(); gifOpen=false;
+  if(!DEMO&&fbReady&&fbDb)fbDb.collection('chat').doc(id).set(doc).catch(function(){chatSyncErr=true;renderBoard();});
+  renderBoard();
+}
+function gifPanelHTML(){
+  if(!gifOpen)return '';
+  let h='<div class="gif-panel"><div class="gif-row"><input id="gif-q" type="search" enterkeyhint="search" placeholder="Search GIFs" value="'+esc(gifDraft)+'" '+
+    'oninput="gifDraft=this.value" onkeydown="if(event.key===\'Enter\'){event.preventDefault();gifSearch(this.value);}">'+
+    '<button onclick="gifSearch(document.getElementById(\'gif-q\').value)">Search</button></div>';
+  if(gifBusy)h+='<div class="gif-msg">Loading…</div>';
+  else if(gifErr)h+='<div class="gif-msg">'+esc(gifErr)+'</div>';
+  else if(!gifRes.length)h+='<div class="gif-msg">No GIFs found.</div>';
+  else h+='<div class="gif-grid">'+gifRes.map(function(g,i){
+    return '<button onclick="gifSend('+i+')" aria-label="Send '+esc(g.title)+'"><img src="'+esc(g.thumb)+'" alt="'+esc(g.title)+'" loading="lazy"></button>';}).join('')+'</div>';
+  return h+'<div class="gif-attr">Powered by GIPHY</div></div>';
+}
+function chatBodyHTML(m){
+  const g=m.gif, t=m.text?'<div class="chat-body">'+esc(m.text)+'</div>':'';
+  if(g&&gifSafe(g.url))return t+'<img class="chat-gif" src="'+esc(g.url)+'" alt="GIF" loading="lazy"'+
+    ((+g.w&&+g.h)?' width="'+(+g.w)+'" height="'+(+g.h)+'"':'')+'>';
+  return '<div class="chat-body">'+esc(m.text||'')+'</div>';
+}
 function chatPaneHTML(){
   const meN=currentUserName(), msgs=chatList();
   let h='';
@@ -12942,14 +13006,15 @@ function chatPaneHTML(){
       (m.role==='md'?'<span class="chat-role">MD</span>':'')+
       '<span class="chat-at">'+esc(atStamp(m.at))+'</span>'+
       (chatCanDelete(m)?'<button class="chat-x" onclick="chatDelete(\''+esc(m.id)+'\')" aria-label="Delete">✕</button>':'')+'</div>'+
-      '<div class="chat-body">'+esc(m.text)+'</div>'+
+      chatBodyHTML(m)+
       (seen.length?'<div class="chat-seen">✓ seen by '+esc(seen.map(function(n){return String(n).split(' ')[0];}).join(', '))+'</div>'
         :(mine?'<div class="chat-seen chat-unseen">not seen yet</div>':''))+
       chatReactsHTML(m)+
       '</div>';
   });
   h+='</div><div class="chat-input-row"><textarea class="chat-in" id="chat-in" rows="1" placeholder="Message the floor…"></textarea>'+
-    '<button class="chat-send" onclick="chatSend()">Send</button></div>'+
+    '<button class="chat-gifbtn'+(gifOpen?' on':'')+'" onclick="gifToggle()" aria-label="GIFs">GIF</button>'+
+    '<button class="chat-send" onclick="chatSend()">Send</button></div>'+gifPanelHTML()+
     (msgs.length&&currentUserName()?'<div class="chat-hint">Double-tap a message to react</div>':'');
   return h;
 }
