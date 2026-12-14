@@ -2396,7 +2396,7 @@ select.wb-in option{color:#241f15;}
 </div>
 
 <script>
-const BUILD='1797212208';   // stamped by build-data.py at every deploy
+const BUILD='1797213090';   // stamped by build-data.py at every deploy
 let SF; const $=id=>document.getElementById(id);
 function staleCheck(){
   // iOS home-screen apps cache index.html hard but data.js always loads fresh.
@@ -2458,7 +2458,8 @@ function navTabs(){
   else head=head.concat(nv.map(function(v){return [v[0],v[2]];}));
   // The Attic is a floor tool. The line has no use for a seat clock and it only adds
   // a chip they will never open, so BOH does not get it.
-  const base=(me&&String(me.area||'').toLowerCase()==='boh')?TABS.filter(function(x){return x[0]!=='board';}):TABS;
+  // ATTIC-BOH-2026-12-13 (Sam): a staff doc with attic:true keeps the Attic even on BOH (Jose, Chris Hoey).
+  const base=(me&&String(me.area||'').toLowerCase()==='boh'&&me.attic!==true)?TABS.filter(function(x){return x[0]!=='board';}):TABS;
   let t=isMgr()?head.concat(base,[['frontdesk','Front Desk']]):head.concat(base);
   if(typeof wiCanTab==='function'&&wiCanTab())t=t.concat([['wineinv','Wine']]);   // managers + wine team
   if(isMgr())t=t.concat([['orders','Farm Order']]);
@@ -2703,7 +2704,7 @@ function renderHome(){
     ['compliance','✓','Compliance','FWC & MAST cards, yours and the roster'],
     ['standards','▦','Standards','House documents, room, duties & service'],
     ['directory','✉','Directory','The team & contacts']];
-  if(me&&String(me.area||'').toLowerCase()==='boh'){ const bi=std.findIndex(function(x){return x[0]==='board';}); if(bi>=0)std.splice(bi,1); }   // the line has no Attic tab, so no card either
+  if(me&&String(me.area||'').toLowerCase()==='boh'&&me.attic!==true){ const bi=std.findIndex(function(x){return x[0]==='board';}); if(bi>=0)std.splice(bi,1); }   // the line has no Attic tab, so no card either
   if(mgr) std.push(['frontdesk','⚿','Front Desk','Passwords, contacts & accounts']);   // sits beside Directory
   // Investors get Recap + Fresh Talk only. The standard card block and Farm Order are staff surfaces.
   // An odd card count leaves one card alone on its row: center it, same look as the orphan rule.
