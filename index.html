@@ -2396,7 +2396,7 @@ select.wb-in option{color:#241f15;}
 </div>
 
 <script>
-const BUILD='1797257363';   // stamped by build-data.py at every deploy
+const BUILD='1797292911';   // stamped by build-data.py at every deploy
 let SF; const $=id=>document.getElementById(id);
 function staleCheck(){
   // iOS home-screen apps cache index.html hard but data.js always loads fresh.
@@ -4212,7 +4212,7 @@ function puChoiceHTML(){
     } else if(puMyPickup(c)){
       html+=pickerLine(c,day);
     } else if(isAdmin()&&ch){
-      html+='<div class="os-home pu-home"><span class="os-home-ic">🔁</span><span class="os-home-txt"><b>'+esc(day)+'</b> — '+esc(c.who)+(ch.choice==='off'?' took the night off (her '+esc(c.mine)+' is open).':' is keeping her '+esc(c.mine)+', so the pickup makes you one extra.')+'</span></div>';
+      html+='<div class="os-home pu-home"><span class="os-home-ic">🔁</span><span class="os-home-txt"><b>'+esc(day)+'</b> — '+esc(typeof schedDisp==='function'?schedDisp(c.who):c.who)+(ch.choice==='off'?' took the night off (her '+esc(c.mine)+' is open).':' is keeping her '+esc(c.mine)+', so the pickup makes you one extra.')+'</span></div>';
     }
   });
   return html;
@@ -6707,8 +6707,25 @@ function bohTone(s,name){ if(schedState.side==='foh')return fohTone(s); if(sched
   if(/^1-?close$/i.test(t))return BOH_TONE_PORTERS.has(String(name||'').trim().toLowerCase())?'tn-dish':'tn-line';
   if(/^\d/.test(t))return 'tn-prod'; return ''; }
 function shiftClass(s){if(!s)return 'off';const u=s.toUpperCase();if(u==='R/O')return 'ro';if(u.startsWith('FARM'))return 'farm';if(u==='MD'||u.startsWith('ADMIN'))return 'md';return '';}
+/* TWO PEOPLE, ONE FIRST NAME (2026-12-14, Chris Hoey and Chris Reid). A sheet row labelled with a
+   FULL name ("Chris Reid") belongs only to the person with that full name, and that person then
+   matches ONLY full-name rows (never the bare "Chris" row). Everyone else keeps the old first-name /
+   nickname / schedName rule, and a bare token can never equal a two-word row label, so the "Chris"
+   row stays Chris Hoey's and the "Chris Reid" row stays Chris Reid's in both directions. The grid
+   shows a full-name row as "Chris R". Sheet-side names are unchanged (write-backs still use them). */
+function schedFullNames(sched){ const out=new Set(); const sc=sched||((window.SF&&SF.schedule)||{});
+  ['foh','boh'].forEach(function(k){ (sc[k]||[]).forEach(function(w){ (w.rows||[]).forEach(function(r){
+    const n=String(r.name||'').replace(/\s+/g,' ').trim().toLowerCase(); if(n.indexOf(' ')>0)out.add(n); }); }); });
+  return out; }
+function schedPlainFull(name){ return String(name||'').replace(/"[^"]*"/g,' ').replace(/\s+/g,' ').trim().toLowerCase(); }
+function schedStrict(p,sched){ const full=schedPlainFull(p&&p.name); if(!full||full.indexOf(' ')<0||!schedFullNames(sched).has(full))return null;
+  const sn=p.schedName?String(p.schedName).toLowerCase():''; return sn&&sn!==full?[full,sn]:[full]; }
+function schedRowToks(p,sched){ return schedStrict(p,sched)||rpTokens(p); }
+function schedDisp(name){ const n=String(name||'').replace(/\s+/g,' ').trim(), sp=n.split(' ');
+  return sp.length>1?sp[0]+' '+sp[sp.length-1].charAt(0).toUpperCase():n; }
 function myRowNames(){
   if(!me)return[];
+  const strict=schedStrict({name:me.name,schedName:me.schedName}); if(strict)return strict;
   const full=me.name||'', first=(full.split(' ')[0]||'');
   const nick=(full.match(/"([^"]+)"/)||[])[1];
   return [me.schedName,nick,first].filter(Boolean).map(s=>String(s).toLowerCase());
@@ -6790,7 +6807,7 @@ function weekTableHTML(w,today){
   w.dates.forEach((d,i)=>h+=`<th class="sched-dayhead ${d===today?'today':''}" onclick="schedDayPopup('${d}')" title="Staff on ${DOW[i]} ${d.split('-')[2].replace(/^0/,'')}">${DOW[i]}<span class="dnum">${d.split('-')[2].replace(/^0/,'')}</span></th>`);
   h+=`</tr></thead><tbody>`;
   w.rows.forEach(r=>{const mine=MYN.indexOf(String(r.name).trim().toLowerCase())>=0;
-    h+=`<tr class="${mine?'me':''}"><td class="nm">${esc(r.name)}</td>`;
+    h+=`<tr class="${mine?'me':''}"><td class="nm">${esc(schedDisp(r.name))}</td>`;
     r.shifts.forEach((s,i)=>h+=`<td class="${w.dates[i]===today?'today':''}"><span class="shift ${shiftClass(s)} ${bohTone(s,r.name)}${schedFxMarked(schedState.side,w.dates[i],r.name)?' fx':''}">${s?esc(s):'·'}</span></td>`);h+=`</tr>`;});
   // coverage needs — the open shifts that get us to full staffing, claimable
   const cov=w.coverage||[], covN=w.covNotes||[];
@@ -6982,7 +6999,7 @@ function schedSheet(){ if(!SCHED_SHEET&&window.SF&&SF.schedule)SCHED_SHEET=JSON.
 function schedFxKey(side,iso,row){ return side+'|'+iso+'|'+String(row||'').trim().toLowerCase(); }
 function schedFxMarked(side,iso,row){ return !!SCHED_FX.marks[schedFxKey(side,iso,row)]; }
 function schedFxLoc(sched,side,name,iso){
-  const p=(typeof acP==='function'&&acP(name))||{name:name}, toks=rpTokens({name:p.name||name,schedName:p.schedName||''});
+  const p=(typeof acP==='function'&&acP(name))||{name:name}, toks=schedRowToks({name:p.name||name,schedName:p.schedName||''},sched);
   const weeks=(sched&&sched[side])||[];
   for(let i=0;i<weeks.length;i++){ const di=(weeks[i].dates||[]).indexOf(iso); if(di<0)continue;
     const row=(weeks[i].rows||[]).find(function(r){return toks.indexOf(String(r.name||'').trim().toLowerCase())>=0;});
@@ -7608,7 +7625,7 @@ function rpDates(text,req){var t=text.toLowerCase(),out=[],used=[];
   return out.sort(function(a,b){return a.idx-b.idx;});}
 function rpCell(ctx,person,iso){ if(!person)return{state:'unknown'};
   var side=person.area==='boh'?'boh':person.area==='foh'?'foh':null; if(!side||!ctx.sched||!ctx.sched[side])return{state:'unknown'};
-  var toks=rpTokens(person), wk=null, weeks=ctx.sched[side];
+  var toks=(typeof schedRowToks==='function'?schedRowToks(person,ctx.sched):rpTokens(person)), wk=null, weeks=ctx.sched[side];
   for(var i=0;i<weeks.length;i++){var di=(weeks[i].dates||[]).indexOf(iso); if(di>=0){wk=[weeks[i],di];break;}}
   if(!wk)return{state:'unknown',why:'date not on the published schedule'};
   var row=(wk[0].rows||[]).find(function(r){return toks.indexOf(String(r.name||'').toLowerCase())>=0;});

@@ -5653,7 +5653,7 @@
             "",
             "Expo",
             "Expo",
-            "Float"
+            "Expo"
           ]
         },
         {
@@ -13424,8 +13424,8 @@
       "coverage": [
         "",
         "",
-        "1-close",
-        "1-close",
+        "",
+        "",
         "",
         "",
         "1-close"
@@ -13449,7 +13449,7 @@
             "",
             "Expo",
             "Expo",
-            "MD"
+            "Expo"
           ]
         },
         {
@@ -13473,7 +13473,7 @@
             "Expo",
             "",
             "",
-            "Expo"
+            "1-close"
           ]
         },
         {
@@ -13501,6 +13501,18 @@
           ]
         },
         {
+          "name": "Chris Reid",
+          "shifts": [
+            "",
+            "",
+            "",
+            "1-close training",
+            "1-close training",
+            "1-close training",
+            "1-close training"
+          ]
+        },
+        {
           "name": "Darren",
           "shifts": [
             "9-5",
@@ -13517,9 +13529,9 @@
           "shifts": [
             "",
             "1-close",
+            "1-close",
             "",
             "",
-            "10-8",
             "1-close",
             "1-close"
           ]
@@ -13542,9 +13554,9 @@
             "1-close",
             "",
             "",
+            "1-close",
+            "1-close",
             "",
-            "1-close",
-            "1-close",
             "1-close"
           ]
         },
@@ -13568,7 +13580,7 @@
             "1-close",
             "1-close",
             "1-close",
-            "10-8",
+            "1-close",
             ""
           ]
         },

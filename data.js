@@ -9030,7 +9030,7 @@ window.SF = {
        "",
        "Expo",
        "Expo",
-       "Float"
+       "Expo"
       ]
      },
      {
@@ -16801,8 +16801,8 @@ window.SF = {
     "coverage": [
      "",
      "",
-     "1-close",
-     "1-close",
+     "",
+     "",
      "",
      "",
      "1-close"
@@ -16826,7 +16826,7 @@ window.SF = {
        "",
        "Expo",
        "Expo",
-       "MD"
+       "Expo"
       ]
      },
      {
@@ -16850,7 +16850,7 @@ window.SF = {
        "Expo",
        "",
        "",
-       "Expo"
+       "1-close"
       ]
      },
      {
@@ -16878,6 +16878,18 @@ window.SF = {
       ]
      },
      {
+      "name": "Chris Reid",
+      "shifts": [
+       "",
+       "",
+       "",
+       "1-close training",
+       "1-close training",
+       "1-close training",
+       "1-close training"
+      ]
+     },
+     {
       "name": "Darren",
       "shifts": [
        "9-5",
@@ -16894,9 +16906,9 @@ window.SF = {
       "shifts": [
        "",
        "1-close",
+       "1-close",
        "",
        "",
-       "10-8",
        "1-close",
        "1-close"
       ]
@@ -16919,9 +16931,9 @@ window.SF = {
        "1-close",
        "",
        "",
+       "1-close",
+       "1-close",
        "",
-       "1-close",
-       "1-close",
        "1-close"
       ]
      },
@@ -16945,7 +16957,7 @@ window.SF = {
        "1-close",
        "1-close",
        "1-close",
-       "10-8",
+       "1-close",
        ""
       ]
      },
@@ -17472,15 +17484,6 @@ window.SF = {
      }
     },
     {
-     "name": "Kenji Carskaddan",
-     "role": "Line Cook",
-     "fwc": {
-      "status": "warn",
-      "text": "Expires Dec 2, 2026"
-     },
-     "mast": null
-    },
-    {
      "name": "Manny Dominguez",
      "role": "Line Cook",
      "fwc": {
@@ -17500,15 +17503,6 @@ window.SF = {
       "status": "good",
       "text": "Class 12 course passed Oct 20, 2026 (ABC); permit card pending by mail"
      }
-    },
-    {
-     "name": "Sophie Regovic",
-     "role": "Line Cook",
-     "fwc": {
-      "status": "good",
-      "text": "Complete through Aug 25, 2029 (national cert accepted in lieu of WA card)"
-     },
-     "mast": null
     }
    ],
    "foh": [
@@ -17662,14 +17656,6 @@ window.SF = {
     "area": "BOH · Line Cook",
     "urgency": "warn",
     "window": "144 days"
-   },
-   {
-    "name": "Kenji Carskaddan",
-    "cred": "FWC",
-    "date": "Dec 2, 2026",
-    "area": "BOH · Line Cook",
-    "urgency": "info",
-    "window": "197 days"
    },
    {
     "name": "Katie Kuntz",
@@ -17830,15 +17816,7 @@ window.SF = {
      "role": "Line Cook"
     },
     {
-     "name": "Kenji Carskaddan",
-     "role": "Line Cook"
-    },
-    {
      "name": "Manny Dominguez",
-     "role": "Line Cook"
-    },
-    {
-     "name": "Sophie Regovic",
      "role": "Line Cook"
     }
    ],
@@ -20072,5 +20050,5 @@ window.SF = {
    }
   ]
  },
- "build": "1797257363"
+ "build": "1797292911"
 };

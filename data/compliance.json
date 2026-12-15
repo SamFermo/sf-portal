@@ -107,15 +107,6 @@
     }
    },
    {
-    "name": "Kenji Carskaddan",
-    "role": "Line Cook",
-    "fwc": {
-     "status": "warn",
-     "text": "Expires Dec 2, 2026"
-    },
-    "mast": null
-   },
-   {
     "name": "Manny Dominguez",
     "role": "Line Cook",
     "fwc": {
@@ -135,15 +126,6 @@
      "status": "good",
      "text": "Class 12 course passed Oct 20, 2026 (ABC); permit card pending by mail"
     }
-   },
-   {
-    "name": "Sophie Regovic",
-    "role": "Line Cook",
-    "fwc": {
-     "status": "good",
-     "text": "Complete through Aug 25, 2029 (national cert accepted in lieu of WA card)"
-    },
-    "mast": null
    }
   ],
   "foh": [
@@ -297,14 +279,6 @@
    "area": "BOH · Line Cook",
    "urgency": "warn",
    "window": "144 days"
-  },
-  {
-   "name": "Kenji Carskaddan",
-   "cred": "FWC",
-   "date": "Dec 2, 2026",
-   "area": "BOH · Line Cook",
-   "urgency": "info",
-   "window": "197 days"
   },
   {
    "name": "Katie Kuntz",
