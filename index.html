@@ -2396,7 +2396,7 @@ select.wb-in option{color:#241f15;}
 </div>
 
 <script>
-const BUILD='1797292911';   // stamped by build-data.py at every deploy
+const BUILD='1797350948';   // stamped by build-data.py at every deploy
 let SF; const $=id=>document.getElementById(id);
 function staleCheck(){
   // iOS home-screen apps cache index.html hard but data.js always loads fresh.
@@ -8423,7 +8423,7 @@ function compStartVerify(cred,name){ if(!isMgr())return; const key=compKey(cred,
   setTimeout(function(){const el=$('cu-date-'+key);if(el&&el.focus)el.focus();},0);
   if(!(COMP_UP[key]||{}).expires)compOcrFill(cred,name); }
 function compCancelVerify(){ compVerifyKey=null; renderCompliance(); }
-function compConfirmVerify(cred,name){ const el=$('cu-date-'+compKey(cred,name)); const exp=(el&&el.value)||''; compVerifyKey=null; compVerify(cred,name,exp||null); }
+function compConfirmVerify(cred,name){ const el=$('cu-date-'+compKey(cred,name)); const exp=(el&&el.value)||''; if(exp&&!compExpiryOk(exp,name))return; compVerifyKey=null; compVerify(cred,name,exp||null); }
 function compVerify(cred,name,expires){
   if(!isMgr())return; const key=compKey(cred,name); const m=Object.assign({},COMP_UP[key]||{});
   m.status='verified'; m.reviewedBy=currentUserName()||''; m.reviewedAt=Date.now();
@@ -8495,7 +8495,7 @@ function crRender(list,sig){
       const when=c.at?new Date(c.at).toLocaleDateString('en-US',{month:'short',day:'numeric'}):'';
       return '<div class="cr-item"><div class="al-meta">'+esc(String(c.name).split(' ')[0])+' · '+esc(c.cred)+(when?' · uploaded '+esc(when):'')+'</div>'+
         '<div class="cr-img" id="cr-img-'+esc(c.key)+'">Loading the card\u2026</div>'+
-        '<div class="cr-row"><input type="date" id="cr-date-'+esc(c.key)+'" value="'+esc(keep[c.key]!=null?keep[c.key]:c.expires)+'" aria-label="Expiry date">'+
+        '<div class="cr-row"><span class="cu-datelab">Expires</span><input type="date" id="cr-date-'+esc(c.key)+'" value="'+esc(keep[c.key]!=null?keep[c.key]:c.expires)+'" aria-label="Expiry date on the card">'+
         '<button class="cr-ok" onclick="crVerify(\''+esc(c.key)+'\')">Verify</button>'+
         '<button class="cr-x" onclick="crRemove(\''+esc(c.key)+'\')">Wrong card, remove</button></div>'+
         '<div class="ann-more" id="cr-msg-'+esc(c.key)+'"></div></div>';
@@ -8506,6 +8506,29 @@ function crRender(list,sig){
   list.forEach(function(c){ compGetImage(c.cred,c.name).then(function(url){ const el=$('cr-img-'+c.key), u=COMP_UP[c.key]; if(!el||!u||(+u.uploadedAt||0)!==c.at)return;   // superseded upload: drop it
     if(typeof url==='string'&&/^data:image\//.test(url)){ const img=document.createElement('img'); img.alt=c.cred+' card'; img.src=url; el.innerHTML=''; el.appendChild(img); }
     else el.textContent='Couldn\u2019t load the photo. Open it from Compliance.'; }); });
+  list.forEach(function(c){ const d=$('cr-date-'+c.key); if(d&&!d.value)crOcrFill(c); });   // CARDREVIEW-2026-12-14: read the date off the card
+}
+/* CARDREVIEW-2026-12-14 (Sam: "it never chose the date on the card"). The pop-up's date box
+   started empty, and on a phone tapping it fills today's date, so Chris's card saved as
+   expiring the day it was verified. Now the pop-up reads the card like the Compliance row
+   does, says what it read, and Verify refuses a date that is today or past unless confirmed. */
+function crOcrFill(c){
+  const msg=function(t){ const el=$('cr-msg-'+c.key); if(el)el.textContent=t||''; };
+  msg('Reading the date off the card\u2026');
+  compGetImage(c.cred,c.name).then(function(url){
+    if(!url){ msg('Enter the expiry date printed on the card.'); return; }
+    return compLoadOcr().then(function(T){ return T.recognize(url,'eng'); }).then(function(r){
+      const u=COMP_UP[c.key]; if(!u||(+u.uploadedAt||0)!==c.at)return;
+      const iso=compParseExpiry((r&&r.data&&r.data.text)||''), el=$('cr-date-'+c.key);
+      if(iso){ if(el&&!el.value)el.value=iso; msg('Read from the card: '+compNiceDate(iso)+'. Check it against the photo, fix it if needed, then Verify.'); }
+      else msg('Couldn\u2019t read a date. Enter the expiry date printed on the card.');
+    });
+  }).catch(function(){ msg('Couldn\u2019t read the card. Enter the expiry date printed on the card.'); });
+}
+function compExpiryOk(iso,name){
+  const d=compExpDate(iso); if(!d)return true; const t=new Date(); t.setHours(0,0,0,0);
+  if(d.getTime()>t.getTime())return true;
+  return confirm('That date is '+(d.getTime()===t.getTime()?'today':'already past')+', so '+String(name).split(' ')[0]+'\u2019s card will show as expired. Is that really the expiry date on the card?');
 }
 function crFind(key){ return crPending().find(function(c){return c.key===key;}); }
 function crSameUpload(key){ const m=$('cardRevModal'), c=crFind(key); if(!c)return null;
@@ -8514,6 +8537,7 @@ function crSameUpload(key){ const m=$('cardRevModal'), c=crFind(key); if(!c)retu
 function crVerify(key){
   const c=crSameUpload(key); if(!c)return; const el=$('cr-date-'+key), exp=(el&&el.value)||'', msg=$('cr-msg-'+key);
   if(!exp){ if(msg)msg.textContent='Enter the expiry date from the card first.'; if(el&&el.focus)el.focus(); return; }
+  if(!compExpiryOk(exp,c.name)){ if(el&&el.focus)el.focus(); return; }
   if(!crOnline()){ if(msg)msg.textContent='Not connected. Nothing saved.'; const l=$('cr-later'); if(l)l.style.display='block'; return; }
   compVerify(c.cred,c.name,exp); crMaybeShow();
 }
