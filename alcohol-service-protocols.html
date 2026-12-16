@@ -198,6 +198,7 @@ function paint(state,extra){
 }
 async function sign(){
   if(!db||!staffDoc||!prof)return paint('error','not logged in');
+  const now=session(); if(!now||now.name!==prof.name)return paint('error','someone else is signed in to the portal now, so close this page and open it again');   // shared iPad
   paint('saving');
   try{
     const at=Date.now(); const patch={}; patch['policyAcks.'+POLICY_ID]={at:at,name:prof.name,via:'page'};

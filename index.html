@@ -2412,7 +2412,7 @@ select.wb-in option{color:#241f15;}
 </div>
 
 <script>
-const BUILD='1797453429';   // stamped by build-data.py at every deploy
+const BUILD='1797458090';   // stamped by build-data.py at every deploy
 let SF; const $=id=>document.getElementById(id);
 function staleCheck(){
   // iOS home-screen apps cache index.html hard but data.js always loads fresh.
@@ -2568,7 +2568,7 @@ function go(id){
   if(id==='fresh')markFreshSeen();
   if(id==='board'&&atSub==='chat'&&!atSplit())chatMarkSeen();   // BATCH-A: opening the Attic on the iPad is not reading chat
   if(id==='orders')markOrdersSeen();
-  if(id==='today')markCalloffSeen();
+  if(id==='today'&&dsDate()===todayISO())markCalloffSeen();
   updateAttn();
   window.scrollTo(0,0); requestAnimationFrame(replaceAllPills); setTimeout(replaceAllPills,80);}
 
@@ -2950,7 +2950,7 @@ async function investorLogin(){
   me=inv;
   const g=$('loginGate'); if(g)g.classList.remove('open');
   document.body.classList.remove('locked');
-  buildNav(); renderAccountBar(); renderHome(); go('recap');
+  authSwitch(); buildNav(); renderAccountBar(); renderHome(); go('recap');
 }
 function enterDemo(){
   const c=prompt('Demo / guest access code:'); if(c==null)return;
@@ -2982,7 +2982,19 @@ function applyAuthGate(){
     else if(!loginName) renderLogin();   // refresh the name list, but never clobber someone mid-PIN-entry
   }
 }
+/* AUDIT-2026-12-16 (Odo): a shared iPad must not hand one person's half-finished screen to the next. Runs on every sign-in;
+   does nothing when it is the same person with the same role. */
+let authWho='';
+function authSwitch(){
+  const k=me?[me.name,!!me.admin,!!me.mgr,me.area||''].join('|'):''; if(k===authWho)return; authWho=k;
+  annShownSession=false; osShownSession=false;
+  dsToolsOpen=false; dsEditStaff=false; dsChg=null; dsPickupOpen=false; dsCovSide=null; dsContactSel=new Set(); dsCovSel=new Set();
+  atMoveFrom=''; atOpen=''; atDraft=null; comboPick=null; comboPrimaryPick=null;
+  WI.countDraft=null; WI.modal=null; editPolished=null; editTarget=null;
+  if($('today')&&$('today').classList.contains('active'))renderToday();
+}
 function refreshAuthUI(){
+  authSwitch();
   buildNav(); renderAccountBar(); renderHome();
   { const t=$('today'); if(t){ const e=t.querySelector('.view-eyebrow'), h=t.querySelector('.view-title'); if(e)e.textContent=isMgr()?'Manager':'Tonight'; if(h)h.textContent=isMgr()?'Day Sheet':'Day at a Glance'; } }   // staff saw 'Manager · Day Sheet'
   { const av=document.querySelector('.view.active'); if(av&&!goAllowed(av.id))go('home'); }   // BATCH-B
@@ -3007,7 +3019,7 @@ function renderAccountBar(){
 
 /* login (blocking gate when signed out) */
 let loginName=null;
-function openLogin(){if(typeof slClose==='function')slClose();loginName=null;renderLogin();$('loginGate').classList.add('open');}
+function openLogin(){DEMO=false;if(typeof slClose==='function')slClose();loginName=null;renderLogin();$('loginGate').classList.add('open');}
 function renderLogin(){
   if(!loginName){
     $('loginBody').innerHTML=`<input class="who-search" id="loginSearch" placeholder="Find your name…"><div class="who-list" id="loginList"></div><div class="login-demo"><button class="login-demo-btn" onclick="hostLogin()">Host Stand</button><button class="login-demo-btn" onclick="investorLogin()">Investor sign-in</button><button class="login-demo-btn" onclick="enterDemo()">View as guest (demo)</button></div>`;
@@ -3066,7 +3078,10 @@ async function submitNewPin(){
   if(!/^\d{4,6}$/.test(a)){ if(err){err.textContent='PIN must be 4–6 digits.';err.style.display='block';} return; }
   if(a!==b){ if(err){err.textContent="The two PINs don't match.";err.style.display='block';} return; }
   const h=await hashPin(a);
-  if(fbReady&&fbDb&&p.id){ let ok=true; await fbDb.collection('staff').doc(p.id).update({pinHash:h}).catch(function(){ok=false;});
+  if(fbReady&&fbDb&&p.id){ let ok=true, taken=false; const ref=fbDb.collection('staff').doc(p.id);
+    await fbDb.runTransaction(function(tx){ return tx.get(ref).then(function(d){ const c=d.exists?(d.data()||{}):{};
+      if(c.pinHash||c.active===false){ taken=true; throw new Error('taken'); } tx.update(ref,{pinHash:h}); }); }).catch(function(){ok=false;});
+    if(taken){ alert('A PIN is already set for '+p.name+'. Sign in with it, or ask Sam to reset it.'); openLogin(); return; }
     if(!ok){ if(err){err.textContent='Your PIN did not save. Check your connection and try again.';err.style.display='block';} return; } }
   p.pinHash=h; setSession(p.name); me=p;
   $('loginGate').classList.remove('open'); document.body.classList.remove('locked'); refreshAuthUI(); afterLogin();
@@ -3752,10 +3767,12 @@ function startAnnounceGuestsSync(){
     },function(){});
   }
 }
-function annDismissKey(){return 'sf-announce-'+ANNOUNCE.id;}
-function annDismissedFor(id){ try{const s=JSON.parse(localStorage.getItem('sf-announce-'+id)||'null'); return !!(s&&s.exp&&Date.now()<s.exp);}catch(e){return false;} }
+function annKey(id){return 'sf-announce-'+id+'|'+(me?me.name:'');}   // per person, not per iPad
+function annBind(){ const m=$('announceModal'); if(m&&m.style.display==='flex')ANNOUNCE=annShownCard(); }   // act on the card being read, not one that arrived since
+function annDismissKey(){return annKey(ANNOUNCE.id);}
+function annDismissedFor(id){ try{const s=JSON.parse(localStorage.getItem(annKey(id))||'null'); return !!(s&&s.exp&&Date.now()<s.exp);}catch(e){return false;} }
 function annDismissedNow(){ try{const s=JSON.parse(localStorage.getItem(annDismissKey())||'null'); return !!(s&&s.exp&&Date.now()<s.exp);}catch(e){return false;} }
-function annDismiss(){ try{localStorage.setItem(annDismissKey(),JSON.stringify({exp:next3am(Date.now())}));}catch(e){} annClose(); }
+function annDismiss(){ annBind(); try{localStorage.setItem(annDismissKey(),JSON.stringify({exp:next3am(Date.now())}));}catch(e){} annClose(); }
 function annActive(){ return todayISO()<=ANNOUNCE.showUntil && annForMe(ANNOUNCE); }
 function annMyRsvp(){ const r=me&&me.announceRsvp; return (r&&r.id===ANNOUNCE.id)?r:null; }
 function annIsInfo(){ return ANNOUNCE.kind==='info'||ANNOUNCE.kind==='calloff'; }
@@ -3800,6 +3817,7 @@ function annShowEscape(){ annEscape=true; const el=$('ann-later'); if(el)el.styl
 /* MUSTREPLY-ODO: connection drops while a locked pop-up is up -> show the way out in place */
 try{ window.addEventListener('offline',function(){ annShowEscape(); alertEscape=true; const l=$('al-later'); if(l)l.style.display='block'; }); }catch(e){}
 function annAck(){
+  annBind();
   if(annPolicyLocked(ANNOUNCE))return;
   if(annNeedsAnswer(ANNOUNCE))return;
   if(me){ const _id=ANNOUNCE.id; me.noticeAck=_id;
@@ -3862,6 +3880,7 @@ function annOpenFullList(){
 function annInc(d){ annGuests=Math.max(0,Math.min(30,annGuests+d)); const el=$('ann-guests-n'); if(el)el.textContent=annGuests; }
 function annRsvp(going){
   if(!me)return;
+  annBind();
   const rec={id:ANNOUNCE.id, rsvp:going?'yes':'no', guests:going?annGuests:0, at:Date.now(), by:me.name};
   me.announceRsvp=rec;
   if(fbReady&&fbDb&&me.id&&!DEMO){ fbDb.collection('staff').doc(me.id).update({announceRsvp:rec}).catch(function(){}); }
@@ -3901,10 +3920,10 @@ function annCoRefresh(){ const m=$('announceModal'); if(!m||m.style.display!=='f
 /* Close the card without acknowledging and jump inside the portal (2026-11-03). The card
    comes back at the next login until Got it, which waits on requiresPolicy. */
 function annGo(h){ annClose(); if(location.hash==='#'+h)dlApply(true); else location.hash=h; }
-function annClose(){ const m=$('announceModal'); if(m)m.style.display='none';
+function annClose(){ annBind(); const m=$('announceModal'); if(m)m.style.display='none';
   /* closing is not acking, but it is 'not now': park this card until the next 3am so a reload
      (swipe-back after an hour, pull-to-refresh) does not bounce it straight back (2026-11-03) */
-  try{ if(ANNOUNCE&&ANNOUNCE.id&&!annDoneFor(ANNOUNCE)&&!annNeedsAnswer(ANNOUNCE))localStorage.setItem('sf-announce-'+ANNOUNCE.id,JSON.stringify({exp:next3am(Date.now())})); }catch(e){}
+  try{ if(ANNOUNCE&&ANNOUNCE.id&&!annDoneFor(ANNOUNCE)&&!annNeedsAnswer(ANNOUNCE))localStorage.setItem(annKey(ANNOUNCE.id),JSON.stringify({exp:next3am(Date.now())})); }catch(e){}
   // alerts deliberately queue behind the announcement rather than stacking on it
   try{ setTimeout(maybeShowAlerts,350); }catch(e){} }
 function annCardHTML(existing){
@@ -4038,8 +4057,9 @@ function osValidAskIds(){ const s={}; osAsks().forEach(function(a){s[a.id]=1;});
    own askId (side+date+shift), so the one doc holds pickups across every open ask. Mutations
    run in a transaction so simultaneous grabs can't clobber each other. */
 function osDocRef(){ return fbDb.collection('board').doc('openshifts'); }
+let OSRAW=null;   // the last full pickup list, so a late schedule overlay can bring back pickups it made valid
 function osIngest(d){
-  d=d||{}; const valid=osValidAskIds();
+  d=d||{}; OSRAW=d; const valid=osValidAskIds();
   OSCLAIMS={}; (d.entries||[]).forEach(function(e){
     if(e&&e.key&&e.askId&&valid[e.askId])OSCLAIMS[e.key]=Object.assign({_id:e.key},e);   // drop orphans
   });
@@ -4055,7 +4075,8 @@ function osTx(mutate){
       entries=entries.filter(function(e){return !e.date || e.date>=t;});   // prune past pickups
       tx.set(ref,{entries:entries});
     });
-  }).catch(function(){});
+  }).catch(function(e){ osIngest(OSRAW); osRenderModal(); if($('home')&&$('home').classList.contains('active'))renderHome();
+    alert((e&&e.os)||'That did NOT save. Check your connection and try again.'); });
 }
 function startOpenShiftsSync(){
   if(fbReady&&fbDb){
@@ -4066,6 +4087,7 @@ function startOpenShiftsSync(){
       if(typeof renderSchedule==='function')renderSchedule();   // grid slots follow pickups
       const m=$('osModal'); if(m&&m.style.display==='flex')osRenderModal();
       if(typeof maybeShowOpenShifts==='function')maybeShowOpenShifts();
+      try{ updatePendingBadge(); maybeShowAlerts(); }catch(e){}   // a confirmed pickup is news to the person who asked
     },function(){ osLoaded=false; osLoadErr=true; if($('home')&&$('home').classList.contains('active'))renderHome(); });   // pickup-choice card says so (Odo 11/14)
   }
 }
@@ -4078,7 +4100,7 @@ function osConfirmedCount(id){ return osForAsk(id).filter(function(c){return c.s
 function cvGridClaims(side,date,lab){ return Object.keys(CLAIMS||{}).map(function(k){return CLAIMS[k];}).filter(function(c){
   return c&&c.kind==='coverage'&&c.side===side&&c.date===date&&osSlug(c.shift)===osSlug(lab); }); }
 function osAskFor(side,date,lab){ return osAsks().find(function(a){return a.side===side&&a.date===date&&osSlug(a.shift)===osSlug(lab);})||null; }
-function osPickupsFor(side,date,lab){ const a=osAskFor(side,date,lab); return a?osForAsk(a.id).slice().sort(function(x,y){return (x.at||0)-(y.at||0);}):[]; }
+function osPickupsFor(side,date,lab){ const a=osAskFor(side,date,lab); return a?osForAsk(a.id).slice().sort(function(x,y){return ((y.status==='confirmed')-(x.status==='confirmed'))||(x.at||0)-(y.at||0);}):[]; }
 /* Which Shifts Needed pickup (if any) covers grid slot j: open grid slots of the same label take pickups in order. */
 function cvSlotOsTaker(side,date,labels,j){
   const lab=labels[j], ps=osPickupsFor(side,date,lab); if(!ps.length)return null; let free=0;
@@ -4146,10 +4168,13 @@ function osRelease(askId){
 }
 function osConfirm(key){
   if(!isAdmin()){alert('Only a manager can confirm a pickup.');return;}
-  const c=OSCLAIMS[key]; if(!c)return;
+  const c=OSCLAIMS[key]; if(!c)return; const ask=osAskById(c.askId);
+  const room=ask?ask.need-cvGridClaims(ask.side,ask.date,ask.shift).filter(function(x){return !claimPending(x);}).length:1, full='That shift is already filled. Release the other person first if you want to swap.';
+  if(osConfirmedCount(c.askId)>=room){ alert(full); osRenderModal(); return; }
   const by=currentUserName()||'a manager', at=Date.now();
   c.status='confirmed'; c.confirmedBy=by; c.confirmedAt=at; OSCLAIMS[key]=c; osRenderModal(); renderHome();
   if(fbReady&&fbDb&&!DEMO&&!OS_PREVIEW){ osTx(function(entries){
+    if(entries.filter(function(e){return e.askId===c.askId&&e.status==='confirmed'&&e.key!==key;}).length>=room)throw {os:full};
     return entries.map(function(e){ return e.key===key?Object.assign({},e,{status:'confirmed',confirmedBy:by,confirmedAt:at}):e; }); }); }
 }
 /* ---- home chip (landing screen) ---- */
@@ -4263,7 +4288,7 @@ function osAskHTML(ask){
   const roster = list.length ? list.map(function(c){
       const nm=esc(String(c.by).split(' ')[0]);
       if(c.status==='confirmed')return '<span class="os-conf">'+nm+' ✓ on</span>';
-      const cbtn=mgr?' <button class="os-btn confirm" onclick="osConfirm(\''+esc(c._id)+'\')">Confirm</button>':'';
+      const cbtn=mgr&&conf<ask.need?' <button class="os-btn confirm" onclick="osConfirm(\''+esc(c._id)+'\')">Confirm</button>':'';
       return '<span class="os-pend">'+nm+' · pending</span>'+cbtn;
     }).join('<br>') : '';
   const gridL=cvGridClaims(ask.side,ask.date,ask.shift).map(function(c){ const gk=claimKey(c.side,c.date,'cv-'+c.shift+'-'+(c.slot||0));
@@ -4540,7 +4565,7 @@ function algFoodItems(){var out=[];(SF.menu.food||[]).forEach(function(s){(s.ite
   out=out.filter(function(it){ return !replacedByLive(it.name)&&!foOutToday(it.name); });
   // BATCH-A-2026-11-06: same-day allergen corrections live in MEDITS; the card shows them, so the check must too.
   out=out.map(function(it){ return (typeof getEditedDish==='function')?getEditedDish(it):it; });
-  if(typeof liveItems==='function')liveItems('dish').forEach(function(p){ out.push({name:p.name+' (live)',allergens:p.allergens||[],canModify:[],allergenNote:p.algConfirmed?'':'Allergens were not entered for this live dish. Ask the kitchen.',_algUnknown:!p.algConfirmed}); });
+  if(typeof liveItems==='function')liveItems('dish').forEach(function(p){ out.push({name:p.name+' (live)',allergens:p.allergens||[],flags:p.flags||[],canModify:[],allergenNote:p.algConfirmed?'':'Allergens were not entered for this live dish. Ask the kitchen.',_algUnknown:!p.algConfirmed}); });
   return out;}
 var ALG_UNCERTAIN=/(confirm|unconfirmed|pending|verify|checking|\bcheck\b|status|tbd)/;
 /* Classify one dish against one allergen: 'off' (contains, can't remove) >
@@ -4548,8 +4573,9 @@ var ALG_UNCERTAIN=/(confirm|unconfirmed|pending|verify|checking|\bcheck\b|status
    'clear'. For multiple allergens, a dish takes its WORST class across them all. */
 function algClassifyOne(it,tag){
   var al=it.allergens||[],cm=it.canModify||[],note=(it.allergenNote||'').toLowerCase();
-  if(al.indexOf(tag)>=0)return cm.indexOf(tag)>=0?'mod':'off';
-  if(it._algUnknown)return 'check';
+  if(al.indexOf(tag)>=0&&cm.indexOf(tag)<0)return 'off';
+  if(it._algUnknown||provRisk(it))return 'check';   // the card says "confirm with the kitchen for any allergy", so this list must too
+  if(al.indexOf(tag)>=0)return 'mod';
   if(ALLERGEN_SYN[tag]&&ALLERGEN_SYN[tag].some(function(w){return note.indexOf(w)>=0;})&&ALG_UNCERTAIN.test(note))return 'check';
   return 'clear';
 }
@@ -6368,8 +6394,8 @@ function woBldVendor(vendor){
   const opts=vendor?woNextDeliveries(vendor,3):[], q={};
   const dr=((WO.doc||{}).orders||[]).filter(function(o){return o.state==='draft'&&o.vendor===vendor&&opts.some(function(d){return d.delivery===o.delivery;});})
     .sort(function(a,b){return a.delivery<b.delivery?-1:1;})[0];
-  if(dr)(dr.lines||[]).forEach(function(l){ q[l.key]=+l.qty_bottles||0; });
-  WO.bld={vendor:vendor,delivery:dr?dr.delivery:(opts[0]?opts[0].delivery:''),q:q}; woRender();
+  const u={}; if(dr)(dr.lines||[]).forEach(function(l){ q[l.key]=+l.qty_bottles||0; if(q[l.key]%woBldStepOf(woWine(l.key)))u[l.key]=1; });   // a part case shows as bottles
+  WO.bld={vendor:vendor,delivery:dr?dr.delivery:(opts[0]?opts[0].delivery:''),q:q,u:u}; woRender();
 }
 function woBldDay(d){ const B=WO.bld; if(!B)return;
   /* a draft already waiting for that delivery wins, so switching days never carries one order's bottles onto another (Odo 2026-11-11) */
@@ -6486,7 +6512,7 @@ function woRender(){
     p+='</div>'; }); }
   if(issues.length){
     p+='<div class="wo-sec">Delivery problems</div>';
-    issues.forEach(function(o){ const t=o.followup_text||woFollowup(o);
+    issues.forEach(function(o){ const t=woFollowup(o)||o.followup_text;   // only what is still missing, never the first version
       p+='<div class="wo-o wo-issue">'+woHead(o,'Checked in by '+esc((o.confirm||{}).by||''))+'<div class="wo-lines">'
         +(o.exceptions||[]).filter(function(e){return !e.resolved;}).map(function(e){
           return '<div class="wo-line"><span class="wo-q wo-q-x">'+esc(e.issue==='short'?'short '+e.owed:(e.issue==='missing'?'missing':'wrong'))+'</span><span class="wo-n">'+esc(woWine(e.key).name||e.key)+(e.note?'<span class="wo-why">'+esc(e.note)+'</span>':'')+'</span>'
@@ -7067,6 +7093,7 @@ function applySchedOverlay(){
   const sheet=schedSheet(); if(!sheet)return;
   let res; try{ res=schedWithEffects(sheet,getReqs()); }catch(err){ console.warn('[overlay] failed, showing the sheet as built',err); SF.schedule=sheet; SCHED_FX={marks:{},conflicts:{},applied:0}; return; }
   SF.schedule=res.sched; SCHED_FX={marks:res.marks,conflicts:res.conflicts,applied:res.applied};
+  if(OSRAW)osIngest(OSRAW);
   try{ const v=document.querySelector('.view.active'); if(v&&v.id==='schedule'&&schedState.side!=='timeoff')renderSchedule(); }catch(err){}
   /* Phase C: approval-generated open shifts live in SF.schedule now, so the home chip, the
      open pop-up and an open Shifts-needed modal must look again after the overlay lands. */
@@ -7333,6 +7360,7 @@ function startTimeoffSync(){
    resurface months later. Notes deliberately skip the floor, otherwise Sam's
    6 Aug question to Gopala would never reach him, which is the whole point. */
 const ALERT_EPOCH=Date.parse('2026-08-09T00:00:00');
+const OS_ALERT_FROM=Date.parse('2026-12-16T21:00:00Z');   // confirmations from before this shipped stay quiet
 function alertFresh(at){ return !!at && at>=ALERT_EPOCH && (Date.now()-at)<21*864e5; }
 let alertsShownSession=false, toLoaded=false;
 function alertAckMap(){ return (me&&me.alertAck)||{}; }
@@ -7371,6 +7399,9 @@ function myAlerts(){
       out.push({kind:'claim',key:'c:'+k+':confirmed:'+c.confirmedAt,claim:c,
         by:c.confirmedBy||'Sam',at:c.confirmedAt});
   });
+  Object.keys(OSCLAIMS||{}).forEach(function(k){ const c=OSCLAIMS[k];   // Shifts needed pickups
+    if(c&&c.by===who&&c.status==='confirmed'&&c.confirmedAt>OS_ALERT_FROM&&alertFresh(c.confirmedAt))
+      out.push({kind:'claim',key:'o:'+k+':confirmed:'+c.confirmedAt,claim:c,by:c.confirmedBy||'Sam',at:c.confirmedAt}); });
   /* MUSTREPLY-2026-11-23: answers to needsAnswer poplogs reach Sam as messages */
   if(cnCan())Object.keys(PROFILES||{}).forEach(function(n){
     const p=PROFILES[n], rr=(p&&p.noticeReplies)||{};
@@ -7554,16 +7585,20 @@ function addToComment(id){
     inp.value='';renderTimeoff();
   }
 }
+function reqLocked(r){ return !isAdmin()&&r.status==='approved'&&(r.effects||[]).length>0; }
 function rmTimeoff(id){
   var r=getReqs().find(function(x){return x.id===id;});if(!r)return;
   if(!(isAdmin()||r.name===currentUserName())){alert('Only the person who requested it, or a manager, can remove it.');return;}
+  if(reqLocked(r)){alert('This one already changed the schedule, so only Sam can take it back. Send him a note on the request.');return;}
   if(!confirm('Remove this request?'))return;
-  if(fbReady&&fbDb&&String(id).indexOf('ls')!==0){ fbDb.collection('timeoff').doc(id).delete().catch(function(){}); }
+  if(fbReady&&fbDb&&String(id).indexOf('ls')!==0){ const ref=fbDb.collection('timeoff').doc(id);
+    fbDb.runTransaction(function(tx){ return tx.get(ref).then(function(d){ if(d.exists&&reqLocked(d.data()||{}))throw {lock:1}; tx.delete(ref); }); })
+      .catch(function(e){ alert(e&&e.lock?'Sam just approved this one, so only he can take it back.':'That did NOT save. Check your connection and try again.'); }); }
   else { var a=toLsGet().filter(function(x){return x.id!==id;});toLsSet(a);toState=a;renderTimeoff(); }
 }
 function reqCardHTML(r){
   var sc=r.status==='approved'?'rs-approved':r.status==='denied'?'rs-denied':'rs-pending';
-  var canRm=isAdmin()||r.name===currentUserName();
+  var canRm=(isAdmin()||r.name===currentUserName())&&!reqLocked(r);
   var h=`<div class="req-card"><div class="req-top"><div><div class="req-who serif">${esc(r.name)}</div><div class="req-dates">${esc(reqDates(r))}</div>${r.createdAt?`<div class="req-when">Requested ${esc(reqStamp(r.createdAt))}</div>`:''}`;
   if(r.reason)h+=`<div class="req-reason serif">"${esc(r.reason)}"</div>`;
   h+=`</div><div style="display:flex;align-items:center;gap:6px;"><span class="req-status ${sc}">${esc(r.status)}</span>${canRm?`<span class="req-x" onclick="rmTimeoff('${esc(r.id)}')">✕</span>`:''}</div></div>`;
@@ -8190,8 +8225,9 @@ function recSave(){
   setTimeout(function(){ if(REC_F===F&&F.busy&&$('recMsg'))$('recMsg').textContent='Still not confirmed after 20 seconds, the connection is slow. Leave this open. If it never finishes, check the list before logging it again.'; },20000);
   fbDb.collection('recordImg').doc(id).set({data:F.full}).then(function(){ return fbDb.collection('records').doc(id).set(doc); })
    .then(function(){ return fbDb.collection('records').doc(id).get({source:'server'}); })
-   .then(function(s){ if(!s.exists)throw new Error('not on server'); recModalClose(); REC[id]=s.data(); recRender(); })
-   .catch(function(e){ F.busy=false; $('recSave').disabled=false; msg.textContent='Not saved ('+((e&&e.code)||'error')+'). Check the connection and tap Save again.'; });
+   .then(function(s){ if(!s.exists)throw new Error('not on server'); if(REC_F===F)recModalClose(); REC[id]=s.data(); recRender(); })
+   .catch(function(e){ F.busy=false; if(REC_F!==F){ alert('The last record ('+(doc.item||F.kind)+') did NOT save. Log it again.'); return; }
+     $('recSave').disabled=false; msg.textContent='Not saved ('+((e&&e.code)||'error')+'). Check the connection and tap Save again.'; });
 }
 /* ---- close a bag / void ---- */
 function recCloseOpen(id){const r=REC[id];if(!r)return;const t=todayISO();
@@ -8218,9 +8254,10 @@ function recView(id){const r=REC[id];if(!r)return;
   const head=esc(r.item||(r.kind==='shellfish'?'Shellfish tag':'Wild mushrooms'))+' · '+esc(r.kind==='shellfish'?('first served '+recShort(r.first)+(r.last?', last '+recShort(r.last):', bag open')):('received '+recShort(r.received)));
   recModal('<div class="comp-modal-head">'+head+'</div><div id="recFull" class="comp-modal-msg">Loading photo…</div><div class="crop-actions"><button class="crop-btn" onclick="recModalClose()">Close</button></div>');
   if(!fbReady||!fbDb){$('recFull').textContent='No connection, so the full photo can’t load.';return;}
-  fbDb.collection('recordImg').doc(id).get().then(function(s){const el=$('recFull');if(!el)return;const d=s.exists?(s.data()||{}).data:null;
+  const el=$('recFull');   // this photo goes in this viewer or nowhere
+  fbDb.collection('recordImg').doc(id).get().then(function(s){if($('recFull')!==el)return;const d=s.exists?(s.data()||{}).data:null;
     if(d){el.className='';el.innerHTML='<img class="comp-modal-img" src="'+d+'" alt="">';}else el.textContent='The full photo is missing for this record.';})
-   .catch(function(){const el=$('recFull');if(el)el.textContent='The photo didn’t load. Check the connection.';});}
+   .catch(function(){if($('recFull')===el)el.textContent='The photo didn’t load. Check the connection.';});}
 
 /* ===== COMPLIANCE CARD UPLOADS ============================================
    Employees upload their own FWC / MAST card from their compliance row (managers
@@ -8440,13 +8477,15 @@ function compStartVerify(cred,name){ if(!isMgr())return; const key=compKey(cred,
   setTimeout(function(){const el=$('cu-date-'+key);if(el&&el.focus)el.focus();},0);
   if(!(COMP_UP[key]||{}).expires)compOcrFill(cred,name); }
 function compCancelVerify(){ compVerifyKey=null; renderCompliance(); }
-function compConfirmVerify(cred,name){ const el=$('cu-date-'+compKey(cred,name)); const exp=(el&&el.value)||''; if(exp&&!compExpiryOk(exp,name))return; compVerifyKey=null; compVerify(cred,name,exp||null); }
+function compConfirmVerify(cred,name){ const el=$('cu-date-'+compKey(cred,name)); const exp=(el&&el.value)||''; if(!exp){ alert('Add the expiration date from the card first.'); return; } if(!compExpiryOk(exp,name))return; compVerifyKey=null; compVerify(cred,name,exp||null); }
 function compVerify(cred,name,expires){
   if(!isMgr())return; const key=compKey(cred,name); const m=Object.assign({},COMP_UP[key]||{});
   m.status='verified'; m.reviewedBy=currentUserName()||''; m.reviewedAt=Date.now();
   if(expires)m.expires=expires; else delete m.expires;
   const prevM=COMP_UP[key]; COMP_UP[key]=m;
-  if(fbReady&&fbDb)fbDb.collection('compliance').doc(key).set(m).catch(function(){ COMP_UP[key]=prevM; renderCompliance(); try{ crMaybeShow(); }catch(e){} alert('Verification did NOT save. Try again.'); }); else compLsSet();
+  if(fbReady&&fbDb){ const ref=fbDb.collection('compliance').doc(key), seen=+(prevM&&prevM.uploadedAt)||0;
+    fbDb.runTransaction(function(tx){ return tx.get(ref).then(function(d){ if((+(d.exists&&(d.data()||{}).uploadedAt)||0)!==seen)throw {newer:1}; tx.set(ref,m); }); })
+    .catch(function(e){ COMP_UP[key]=prevM; renderCompliance(); try{ crMaybeShow(); }catch(x){} alert(e&&e.newer?name+' just sent a new photo of this card, so it was not verified. Look at the new one first.':'Verification did NOT save. Try again.'); }); } else compLsSet();
   renderCompliance(); if(typeof updateAttn==='function')updateAttn();
 }
 function compRemove(cred,name){
@@ -8659,8 +8698,8 @@ function certDateMatch(s){
 function myCertStatus(){
   const out={pastDue:[],soon:[]}, C=SF&&SF.compliance;
   if(!me||!C||!C.roster)return out;
-  let row=null;
-  ['boh','foh'].forEach(function(k){(C.roster[k]||[]).forEach(function(p){if(p.name===me.name)row=p;});});
+  let row=null; const R=compWithExtras();   // new hires live in Staff Access, not the printed roster
+  ['boh','foh'].forEach(function(k){(R[k]||[]).forEach(function(p){if(p.name===me.name)row=p;});});
   if(!row)return out;
   const today=new Date(); today.setHours(0,0,0,0);
   [['FWC',row.fwc],['MAST',row.mast]].forEach(function(pair){
@@ -9305,17 +9344,17 @@ function dsUndoApproveCallOff(name,iso){ iso=iso||dsDate(); const k=String(name)
 function dsCallOff(name){ const k=String(name).toLowerCase();
   dsRosterTx(dsDate(),function(r){ if(!r.calledOff.some(function(x){return String(x).toLowerCase()===k;}))r.calledOff.push(name); return r; }); }
 function dsUndoCallOff(name){ const k=String(name).toLowerCase();
+  if(dsApprEntry(dsDate(),name)){ if(!isAdmin()){ alert('Sam approved this night off, so only he can undo it.'); return; } dsUndoApproveCallOff(name); return; }
   dsRosterTx(dsDate(),function(r){ r.calledOff=r.calledOff.filter(function(x){return String(x).toLowerCase()!==k;}); return r; }); }
-function dsAddPickup(name,side,shift){ const iso=dsDate(),added=dsRosterOv(iso).added.slice();
-  added.push({id:'p'+Date.now()+Math.random().toString(36).slice(2,5),name:name,side:(side==='boh'?'boh':'foh'),shift:(shift||'picked up')});
-  dsRosterPatch(iso,{added:added}); }
+function dsAddPickup(name,side,shift){ const k=String(name).toLowerCase(), e={id:'p'+Date.now()+Math.random().toString(36).slice(2,5),name:name,side:(side==='boh'?'boh':'foh'),shift:(shift||'picked up')};
+  dsRosterTx(dsDate(),function(r){ if(!r.added.some(function(x){return x.side===e.side&&String(x.name||'').toLowerCase()===k;}))r.added.push(e); return r; }); }
 function dsRemovePickup(id){ const iso=dsDate(), ix=dsBuildNameIndex();
   dsRosterTx(iso,function(r){ const a=r.added.find(function(x){return x.id===id;});
     const k=a?dsResolve(a.name,ix).full.toLowerCase():'', sd=a?a.side:'';
     r.added=r.added.filter(function(x){return x.id!==id;});
     r.moves=r.moves.filter(function(m){return !(k&&m.side===sd&&String(m.name||'').toLowerCase()===k);}); return r; }); }
 /* --- manager "offer the night off" flag + staff volunteer (first-come) --- */
-function dsToggleOffer(){ const iso=dsDate(); dsRosterPatch(iso,{offerOff:!dsRosterOv(iso).offerOff}); }
+function dsToggleOffer(){ if(!isMgr())return; const iso=dsDate(); dsRosterPatch(iso,{offerOff:!dsRosterOv(iso).offerOff}); }
 /* ===== CALL-OFF LIST (2026-09-19) =============================================
    Tapping a coverage NOTE chip ("1 call off", FOH Sundays) opens this: ask to be considered
    for that night off, and see who has asked, in order. Works days or weeks ahead.
@@ -9362,6 +9401,7 @@ function coTx(iso,fn,done){
 function coJoin(side,iso){ if(!me)return; const name=me.name;
   coTx(iso,function(cur){ if(cur.some(function(v){return v.name===name;}))return cur; return cur.concat([{name:name,side:side,type:'off',at:Date.now()}]); }); }
 function coLeave(iso){ if(!me)return; const name=me.name;
+  if(dsApprEntry(iso,name)){ alert('You already have this night off. If you want it back, tell Sam.'); return; }
   coTx(iso,function(cur){ return cur.filter(function(v){return v.name!==name;}); }); }
 function coOpen(side,iso){ if(!me){openLogin();return;} coState={side:side,iso:iso}; coWatch(iso); try{ dsEnsureRoster(iso); }catch(e){} coRender(); }
 function coClose(){ coState=null; const m=$('coModal'); if(m)m.style.display='none'; }
@@ -9448,7 +9488,7 @@ function coRender(){ const s=coState; if(!s)return; let m=$('coModal');
   h+='<div class="ann-line">'+coWho(coHeads(note))+' '+(side==='foh'?'on the floor':'in the kitchen')+(coHeads(note)>1?' get':' gets')+' called off '+(iso===todayISO()?'tonight':'this night')+(note?' ('+esc(note)+')':'')+'. First to ask is first to go.</div>';
   if(past)h+='<div class="co-hint">This night has passed.</div>';
   else if(onList&&list[mine].sick)h+='<div class="co-you">You\'re marked out sick. Feel better.</div>';
-  else if(onList)h+='<div class="co-you">You\'re #'+(mine+1)+' in line.</div><button class="co-leave" onclick="coLeave(\''+iso+'\')">Take me off the list</button>';
+  else if(onList)h+='<div class="co-you">'+(dsApprEntry(iso,me.name)?'You have this night off ✓':'You\'re #'+(mine+1)+' in line.')+'</div>'+(dsApprEntry(iso,me.name)?'':'<button class="co-leave" onclick="coLeave(\''+iso+'\')">Take me off the list</button>');
   else if(!mySide)h+='<div class="co-hint">'+(isMgr()?'You approve the night off from Day at a Glance on the day.':'This one is for the '+(side==='foh'?'floor':'kitchen')+' team.')+'</div>';
   else if(avail==='working')h+='<div class="to-submit"><button class="to-go" onclick="coJoin(\''+side+'\',\''+iso+'\')">Yes, consider me for the night off</button></div>';
   else h+='<div class="co-hint">'+(avail==='ro'?'You already have this day off.':"You're not on the schedule this night, so there's nothing to be called off from.")+'</div>';
@@ -9941,7 +9981,7 @@ function dsFetchWeather(iso){
   const p=wxFetchTO(url,8000).then(r=>{if(!r.ok)throw new Error('forecast '+r.status);return r.json();}).then(d=>wxpParse(d,iso))
     .catch(function(err){ const cc=dsWxCache[iso]||wxLsGet(iso); if(cc&&cc.v===2)return cc; throw err; });   // on failure keep the last good pull
   // stale-while-revalidate: show the cached copy now, repaint when the refresh lands
-  if(c){ p.then(function(){ if(dsDate()===iso){ dsRenderWeather(iso); glanceCardWeather(); } }).catch(function(){}); return Promise.resolve(c); }
+  if(c){ p.then(function(f){ if(f.fetchedAt===c.fetchedAt)return;   /* refresh failed, same old copy: repainting would ask again, forever */ if(dsDate()===iso){ dsRenderWeather(iso); glanceCardWeather(); } }).catch(function(){}); return Promise.resolve(c); }
   return p;
 }
 function wxpParse(d,iso){
@@ -10086,6 +10126,7 @@ function dsServiceDetail(iso){
   const boh={Expo:[],Cooks:[],Float:[],Porter:[]};
   const fday=dsDayRows('foh',iso), bday=dsBohRowsFiltered(iso,idx), co=dsCalledOffSet(iso);
   (fday?fday.rows:[]).forEach(r=>{const s=r.shift.toLowerCase(), res=dsResolve(r.name,idx);
+    if(r._move&&r._move.away)return;   // covering the other side tonight: counted there, not twice
     if(s.includes('r/o')||s.includes('farm'))return;
     if(co.has(res.full.toLowerCase()))return;
     const rec={name:res.full,shift:r.shift};
@@ -10096,6 +10137,7 @@ function dsServiceDetail(iso){
     else if(s.includes('serve')||s.includes('server'))foh.Servers.push(rec);
   });
   (bday?bday.rows:[]).forEach(r=>{const res=dsResolve(r.name,idx),s=r.shift.toLowerCase(),st=r.shift.trim();
+    if(r._move&&r._move.away)return;
     if(s.includes('r/o')||s.includes('farm'))return;
     if(co.has(res.full.toLowerCase()))return;
     const rec={name:res.full,shift:r.shift};
@@ -10478,6 +10520,8 @@ function renderToday(){
   $('todaySub').textContent=fmtLong(iso)+(isToday?' · today':' · look-ahead');
   const idx=dsBuildNameIndex();
   const offerOn=dsRosterOv(iso).offerOff;
+  if(mgr){ const on=dsWorkingSet(iso); [...dsContactSel].forEach(function(n){ if(!on[n])dsContactSel.delete(n); });   // never text someone whose chip is no longer shown
+    if(dsCovSide){ const ok={}; dsCoverageList(iso,dsCovSide).forEach(function(x){ok[x.name]=1;}); [...dsCovSel].forEach(function(n){ if(!ok[n])dsCovSel.delete(n); }); } }
   let h='';
   h+=`<div class="ds-datebar"><label class="ds-datelab">Date</label><input type="date" id="ds-date" class="ds-dateinput" value="${iso}" onchange="dsSetDate(this.value)">${isToday?'':`<button class="ds-today-btn" onclick="dsSetDate('')">Back to today</button>`}</div>`;
   if(mgr)h+='<button class="ds-jump" onclick="dsJumpRoster()">Who\'s on ↓</button>';
@@ -11862,7 +11906,7 @@ function rcPrevWindow(scope,w){
   const f=rcMonthShift(w.from,-1); return {from:f,to:rcMonthEnd(f)};
 }
 function rcCmpRow(label,a,b,fmt,invert){
-  const d=(b==null||!b)?null:((a/b-1)*100);
+  const d=(a==null||b==null||!b)?null:((a/b-1)*100);
   const pill=d==null?'<span class="rc-cmp-na">no basis</span>'
     :'<span class="ln-d '+((invert?-d:d)>=0?'up':'down')+'">'+(d>=0?'+':'')+d.toFixed(0)+'%</span>';
   return '<div class="rc-cmp-row"><span class="rc-cmp-k">'+label+'</span>'+
@@ -12275,6 +12319,8 @@ function comboChosenPrimary(){return (comboPrimaryPick&&comboPick&&comboPick.ind
 function saveCombo(){
   if(!atCanMD()||!comboPick||comboPick.length<2)return;
   const sorted=comboSort(comboPick),primary=comboChosenPrimary();
+  const busy=sorted.filter(function(t){ const r=atRec(t); return String(t)!==String(primary)&&r&&r.state==='seated'; });
+  if(busy.length){ alert('Table '+busy.join(' and ')+(busy.length>1?' are':' is')+' seated. Make that the main table, or move or clear it first.'); return; }
   const b=getBoard();b.combos=b.combos||[];b.combos.push({primary:primary,tables:sorted});
   comboPick=null;comboPrimaryPick=null;persistBoard(b);renderBoard();
 }
@@ -12470,17 +12516,18 @@ function atPrep(t,patch,what){
 }
 /* Notes are a shared list two devices add to at once: build the new list from the SERVER copy
    inside a transaction, so a send or a Got it on one device can't wipe the other's. */
-function atTxNotes(t,mut,what,extra,onFail){
+function atTxNotes(t,mut,what,extra,onFail,guard){   // guard(server copy) returns a reason to refuse, or ''
   if(atViewOnly())return;
   const pid=atDocId(t), prev=ATBL[pid]?JSON.parse(JSON.stringify(ATBL[pid])):null;
   const x=atPrep(t,Object.assign({},extra||{},{notes:mut(atNotes(atRec(t)))}),what), mine=ATBL[pid]; atLsSet(); renderBoard();
   if(DEMO||!(fbReady&&fbDb))return;
   const ref=fbDb.collection('tables').doc(x.id), who=currentUserName()||'';
   fbDb.runTransaction(function(tx){ return tx.get(ref).then(function(d){
-    const cur=d.exists?(d.data()||{}):{};
+    const cur=d.exists?(d.data()||{}):{}, no=guard?guard(cur):''; if(no)throw {at:no};
     tx.set(ref,Object.assign({},extra||{},{notes:mut(atNotes(cur)),date:x.w.date,table:x.w.table,
       log:firebase.firestore.FieldValue.arrayUnion({at:Date.now(),by:who,what:what})}),{merge:true});
-  }); }).catch(function(){ if(ATBL[pid]===mine){ if(prev)ATBL[pid]=prev; else delete ATBL[pid]; atLsSet(); }   // a newer snapshot or action wins
+  }); }).catch(function(e){ if(ATBL[pid]===mine){ if(prev)ATBL[pid]=prev; else delete ATBL[pid]; atLsSet(); }   // a newer snapshot or action wins
+    if(e&&e.at){ renderBoard(); alert(e.at); return; }
     atSyncErr=true; renderBoard(); if(onFail)onFail(); });
 }
 /* Acknowledge only the notes this person was shown when they tapped, never one that landed after. */
@@ -12585,7 +12632,7 @@ function atBump(mins){if(!atDraft)return;
 function atDraftNote(v){if(atDraft)atDraft.note=v;}
 function atSeat(t){
   if(!atIsMD()||!atDraft||atDraft.table!==t)return;
-  const d=atDraft, who=currentUserName()||'', v=(d.note||'').trim();
+  const d=atDraft, who=currentUserName()||'', v=(d.note||'').trim(), r0=atRec(t), was=!!(r0&&r0.state==='seated');
   /* the seat-time note posts into the thread, not the old single field. Pre-seat
      notes on the table carry forward — a party being seated doesn't erase them. */
   const nn=v?{by:who,role:'md',at:Date.now(),text:v,seenBy:[who]}:null;
@@ -12593,7 +12640,8 @@ function atSeat(t){
     'seated '+(d.covers||'?')+', out by '+atClock(d.outAt),
     {state:'seated',covers:d.covers||0,occ:atOccList(d.occ),outAt:d.outAt,note:'',
      by:who,at:Date.now(),seatAck:null,flag:'',flagNote:'',flagBy:'',flagAt:0,flagAck:null},
-    nn?atNoteFail(t,v,'Seating table '+t+' did NOT save, and neither did its note.'):function(){ alert('Seating table '+t+' did NOT save. Check the connection and seat it again.'); });
+    nn?atNoteFail(t,v,'Seating table '+t+' did NOT save, and neither did its note.'):function(){ alert('Seating table '+t+' did NOT save. Check the connection and seat it again.'); },
+    function(cur){ return !was&&cur.state==='seated'?'Table '+t+' was just seated by '+(cur.by||'someone else')+' on another device. Yours was not saved.':''; });
   atOpen='';atDraft=null;
 }
 function atAdjust(t,mins){
@@ -12619,8 +12667,8 @@ function atNeedsHTML(){
   const meN=currentUserName()||'', items=[];
   atSecTiles().forEach(function(g){ const t=g.t, r=atRec(t); if(!r)return;
     const unseen=atNotes(r).filter(function(x){return x&&x.by!==meN&&(x.seenBy||[]).indexOf(meN)<0;});
-    if(r.state==='seated'&&!r.seatAck&&r.by!==meN)items.push({t:t,kind:'seat',r:r,note:unseen.length?unseen[unseen.length-1].text:''});
-    else if(unseen.length)items.push({t:t,kind:'note',r:r,note:unseen[unseen.length-1].text,at:unseen[unseen.length-1].at});
+    if(r.state==='seated'&&!r.seatAck&&r.by!==meN)items.push({t:t,kind:'seat',r:r,note:unseen.map(function(x){return x.text;}).join(' / ')});
+    else if(unseen.length)items.push({t:t,kind:'note',r:r,note:unseen.map(function(x){return x.text;}).join(' / '),at:unseen[unseen.length-1].at});
   });
   if(!items.length)return '';
   return '<div class="at-needs">'+items.map(function(it){ const r=it.r;
@@ -12648,21 +12696,28 @@ function atUnseat(t){
 function atStartMove(t){if(!atIsMD())return;atMoveFrom=t;atOpen='';atDraft=null;renderBoard();}
 function atCancelMove(){atMoveFrom='';renderBoard();}
 function atDoMove(from,to){
-  if(atViewOnly()){atMoveFrom='';return;}
+  if(atViewOnly()||!atIsMD()){atMoveFrom='';return;}
   if(String(from).toUpperCase()===String(to).toUpperCase()){atMoveFrom='';renderBoard();return;}
   const r=atRec(from), dst=atRec(to);
   if(!r||r.state!=='seated'){atMoveFrom='';renderBoard();return;}
   if(dst&&dst.state==='seated'){atMoveFrom='';renderBoard();return;}   // never move onto a live table
-  const a=atPrep(to,{state:'seated',covers:r.covers||0,occ:r.occ||[],outAt:r.outAt||0,note:r.note||'',notes:atNotes(r),
+  const a=atPrep(to,{state:'seated',covers:r.covers||0,occ:r.occ||[],outAt:r.outAt||0,note:r.note||'',
+    notes:atNotes(dst).concat(atNotes(r)).sort(function(a,b){return (a.at||0)-(b.at||0);}).slice(-30),   // notes already waiting on the new table stay
     by:r.by||'',at:r.at||Date.now(),seatAck:r.seatAck||null,flag:'',flagNote:'',flagBy:'',flagAt:0,flagAck:null},
     'moved in from '+comboPrimary(from));
   const c=atPrep(from,{state:'open',covers:0,occ:[],outAt:0,note:'',notes:[],by:'',at:0,seatAck:null,
     flag:'',flagNote:'',flagBy:'',flagAt:0,flagAck:null},'moved to '+comboPrimary(to));
   atLsSet();
   if(!DEMO&&fbReady&&fbDb){   // both tables in one commit: a party can't end up in two places or nowhere
-    const bt=fbDb.batch(), col=fbDb.collection('tables');
-    bt.set(col.doc(a.id),a.w,{merge:true}); bt.set(col.doc(c.id),c.w,{merge:true});
-    bt.commit().catch(function(){atSyncErr=true;renderBoard();});
+    const col=fbDb.collection('tables'), A=col.doc(a.id), C=col.doc(c.id);
+    fbDb.runTransaction(function(tx){ return Promise.all([tx.get(A),tx.get(C)]).then(function(d){
+      const there=d[0].exists?(d[0].data()||{}):{}, here=d[1].exists?(d[1].data()||{}):{};
+      if(there.state==='seated')throw {at:'Table '+to+' was just seated on another device, so nobody was moved.'};
+      if(here.state!=='seated')throw {at:'Table '+from+' was just cleared on another device, so nobody was moved.'};
+      a.w.notes=atNotes(there).concat(atNotes(here)).sort(function(x,y){return (x.at||0)-(y.at||0);}).slice(-30);   // the server's notes, so one sent a second ago is not lost
+      tx.set(A,a.w,{merge:true}); tx.set(C,c.w,{merge:true}); }); })
+      .catch(function(e){ if(r)ATBL[c.id]=r; if(dst)ATBL[a.id]=dst; else delete ATBL[a.id]; atLsSet(); if(atOpen===to)atOpen='';
+        if(!(e&&e.at))atSyncErr=true; renderBoard(); alert((e&&e.at)||'Moving table '+from+' to '+to+' did NOT save. Check the connection and try again.'); });
   }
   atMoveFrom=''; atOpen=to; atDraft=null; renderBoard();
 }
@@ -12718,6 +12773,7 @@ function atCaptureUI(){
   const a=document.activeElement, body=$('boardBody');
   const st={id:'',val:'',s0:0,s1:0,scroll:0};
   const w=$('chatWrap'); if(w)st.scroll=w.scrollTop;
+  st.notes={}; if(body)body.querySelectorAll('textarea[id^="at-nt-"]').forEach(function(x){ if(x.value)st.notes[x.id]=x.value; });   // same for a half-typed table note
   const ci=$('chat-in'); st.chatDraft=ci?ci.value:'';   // keep an unfocused chat draft through redraws (2026-11-22)
   if(a&&a.id&&body&&body.contains(a)&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT')){
     st.id=a.id; st.val=a.value;
@@ -12729,6 +12785,7 @@ function atRestoreUI(st){
   const w=$('chatWrap');
   if(w)w.scrollTop=st&&st.scroll?st.scroll:w.scrollHeight;
   const ci=$('chat-in'); if(ci&&st&&st.chatDraft&&!ci.value)ci.value=st.chatDraft;
+  if(st&&st.notes)Object.keys(st.notes).forEach(function(id){ const x=$(id); if(x&&!x.value)x.value=st.notes[id]; });
   if(!st||!st.id)return;
   const el=$(st.id); if(!el)return;
   if(st.val&&!el.value)el.value=st.val;
@@ -13527,7 +13584,7 @@ function buildMenuSnapshot(){
     spOn.forEach(function(it){var p=spPromoted(it);if(p&&p.section===sec.section){var o=pubItem(getEditedDish(it));if(o.name)items.push(o);}});
     if(items.length)sections.push({section:sec.section,items:items});
   });
-  const cocktails=((SF.bar&&SF.bar.cocktails)||[]).map(function(c){
+  const cocktails=((SF.bar&&SF.bar.cocktails)||[]).map(function(c0){ const c=ckEff(c0);   // tonight's edited build and price, not the printed one
     const o={name:(c.name||'').trim(), desc:descCase(c.build||c.tagline)};
     const p=(c.price==null?'':c.price).toString().trim(); if(p)o.price=p;
     return o;
@@ -13634,6 +13691,7 @@ async function saveEdit(){
   var name=($('em-name').value||'').trim();
   var desc=descCase($('em-desc').value);
   if(!name||!desc){$('em-status').textContent='Name and description are required.';return;}
+  const T0=editTarget; let failed=false;   // the editor can be closed or moved to another dish while Remy works
   var btn=$('em-save-btn');btn.disabled=true;btn.textContent='Polishing…';
   $('em-status').textContent='Asking Remy to polish the story and ingredients…';
   var allergens=emGetAllergens(), canModify=emGetModify();
@@ -13647,9 +13705,10 @@ async function saveEdit(){
     var d=await r.json();
     if(d.dish){pron=d.dish.pron||'';story=d.dish.story||'';ingredients=d.dish.ingredients||[];}
     if(Array.isArray(d.flags))flags=d.flags;
-  }catch(e){
-    $('em-status').textContent='Remy polish failed ('+e.message+') — saving with your raw input.';
+  }catch(e){ failed=true;
+    if(editTarget===T0)$('em-status').textContent='Remy polish failed ('+e.message+') — saving with your raw input.';
   }
+  if(editTarget!==T0||!$('editModal').classList.contains('open'))return;
   // Carry forward every component a manager already confirmed, so a re-polish
   // doesn't quietly re-raise resolved flags (or, worse, lose the confirmations).
   var _f=findDishByName(editTarget.originalName);
@@ -13663,13 +13722,14 @@ async function saveEdit(){
     var i=ingredients.findIndex(function(g){return g&&termMatches(g.term,r.component);});
     if(i>=0)ingredients[i]=Object.assign({},ingredients[i],{note:keep.note,term:keep.term}); else ingredients.push(keep);
   });
+  if(failed){ const p0=MEDITS[editDocId(editTarget.originalName)]; flags=((p0&&p0.flags)||(_f&&_f.dish.flags)||[]).slice(); }   // no polish = the old warnings still stand
   var rec={originalName:editTarget.originalName,name:name,desc:desc,
     price:payload.price,pron:pron,story:story,ingredients:ingredients,
     allergens:allergens,canModify:canModify,allergenNote:payload.allergenNote,
     raw:payload.raw,section:editTarget.section,flags:flags,
     resolvedComponents:_prevRes,menuDate:(SF.menu&&SF.menu.menuDate)||'',
     editedBy:currentUserName()||'manager',editedAt:Date.now()};
-  if(flags.length){
+  if(flags.length&&!failed){
     // Manager review gate: don't publish a polish that left composed components
     // out. Show what was flagged, require a second, deliberate click to publish.
     editPolished=rec;
@@ -13680,7 +13740,11 @@ async function saveEdit(){
   }
   commitEditRec(rec);
 }
-function publishEdit(){if(editPolished){var r=editPolished;editPolished=null;commitEditRec(r);}}
+function publishEdit(){ if(!editPolished)return; var r=editPolished; editPolished=null;
+  // anything corrected after the warning came up counts, allergens above all
+  const nm=($('em-name').value||'').trim(), ds=descCase($('em-desc').value);
+  if(nm)r.name=nm; if(ds)r.desc=ds; r.price=($('em-price').value||'').trim(); r.allergens=emGetAllergens(); r.canModify=emGetModify();
+  r.allergenNote=($('em-alnote').value||'').trim(); r.raw=$('em-raw').checked; commitEditRec(r); }
 function commitEditRec(rec){
   var id=editDocId(rec.originalName);
   try{ var _qs=boSlug(rec.originalName); if(FO.dishes&&FO.dishes[_qs]){ var _qp={}; _qp[_qs]=null; foWrite(_qp); } }catch(e){}
@@ -13998,7 +14062,7 @@ function init(){
   initPill($('stdTabs'),$('stdPill'),'std',v=>{stdTab=v;showStdPane(v);});
   go('home');
   // nightly expiry: re-check the session whenever the app comes back to the foreground
-  document.addEventListener('visibilitychange',function(){ if(!document.hidden&&me&&!sessionValid()){ me=null; document.body.classList.add('locked'); openLogin(); } });
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden&&me&&!DEMO&&!sessionValid()){ me=null; document.body.classList.add('locked'); openLogin(); } });
 }
 function boot(){
   if(window.SF){ SF=window.SF; if(staleCheck())return; init(); return; }   // preview: data inlined
@@ -14188,13 +14252,13 @@ function scwsLoad(soft){
    computed numbers, but flagged, rather than pretending the split size is settled. */
 function scwsSheetToNight(iso,cd){
   const s=cd.sheet||{};
-  return {date:iso, pool:cd.pool, rate:SCWS_RATE, share:s.share||0,
-    splits:(s.splits||[]).map(x=>({name:x.name, role:x.role||'Server', hours:x.hours||0,
+  return {date:iso, pool:cd.pool, rate:SCWS_RATE, share:s.share||0, seats:s.seats!=null?s.seats:undefined,
+    splits:(s.splits||[]).map(x=>({name:x.name, role:x.role||'Server', hours:x.hours||0, mult:(x.mult!=null?x.mult:1),
                                    amt:x.amt, tip:x.tip||0, section:x.section||''})),
     commissions:(s.commissions||[]).map(x=>({name:x.name, why:x.why||'', role:x.role||'',
                                    hours:x.hours||0, mult:(x.mult!=null?x.mult:1), amt:x.amt,
                                    tip:x.tip||0})),
-    flags:s.flags||[], totalSplit:s.totalSplit||0, totalComm:s.totalComm||0,
+    flags:s.flags||[], totalSplit:s.totalSplit||0, totalComm:s.totalComm||0, poolUsed:s.pool_used!=null?s.pool_used:null,   // the pool the shares were figured on, when it isn't Revel's
     totalPaid:s.totalPaid||0, houseKeeps:s.houseKeeps||0,
     ccPot:s.ccPot||0, ccPerHead:s.ccPerHead||0, totalTips:s.totalTips||0,
     ok:!((s.flags||[]).length), covers:cd.covers, fromSheet:true};
@@ -14235,7 +14299,7 @@ function scwsApplyOverride(w,ov){
      A prorated COMMISSION is different: the house funds it, so cutting it just saves the
      house money and nobody else moves. */
   const seats=ov.split.reduce((a,n)=>a+mult(n),0);
-  const share=seats>0?scwsR2(w.pool/seats*SCWS_RATE):0;
+  const share=seats>0?scwsR2((w.poolUsed!=null?w.poolUsed:w.pool)/seats*SCWS_RATE):0;   // poolUsed = Tim's pool, when the night was matched to his sheet
   w.share=share; w.seats=seats;
   w.splits=ov.split.map(n=>{const i=info(n), m=mult(n);
     return {name:n,role:i.role||'Server',hours:i.hours||0,mult:m,amt:scwsR2(share*m),section:i.section||''};});
@@ -14243,16 +14307,18 @@ function scwsApplyOverride(w,ov){
     return {name:n,why:'adjusted by '+(ov.by||'a manager'),role:i.role||'',hours:i.hours||0,mult:m,amt:scwsR2(share*m)};});
   /* Card tips ride on the HEADCOUNT, not on the split, so moving one person between pool
      and house leaves them alone — but adding or dropping somebody re-divides the pot. */
-  const heads=w.splits.concat(w.commissions);
+  const all=w.splits.concat(w.commissions), heads=all.filter(x=>x.mult!==0);   // 0% of a share = no service charge, so no tips either
   w.ccPerHead=(heads.length&&w.ccPot)?scwsR2(w.ccPot/heads.length):0;
-  heads.forEach(x=>{x.tip=w.ccPerHead;});
+  all.forEach(x=>{x.tip=x.mult===0?0:w.ccPerHead;});
   w.totalTips=scwsR2(w.ccPerHead*heads.length);
   w.totalSplit=scwsR2(w.splits.reduce((a,x)=>a+x.amt,0));
   w.totalComm=scwsR2(w.commissions.reduce((a,x)=>a+x.amt,0));
   w.totalPaid=scwsR2(w.totalSplit+w.totalComm);
   w.houseKeeps=scwsR2(w.pool-w.totalSplit);
   w.overridden=true; w.overBy=ov.by||''; w.overAt=ov.at||'';
-  w.flags=(w.flags||[]).filter(f=>f.indexOf('INSTRUCTION')>=0);
+  /* An adjustment settles the flags it was made against (ov.seen). One that shows up later is new and still needs a look. */
+  w.rawFlags=(w.flags||[]).slice();
+  w.flags=w.rawFlags.filter(f=>f.indexOf('INSTRUCTION')>=0||(Array.isArray(ov.seen)&&ov.seen.indexOf(f)<0));
   w.ok=!w.flags.length;
   return w;
 }
@@ -14340,12 +14406,12 @@ function scwsPaint(all,periods){
 
   const pool=rows.reduce((a,n)=>a+n.pool,0);
   const paidS=rows.reduce((a,n)=>a+n.totalSplit,0);
-  const paidC=rows.reduce((a,n)=>a+n.totalComm,0);
+  const paidC=rows.reduce((a,n)=>a+n.totalComm,0), tipsAll=rows.reduce((a,n)=>a+(n.totalTips||0),0);
   h+=`<div class="scws-cards">
     <div class="scws-card"><div class="scws-k">Service fees</div><div class="scws-v">${scwsMoney(pool)}</div><div class="scws-s">${rows.length} nights</div></div>
     <div class="scws-card"><div class="scws-k">Paid from pool</div><div class="scws-v">${scwsMoney(paidS)}</div><div class="scws-s">${pool?Math.round(paidS/pool*100):0}% of fees</div></div>
     <div class="scws-card"><div class="scws-k">Paid by house</div><div class="scws-v">${scwsMoney(paidC)}</div><div class="scws-s">commissions</div></div>
-    <div class="scws-card"><div class="scws-k">Total to staff</div><div class="scws-v">${scwsMoney(paidS+paidC)}</div><div class="scws-s">period to date</div></div></div>`;
+    <div class="scws-card"><div class="scws-k">Total to staff</div><div class="scws-v">${scwsMoney(paidS+paidC)}</div><div class="scws-s">${tipsAll>0?'plus '+scwsMoney(tipsAll)+' card tips':'period to date'}</div></div></div>`;
 
   if(SCWS.sub==='people'){
     const per={};
@@ -14388,7 +14454,7 @@ function scwsPaint(all,periods){
     const unver=rows.filter(n=>!n.ok).length;
     const signed=rows.filter(n=>n.approved).length;
     h+=`<p class="scws-foot" style="margin:0 0 10px">Everything paid in <b>${R.label}</b>, by person. `
-      +`This is what Krista needs — the CSV carries the same figures plus a night-by-night sheet.</p>`;
+      +`Both files below are Tim’s own worksheet, the one Krista runs payroll from.</p>`;
     if(unver)h+=`<p class="scws-foot" style="color:#e6c878;margin:0 0 10px">`
       +`${unver} night${unver>1?'s':''} in this period still ${unver>1?'have':'has'} an open flag. `
       +`Settle them under Review before sending.</p>`;
@@ -14400,14 +14466,11 @@ function scwsPaint(all,periods){
       +(anyT?`<td>${scwsMoney(r.tips)}</td>`:'')+`<td><b>${scwsMoney(r.total)}</b></td></tr>`);
     h+=`</tbody><tfoot><tr><td>Total</td><td></td><td>${scwsMoney(t.p)}</td><td>${scwsMoney(t.h)}</td>`
       +(anyT?`<td>${scwsMoney(t.k)}</td>`:'')+`<td><b>${scwsMoney(t.n)}</b></td></tr></tfoot></table>`;
-    h+='<div class="scws-btns"><button class="pri" id="scwsTimBtn">Tim\'s worksheet (SCWS)</button>'
-      +'<button id="scwsXlsBtn">Download Excel</button>'
-      +'<button id="scwsCsvBtn">Download CSV</button>'
+    h+='<div class="scws-btns"><button class="pri" id="scwsTimBtn">Excel worksheet</button>'
+      +'<button id="scwsCsvBtn">CSV</button>'
       +'<button id="scwsCopyBtn">Copy for email</button></div>';
-    h+='<p class="scws-foot" style="margin-top:6px"><b>Tim\'s worksheet</b> is the one Krista processes payroll from: '
-      +'his DAILY Payroll Tip Log, one tab per night plus Summary, saved as SCWS M.DD.YY.xlsx. Send it with the payroll email.</p>';
-    h+='<p class="scws-foot" style="margin-top:6px">Excel comes as three sheets — by person, by night, '
-      +'and every individual payment — so the totals can be traced back without leaving the file.</p>';
+    h+='<p class="scws-foot" style="margin-top:6px"><b>Excel</b> is Tim’s payroll tip log, one tab per night plus Summary, '
+      +'named the way he names it. <b>CSV</b> is the same sheet in one page: the Summary, then each night.</p>';
   }
   else {
     h+=rows.map(n=>{
@@ -14449,9 +14512,8 @@ function scwsPaint(all,periods){
   body.querySelectorAll('[data-adj]').forEach(b=>{ b.onclick=()=>scwsEdit(b.getAttribute('data-adj')); });
   body.querySelectorAll('[data-appr]').forEach(b=>{ b.onclick=()=>scwsApprove(b.getAttribute('data-appr')); });
   body.querySelectorAll('[data-unappr]').forEach(b=>{ b.onclick=()=>scwsUnapprove(b.getAttribute('data-unappr')); });
-  const tim=$('scwsTimBtn'); if(tim)tim.onclick=()=>scwsDownloadTimSheet(rows,R);
-  const xls=$('scwsXlsBtn'); if(xls)xls.onclick=()=>scwsDownloadXlsx(rows,R.label);
-  const csv=$('scwsCsvBtn'); if(csv)csv.onclick=()=>scwsDownloadCSV(rows,R.label);
+  const tim=$('scwsTimBtn'); if(tim)tim.onclick=()=>scwsDownload('xlsx',rows,R);
+  const csv=$('scwsCsvBtn'); if(csv)csv.onclick=()=>scwsDownload('csv',rows,R);
   const cp=$('scwsCopyBtn');  if(cp)cp.onclick=()=>scwsCopyReport(rows,R.label);
 }
 
@@ -14473,7 +14535,7 @@ function scwsEdit(iso){
   const mult={};
   n.commissions.forEach(x=>{if(x.mult!=null&&x.mult<1)mult[x.name]=x.mult;});
   n.splits.forEach(x=>{if(x.mult!=null&&x.mult<1)mult[x.name]=x.mult;});
-  SCWS_ED={iso:iso,pool:n.pool,state:state,mult:mult,roster:roster};
+  SCWS_ED={iso:iso,seen:scwsRealFlags(n.rawFlags||n.flags),pool:n.poolUsed!=null?n.poolUsed:n.pool,state:state,mult:mult,roster:roster};
 
   let m=$('scwsModal');
   if(!m){ m=document.createElement('div'); m.className='modal'; m.id='scwsModal';
@@ -14488,7 +14550,7 @@ function scwsEdit(iso){
     $('scwsEdSave').onclick=scwsSaveOverride;
     $('scwsEdReset').onclick=scwsResetOverride;
   }
-  $('scwsEdSub').textContent=fmtLong(iso)+' · '+scwsMoney(n.pool)+' pool';
+  $('scwsEdSub').textContent=fmtLong(iso)+' · '+scwsMoney(SCWS_ED.pool)+' pool';
   scwsEdPaint();
   m.classList.add('open');
 }
@@ -14591,7 +14653,7 @@ function scwsSaveOverride(){
   split.concat(comm).forEach(n=>{const m=E.mult[n];
     if(m!=null&&m>=0&&m<1)mult[n]=Math.round(m*100)/100;});
   if(!split.reduce((a,n)=>a+(mult[n]!=null?mult[n]:1),0))return;
-  const ov={split:split,comm:comm,mult:mult,by:scwsFirst(me&&me.name),at:new Date().toISOString()};
+  const ov={split:split,comm:comm,mult:mult,seen:E.seen||[],by:scwsFirst(me&&me.name),at:new Date().toISOString()};
   const prevOv=SCWS.clock[E.iso]?SCWS.clock[E.iso].over:null;
   if(SCWS.clock[E.iso])SCWS.clock[E.iso].over=ov;
   const done=()=>{ $('scwsModal').classList.remove('open'); scwsRender(); };
@@ -14655,211 +14717,165 @@ function scwsReportRows(rows){
     total:scwsR2(per[k].pool+per[k].house+per[k].tips)}));
 }
 
-function scwsReportCSV(rows,label){
-  const per=scwsReportRows(rows);
-  let c='San Fermo service charge — '+label+'\n\n';
-  c+='Name,Nights,From pool,From house,Card tips,Total\n';
-  per.forEach(r=>{c+=[r.name,r.nights,r.pool.toFixed(2),r.house.toFixed(2),(r.tips||0).toFixed(2),r.total.toFixed(2)].join(',')+'\n';});
-  const t=per.reduce((a,r)=>({p:a.p+r.pool,h:a.h+r.house,k:a.k+(r.tips||0),t:a.t+r.total}),{p:0,h:0,k:0,t:0});
-  c+=['TOTAL','',t.p.toFixed(2),t.h.toFixed(2),t.k.toFixed(2),t.t.toFixed(2)].join(',')+'\n';
-  c+='\nNight,Pool,Split,Share,Paid from pool,Paid by house,Card tip pot,Total\n';
-  rows.slice().sort((a,b)=>a.date<b.date?-1:1).forEach(n=>{
-    c+=[n.date,n.pool.toFixed(2),n.splits.length+'-way',n.share.toFixed(2),
-        n.totalSplit.toFixed(2),n.totalComm.toFixed(2),(n.ccPot||0).toFixed(2),
-        scwsR2(n.totalPaid+(n.totalTips||0)).toFixed(2)].join(',')+'\n';});
-  return c;
+/* ---------- the pay-period report: Tim's own workbook, and the same sheet as a CSV ----------
+   Rebuilt 2026-12-16 (Sam). Mezzanine (Krista) runs payroll from Tim's DAILY Payroll Tip Log: one tab per night
+   ("1st.16th" ... "15th.30th", "31st") plus Summary, saved "SCWS M.DD.YY.xlsx". This fills a blank copy of his own file
+   (templates/scws-template.xlsx, made from SCWS 12.15.26 by tools/make_scws_template.py) by writing into its cells
+   directly, so his formulas, fonts, colors and print setup are untouched. The old builder went through ExcelJS, which
+   rewrote the formatting and left every formula without a result, so a phone or email preview read as zeros.
+   Typed in the way Tim types it (four periods checked, Oct 1 to Dec 15):
+     sheet 1 C/D   his 13 rows in his order, people who have left included; someone new takes the next open row
+     each night    C2 'M/D'   M6 the pool   N6 the card-tip pot
+     K             5 for each pool seat (5 x the percentage when someone is cut back by hand)
+     S             the first person on a house-paid share points at the first pool share ('=R11'); anyone after points
+                   at that one ('=S9'). A typed amount only when it was cut back by hand
+     N             tips as pot / people paid, not rounded, typed from the first paid row to the last (0 for anyone off)
+   Only rows 7-21: his share formula pays 44% further down the page, so more than 15 people refuses to build. */
+const SCWS_TPL='templates/scws-template.xlsx', SCWS_ROW1=7, SCWS_ROWS=15;
+const SCWS_TIM_ROWS=[['Denise','Poon'],['Adrian','Bravo'],['Katie ','Kuntz'],['Sully','Baker'],['Abby','Tornquist'],['Julian','Biro'],
+  ['Brittany','Hinz'],['Josie ','Ableman'],['Sabba','Hawash'],['Allegra ','Dunbar'],['Jacklynn ','Hanley'],['Mac','Solomon'],['Nam','Huynh']];
+
+function scwsTimRows(rows, directory){
+  const list=SCWS_TIM_ROWS.map(function(p){return p.slice();}), have={}; list.forEach(function(p){have[scwsN(p[0])]=1;});
+  const last={}; ((directory&&directory.foh)||[]).forEach(function(p){ const w=String(p.name||'').trim().split(/\s+/); if(w.length>1&&!last[scwsN(w[0])])last[scwsN(w[0])]=w.slice(1).join(' '); });
+  rows.slice().sort(function(a,b){return a.date<b.date?-1:1;}).forEach(function(n){ n.splits.concat(n.commissions).forEach(function(x){
+    const k=scwsN(x.name); if(!have[k]){ have[k]=1; list.push([k,last[k]||'Last Name']); } }); });
+  if(list.length>SCWS_ROWS)throw new Error(list.length+' people need a row and Tim’s sheet only has '+SCWS_ROWS+' at the 35% rate. Nothing was built.');
+  return list;
 }
 
-function scwsDownloadCSV(rows,label){
-  const b=new Blob([scwsReportCSV(rows,label)],{type:'text/csv;charset=utf-8'});
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(b);
-  a.download='san-fermo-service-charge-'+label.replace(/[^0-9a-zA-Z]+/g,'-').toLowerCase()+'.csv';
-  document.body.appendChild(a); a.click(); document.body.removeChild(a);
-  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
-}
-
-/* Excel export. SheetJS is fetched only when Tim actually asks for it — the portal stays
-   light on the iPads, same arrangement as the OCR loader. CSV needs no network and is the
-   fallback if this can't load. */
-let _xlsxLoading=null;
-function scwsLoadXlsx(){
-  if(window.XLSX)return Promise.resolve(window.XLSX);
-  if(_xlsxLoading)return _xlsxLoading;
-  _xlsxLoading=new Promise(function(res,rej){
-    const s=document.createElement('script');
-    s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
-    s.onload=function(){ window.XLSX?res(window.XLSX):rej(new Error('xlsx missing')); };
-    s.onerror=function(){ rej(new Error('xlsx load failed')); };
-    document.head.appendChild(s);
-  });
-  return _xlsxLoading;
-}
-
-function scwsDownloadXlsx(rows,label){
-  const btn=$('scwsXlsBtn'); if(btn){btn.disabled=true;btn.textContent='Building…';}
-  const reset=()=>{ if(btn){btn.disabled=false;btn.textContent='Download Excel';} };
-  scwsLoadXlsx().then(function(XLSX){
-    const per=scwsReportRows(rows);
-    const t=per.reduce((a,r)=>({p:a.p+r.pool,h:a.h+r.house,k:a.k+(r.tips||0),n:a.n+r.total}),{p:0,h:0,k:0,n:0});
-    const s1=[['Name','Nights','From pool','From house','Card tips','Total']];
-    per.forEach(r=>s1.push([r.name,r.nights,r.pool,r.house,r.tips||0,r.total]));
-    s1.push(['TOTAL','',scwsR2(t.p),scwsR2(t.h),scwsR2(t.k),scwsR2(t.n)]);
-    const s2=[['Night','Pool','Split','Share','Paid from pool','Paid by house','Service charge total',
-               'Card tip pot','Card tip each','Grand total','Status']];
-    rows.slice().sort((a,b)=>a.date<b.date?-1:1).forEach(n=>s2.push([n.date,n.pool,n.splits.length+'-way',
-      n.share,n.totalSplit,n.totalComm,n.totalPaid,n.ccPot||0,n.ccPerHead||0,
-      scwsR2(n.totalPaid+(n.totalTips||0)),
-      n.approved?('approved by '+n.apprBy):(n.ok?'clean':'needs review')]));
-    const s3=[['Night','Name','Paid by','Section / why','Hours','Service charge','Card tips','Total']];
-    rows.slice().sort((a,b)=>a.date<b.date?-1:1).forEach(n=>{
-      n.splits.forEach(x=>s3.push([n.date,x.name,'pool',x.section||'',x.hours,x.amt,x.tip||0,scwsR2(x.amt+(x.tip||0))]));
-      n.commissions.forEach(x=>s3.push([n.date,x.name,'house',x.why||'',x.hours,x.amt,x.tip||0,scwsR2(x.amt+(x.tip||0))]));
-    });
-    const wb=XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(s1),'By person');
-    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(s2),'By night');
-    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(s3),'Every payment');
-    XLSX.writeFile(wb,'san-fermo-service-charge-'+label.replace(/[^0-9a-zA-Z]+/g,'-').toLowerCase()+'.xlsx');
-    reset();
-  }).catch(function(){ reset(); alert('Could not load the Excel builder. The CSV has the same figures.'); });
-}
-
-/* ---------- Tim's own worksheet: "SCWS M.DD.YY.xlsx" (added 2026-11-17) ----------
-   Mezzanine (Krista) processes payroll from Tim's DAILY Payroll Tip Log workbook, not from the
-   by-person report: one tab per night ("1st.16th" … "15th.30th", "31st") plus a Summary tab.
-   On 11/16 she asked for "the info like Tim usually sends it". This builds that exact workbook
-   from the same computed nights the report uses, by filling a blank copy of Tim's own file
-   (templates/scws-template.xlsx: his formulas, fonts, widths, untouched).
-   What gets typed in, exactly the way Tim types it:
-     sheet 1 C/D      roster first + last names (other sheets reference sheet 1)
-     each night C2    'M/D'          M6  the night's pool      N6  the card-tip pot
-     K (PM Hours)     5 per pool seat (5 x the multiplier when prorated); his P3 = M6/K4 and
-                      R = P x 0.35 do the split
-     S (MD Commission) a reference to the first pool member's R ('=R7'), the way he writes it;
-                      a typed amount only when the match was prorated
-     N (CC Tips)      the per-head card tip for everyone paid that night; =K*$N$4 elsewhere
-   Rows 7–21 only. Tim's R formula switches to x0.44 below row 21 (METHOD.md "boundary-row
-   landmine"), so more than 15 people refuses rather than silently paying 44%. */
-const SCWS_TIM_TEMPLATE = 'templates/scws-template.xlsx';
-const SCWS_TIM_ORDER = ['Denise','Katie','Sully','Abby','Brittany','Josie','Sabba','Allegra','Jacklynn','Mac','Nam'];
-const SCWS_TIM_LAST = {Jacklynn:'Hanley', Katie:'Kuntz', Sully:'Baker'};
-const SCWS_TIM_FIRST_ROW = 7, SCWS_TIM_LAST_ROW = 21;
-
-function scwsTimRoster(rows, directory){
-  const paid = {};
-  rows.forEach(n => n.splits.concat(n.commissions).forEach(x => { paid[x.name] = 1; }));
-  const last = Object.assign({}, SCWS_TIM_LAST);
-  const foh = (directory && directory.foh) || [];
-  foh.forEach(p => { const parts = String(p.name || '').trim().split(/\s+/);
-    const f = (typeof scwsN === 'function') ? scwsN(parts[0]) : parts[0];
-    if (!last[f] && parts.length > 1) last[f] = parts.slice(1).join(' '); });
-  const never = (typeof SCWS_NEVER !== 'undefined') ? SCWS_NEVER : ['Sam','Tim'];
-  const pool = Object.keys(last).filter(f => never.indexOf(f) < 0 && foh.some(p => {
-      const f2 = String(p.name || '').trim().split(/\s+/)[0];
-      return ((typeof scwsN === 'function') ? scwsN(f2) : f2) === f; }));
-  Object.keys(paid).forEach(f => { if (pool.indexOf(f) < 0) pool.push(f); });
-  const ordered = SCWS_TIM_ORDER.filter(f => pool.indexOf(f) >= 0)
-    .concat(pool.filter(f => SCWS_TIM_ORDER.indexOf(f) < 0).sort());
-  return ordered.map(f => ({first: f, last: last[f] || ''}));
-}
-
-async function scwsBuildTimWorkbook(ExcelJS, templateBuf, rows, range, directory){
-  const problems = [];
-  const wb = new ExcelJS.Workbook();
-  await wb.xlsx.load(templateBuf);
-  const tabs = wb.worksheets.map(w => w.name);
-  const nightTabs = tabs.slice(0, 16), summary = wb.getWorksheet('Summary');
-  if (nightTabs.length !== 16 || !summary) throw new Error('template does not look like Tim\'s workbook');
-
-  const roster = scwsTimRoster(rows, directory);
-  const cap = SCWS_TIM_LAST_ROW - SCWS_TIM_FIRST_ROW + 1;
-  if (roster.length > cap) throw new Error(roster.length + ' people need a row but Tim\'s sheet only has ' + cap +
-    ' rows at the 35% rate. Nothing was built.');
-  const rowOf = {};
-  const s1 = wb.getWorksheet(nightTabs[0]);
-  for (let i = 0; i < cap; i++) {
-    const r = SCWS_TIM_FIRST_ROW + i, p = roster[i];
-    s1.getCell('C' + r).value = p ? p.first : 'First Name';
-    s1.getCell('D' + r).value = p ? (p.last || 'Last Name') : 'Last Name';
-    if (p) rowOf[p.first] = r;
+/* What gets typed into each tab: {sheetIndex:{ref:value}}; a string starting with '=' is a formula. */
+function scwsTimInputs(rows, range, people){
+  const rowOf={}; people.forEach(function(p,i){rowOf[scwsN(p[0])]=SCWS_ROW1+i;});
+  const f=range.from.split('-').map(Number), y=f[0], m=f[1], d0=f[2], dEnd=+range.to.split('-')[2], by={}, out=[];
+  rows.forEach(function(n){by[n.date]=n;});
+  for(let t=0;t<16;t++){
+    const c={}, day=t===15?31:d0+t, inRange=t===15?(d0===16&&dEnd===31):day<=dEnd; out.push(c);
+    if(t===0)for(let i=0;i<SCWS_ROWS;i++){ c['C'+(SCWS_ROW1+i)]=people[i]?people[i][0]:'First Name'; c['D'+(SCWS_ROW1+i)]=people[i]?people[i][1]:'Last Name'; }
+    if(!inRange)continue;
+    c.C2=m+'/'+day;
+    const n=by[y+'-'+String(m).padStart(2,'0')+'-'+String(day).padStart(2,'0')]; if(!n)continue;
+    c.M6=n.poolUsed!=null?n.poolUsed:n.pool; if(n.ccPot)c.N6=n.ccPot;
+    const whole=n.splits.filter(function(x){return x.mult==null||x.mult===1;}).map(function(x){return rowOf[scwsN(x.name)];}).sort(function(a,b){return a-b;})[0];
+    n.splits.forEach(function(x){ c['K'+rowOf[scwsN(x.name)]]=Math.round(5*(x.mult!=null?x.mult:1)*1e6)/1e6; });
+    let lead=null;
+    n.commissions.map(function(x){return {r:rowOf[scwsN(x.name)],x:x};}).sort(function(a,b){return a.r-b.r;}).forEach(function(o){
+      if(!whole||(o.x.mult!=null&&o.x.mult!==1)){ c['S'+o.r]=o.x.amt; return; }
+      c['S'+o.r]=lead?'=S'+lead:'=R'+whole; if(!lead)lead=o.r; });
+    const paid=n.splits.concat(n.commissions).filter(function(x){return x.amt>0||x.tip>0;});   // someone cut to 0% draws no tips
+    if(n.ccPot>0&&paid.length){
+      const each=n.ccPot/paid.length, tip={}; paid.forEach(function(x){ tip[rowOf[scwsN(x.name)]]=Math.abs(each-(x.tip||0))<0.0051?each:(x.tip||0); });
+      const r=Object.keys(tip).map(Number).sort(function(a,b){return a-b;});
+      for(let i=r[0];i<=r[r.length-1];i++)c['N'+i]=tip[i]||0;
+    }
   }
+  const yy=String(y).slice(2); out.push({C2:m+'/'+dEnd+'/'+yy});
+  return {cells:out, name:'SCWS '+m+'.'+dEnd+'.'+yy};
+}
 
-  const [y, m, d0] = range.from.split('-').map(Number);
-  const dEnd = +range.to.split('-')[2];
-  const byDate = {}; rows.forEach(n => { byDate[n.date] = n; });
-  for (let t = 0; t < 16; t++) {
-    const ws = wb.getWorksheet(nightTabs[t]);
-    const day = (t === 15) ? 31 : d0 + t;          // tab 16 is the "31st"
-    const iso = y + '-' + String(m).padStart(2, '0') + '-' + String(day).padStart(2, '0');
-    const inRange = day <= dEnd && !(t === 15 && d0 === 1);
-    const n = inRange ? byDate[iso] : null;
-    ws.getCell('C2').value = inRange ? (m + '/' + day) : null;
-    ws.getCell('M6').value = n ? n.pool : null;
-    ws.getCell('N6').value = (n && n.ccPot) ? n.ccPot : null;
-    if (!n) continue;
-    const tip = {};
-    let first = null;
-    n.splits.forEach(x => {
-      const r = rowOf[x.name];
-      if (!r) { problems.push(iso + ': ' + x.name + ' has no row'); return; }
-      const mult = (x.mult != null) ? x.mult : 1;
-      ws.getCell('K' + r).value = Math.round(5 * mult * 10000) / 10000;
-      if (first === null && mult === 1) first = r;
-      tip[r] = x.tip || 0;
-    });
-    n.commissions.forEach(x => {
-      const r = rowOf[x.name];
-      if (!r) { problems.push(iso + ': ' + x.name + ' has no row'); return; }
-      const mult = (x.mult != null) ? x.mult : 1;
-      ws.getCell('S' + r).value = (first !== null && mult === 1) ? {formula: 'R' + first} : x.amt;
-      tip[r] = x.tip || 0;
-    });
-    if (n.ccPot > 0) Object.keys(tip).forEach(r => { ws.getCell('N' + r).value = tip[r]; });
+/* Works out every formula in the workbook, so the file carries its results (and the CSV can be read off them).
+   Covers exactly what his sheet uses: + - * /, SUM of a block, IF(a=b,..) / IF(a>b,..), cells on this or another tab. */
+function scwsCalc(sheets){
+  const memo={}, idx={}; sheets.forEach(function(s,i){idx[s.name]=i;});
+  const num=function(v){return typeof v==='number'?v:(v==null||v===''?0:NaN);};
+  function cell(i,ref){
+    const k=i+'!'+ref; if(k in memo)return memo[k]; const c=sheets[i].cells[ref]; if(!c||c.f==null)return memo[k]=c?c.v:null;
+    memo[k]={err:'loop'}; return memo[k]=run(i,c.f);
   }
-  summary.getCell('C2').value = m + '/' + dEnd;
-  wb.calcProperties = Object.assign({}, wb.calcProperties, {fullCalcOnLoad: true});
-  const yy = String(y).slice(2);
-  return {wb: wb, filename: 'SCWS ' + m + '.' + dEnd + '.' + yy + '.xlsx', problems: problems};
+  function run(i,src){
+    let p=0; const ws=function(){while(src[p]===' ')p++;}, eat=function(ch){ws(); if(src[p]!==ch)throw new Error('formula '+src); p++;};
+    const op=function(a,b,f){ if(a&&a.err)return a; if(b&&b.err)return b; a=num(a); b=num(b); return f(a,b); };
+    function sum(){ let a=term(); for(;;){ ws(); const o=src[p]; if(o!=='+'&&o!=='-')return a; p++; const b=term(); a=op(a,b,function(x,y){return o==='+'?x+y:x-y;}); } }
+    function term(){ let a=atom(); for(;;){ ws(); const o=src[p]; if(o!=='*'&&o!=='/')return a; p++; const b=atom(); a=op(a,b,function(x,y){return o==='*'?x*y:(y===0?{err:'#DIV/0!'}:x/y);}); } }
+    function atom(){
+      ws(); let m; const rest=src.slice(p);
+      if(src[p]==='('){ p++; const v=sum(); eat(')'); return v; }
+      if(src[p]==='-'){ p++; return op(0,atom(),function(x,y){return x-y;}); }
+      if((m=/^SUM\(([A-Z]+)(\d+):([A-Z]+)(\d+)\)/.exec(rest))){ p+=m[0].length; let t=0; if(m[1]!==m[3])throw new Error('formula '+src);
+        for(let r=+m[2];r<=+m[4];r++){ const v=cell(i,m[1]+r); if(v&&v.err)return v; if(typeof v==='number')t+=v; } return t; }
+      if(/^IF\(/.test(rest)){ p+=3; const a=sum(); ws(); const o=src[p++]; const b=sum(); eat(','); const yes=sum(); eat(','); const no=sum(); eat(')');
+        if(o!=='='&&o!=='>')throw new Error('formula '+src); if(a&&a.err)return a; return (o==='='?num(a)===num(b):num(a)>num(b))?yes:no; }
+      if((m=/^(?:'([^']+)'!)?\$?([A-Z]+)\$?(\d+)/.exec(rest))){ p+=m[0].length; const j=m[1]?idx[m[1]]:i; if(j==null)throw new Error('formula '+src); return cell(j,m[2]+m[3]); }
+      if((m=/^\d+(?:\.\d+)?/.exec(rest))){ p+=m[0].length; return +m[0]; }
+      throw new Error('formula '+src);
+    }
+    const v=sum(); ws(); if(p<src.length)throw new Error('formula '+src); return v==null?0:v;
+  }
+  return cell;
 }
 
-let _exceljsLoading = null;
-function scwsLoadExcelJS(){
-  if (window.ExcelJS) return Promise.resolve(window.ExcelJS);
-  if (_exceljsLoading) return _exceljsLoading;
-  _exceljsLoading = new Promise(function(res, rej){
-    const s = document.createElement('script');
-    s.src = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
-    s.onload = function(){ window.ExcelJS ? res(window.ExcelJS) : rej(new Error('exceljs missing')); };
-    s.onerror = function(){ _exceljsLoading = null; rej(new Error('exceljs load failed')); };
-    document.head.appendChild(s);
-  });
-  return _exceljsLoading;
+async function scwsBuildTim(JSZip, buf, rows, range, directory){
+  const people=scwsTimRows(rows,directory), inp=scwsTimInputs(rows,range,people), zip=await JSZip.loadAsync(buf);
+  const text=function(f){ const z=zip.file(f); if(!z)throw new Error('the blank worksheet is missing '+f); return z.async('string'); };
+  const un=function(s){return s.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,'&');};
+  const en=function(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');};
+  const wbx=await text('xl/workbook.xml'), rel=await text('xl/_rels/workbook.xml.rels'), strs=(await text('xl/sharedStrings.xml')).match(/<si>[\s\S]*?<\/si>/g).map(function(s){return un(s.replace(/<[^>]+>/g,''));});
+  const path={}; (rel.match(/<Relationship [^>]*>/g)||[]).forEach(function(r){ path[/ Id="([^"]+)"/.exec(r)[1]]='xl/'+/ Target="([^"]+)"/.exec(r)[1]; });
+  const CELL=/<c r="([A-Z]+\d+)"([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g, sheets=[];
+  for(const tag of wbx.match(/<sheet [^>]*>/g)){
+    const s={name:un(/ name="([^"]+)"/.exec(tag)[1]), file:path[/ r:id="([^"]+)"/.exec(tag)[1]], cells:{}}; s.xml=await text(s.file); sheets.push(s);
+    s.xml.replace(CELL,function(all,ref,attr,body){ body=body||''; const f=/<f>([\s\S]*?)<\/f>/.exec(body), v=/<v[^>]*>([\s\S]*?)<\/v>/.exec(body);
+      s.cells[ref]={st:(/ s="\d+"/.exec(attr)||[''])[0], f:f?un(f[1]):null, v:v?(/ t="s"/.test(attr)?strs[+v[1]]:+v[1]):null}; return ''; });
+  }
+  if(sheets.length!==17||sheets[16].name!=='Summary')throw new Error('the blank worksheet does not look like Tim’s workbook');
+  sheets.forEach(function(s,i){ const c=inp.cells[i]; for(const ref in c){ if(!s.cells[ref])throw new Error('no cell '+ref+' on '+s.name);
+    const v=c[ref]; s.cells[ref].f=(typeof v==='string'&&v[0]==='=')?v.slice(1):null; s.cells[ref].v=s.cells[ref].f==null?v:null; s.cells[ref].set=1; } });
+  const val=scwsCalc(sheets);
+  sheets.forEach(function(s,i){ zip.file(s.file, s.xml.replace(CELL,function(all,ref){ const c=s.cells[ref]; if(c.f==null&&!c.set)return all;
+    const v=val(i,ref), f=c.f!=null?'<f>'+en(c.f)+'</f>':'', h='<c r="'+ref+'"'+c.st;
+    if(v&&v.err)return h+' t="e">'+f+'<v>'+v.err+'</v></c>';
+    if(typeof v==='string')return c.f!=null?h+' t="str">'+f+'<v xml:space="preserve">'+en(v)+'</v></c>':h+' t="inlineStr"><is><t xml:space="preserve">'+en(v)+'</t></is></c>';
+    return h+'>'+f+'<v>'+v+'</v></c>'; })); });
+  /* Check the finished file against the portal, person by person and night by night, before anyone sends it. */
+  const problems=[], rowOf={}; people.forEach(function(p,i){rowOf[scwsN(p[0])]=SCWS_ROW1+i;});
+  const d0=+range.from.split('-')[2];
+  rows.forEach(function(n){ const day=+n.date.split('-')[2], i=day===31?15:day-d0, want={};
+    n.splits.concat(n.commissions).forEach(function(x){ const w=want[rowOf[scwsN(x.name)]]=want[rowOf[scwsN(x.name)]]||{a:0,t:0,n:x.name}; w.a+=x.amt; w.t+=x.tip||0; });
+    for(let r=SCWS_ROW1;r<SCWS_ROW1+SCWS_ROWS;r++){ const w=want[r]||{a:0,t:0,n:(people[r-SCWS_ROW1]||['row '+r])[0].trim()}, a=num0(val(i,'R'+r))+num0(val(i,'S'+r)), t=num0(val(i,'Q'+r));
+      if(Math.abs(a-w.a)>0.0101||Math.abs(t-w.t)>0.0101)problems.push(fmtShort(n.date)+', '+w.n+': the worksheet pays '+scwsMoney(a+t)+', the portal '+scwsMoney(w.a+w.t)); } });
+  function num0(v){return typeof v==='number'?v:0;}
+  return {zip:zip, name:inp.name, problems:problems, csv:scwsTimCSV(sheets,val,SCWS_ROW1+people.length-1)};
 }
 
-function scwsDownloadTimSheet(rows, R){
-  const btn = $('scwsTimBtn'); if (btn) { btn.disabled = true; btn.textContent = 'Building…'; }
-  const reset = () => { if (btn) { btn.disabled = false; btn.textContent = "Tim's worksheet (SCWS)"; } };
-  Promise.all([scwsLoadExcelJS(), fetch(SCWS_TIM_TEMPLATE, {cache: 'no-cache'}).then(r => {
-      if (!r.ok) throw new Error('template ' + r.status); return r.arrayBuffer(); })])
-    .then(([ExcelJS, buf]) => scwsBuildTimWorkbook(ExcelJS, buf, rows, R, SF.staff && SF.staff.directory))
-    .then(out => out.wb.xlsx.writeBuffer().then(b => {
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([b], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
-      a.download = out.filename; document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-      reset();
-      if (out.problems.length) alert('Built, but check these before sending:\n' + out.problems.join('\n'));
-    }))
-    .catch(e => { reset(); alert("Could not build Tim's worksheet: " + (e && e.message ? e.message : e) + '\nThe Excel and CSV downloads still work.'); });
+/* The same workbook as one CSV: the Summary tab, then each night's tab, his headings and columns, his people in his order. */
+function scwsTimCSV(sheets,val,lastRow){
+  const q=function(s){return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}, cols='ABCDEFGHIJKLMNOPQRS'.split(''), out=[];
+  const block=function(i,upto){ const use=cols.slice(0,cols.indexOf(upto)+1);
+    for(let r=1;r<=lastRow;r++)out.push(use.map(function(c){ const v=val(i,c+r);
+      if(v==null||v.err)return ''; if(typeof v==='string')return q(v.trim());
+      if(c==='A'||c==='B'||(!v&&r>6))return ''; return (c==='E'||c==='K')&&i<16?String(Math.round(v*1e4)/1e4):v.toFixed(2); }).join(',').replace(/,+$/,'')); };
+  block(16,'H');
+  for(let i=0;i<16;i++)if(sheets[i].cells.M6.v!=null){ out.push(''); block(i,'S'); }
+  return out.join('\r\n')+'\r\n';
+}
+
+let _jszipLoading=null;
+function scwsLoadZip(){
+  if(window.JSZip)return Promise.resolve(window.JSZip);
+  if(_jszipLoading)return _jszipLoading;
+  return _jszipLoading=new Promise(function(res,rej){ const s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';
+    s.onload=function(){ window.JSZip?res(window.JSZip):rej(new Error('the file builder did not load')); };
+    s.onerror=function(){ _jszipLoading=null; rej(new Error('the file builder did not load, check the connection')); }; document.head.appendChild(s); });
+}
+function scwsDownload(kind,rows,R){
+  const id=kind==='csv'?'scwsCsvBtn':'scwsTimBtn', btn=$(id), was=btn?btn.textContent:''; if(btn){btn.disabled=true;btn.textContent='Building…';}
+  const reset=function(){ if(btn){btn.disabled=false;btn.textContent=was;} };
+  return Promise.all([scwsLoadZip(), fetch(SCWS_TPL+'?v='+BUILD).then(function(r){ if(!r.ok)throw new Error('the blank worksheet did not load ('+r.status+')'); return r.arrayBuffer(); })])
+    .then(function(a){ return scwsBuildTim(a[0],a[1],rows,R,SF.staff&&SF.staff.directory); })
+    .then(function(o){ const blob=kind==='csv'?Promise.resolve(new Blob([o.csv],{type:'text/csv;charset=utf-8'}))
+        :o.zip.generateAsync({type:'blob',compression:'DEFLATE',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+      return blob.then(function(b){ const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=o.name+(kind==='csv'?'.csv':'.xlsx');
+        document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function(){URL.revokeObjectURL(a.href);},60000); reset();
+        if(o.problems.length)alert('Built, but these don’t match the portal. Check them before sending:\n'+o.problems.slice(0,12).join('\n')); }); })
+    .catch(function(e){ reset(); alert('Could not build the worksheet: '+(e&&e.message?e.message:e)); });
 }
 
 function scwsCopyReport(rows,label){
   const per=scwsReportRows(rows);
-  const t=per.reduce((a,r)=>({p:a.p+r.pool,h:a.h+r.house,t:a.t+r.total}),{p:0,h:0,t:0});
+  const t=per.reduce((a,r)=>({p:a.p+r.pool,h:a.h+r.house,k:a.k+r.tips,t:a.t+r.total}),{p:0,h:0,k:0,t:0});
   let x='San Fermo — service charge, '+label+'\n\n';
-  per.forEach(r=>{x+=r.name+' — '+scwsMoney(r.total)+'  ('+scwsMoney(r.pool)+' pool + '+scwsMoney(r.house)+' house, '+r.nights+' nights)\n';});
-  x+='\nTotal to staff: '+scwsMoney(t.t)+'  ('+scwsMoney(t.p)+' from the pool, '+scwsMoney(t.h)+' paid by the house)\n';
+  per.forEach(r=>{x+=r.name+' — '+scwsMoney(r.total)+'  ('+scwsMoney(r.pool)+' pool + '+scwsMoney(r.house)+' house'+(r.tips?' + '+scwsMoney(r.tips)+' card tips':'')+', '+r.nights+' night'+(r.nights===1?'':'s')+')\n';});
+  x+='\nTotal to staff: '+scwsMoney(t.t)+'  ('+scwsMoney(t.p)+' from the pool, '+scwsMoney(t.h)+' paid by the house'+(t.k?', '+scwsMoney(t.k)+' card tips':'')+')\n';
   const un=rows.filter(n=>!n.ok).length;
   if(un)x+='\n'+un+' night'+(un>1?'s':'')+' still flagged for review.\n';
   if(navigator.clipboard&&navigator.clipboard.writeText){
@@ -14890,12 +14906,12 @@ function srvCanTab(){
   return !!(me&&(me.admin||me.mgr)&&SRV_VIEWERS.indexOf(f)>=0);
 }
 function srvLoad(){
-  if(SRV.ready)return Promise.resolve();
-  if(!(fbReady&&fbDb))return Promise.resolve();
-  return fbDb.collection('revel').get().then(snap=>{
-    snap.forEach(doc=>{ const d=doc.data()||{}; if(d.server_mix&&d.server_mix.rows&&d.server_mix.rows.length)SRV.nights[doc.id]=d.server_mix; });
-    SRV.ready=true;
-  }).catch(()=>{SRV.ready='failed';});
+  if(SRV.ready===true&&Date.now()-(SRV.at||0)<HOME_PRIME_TTL)return Promise.resolve();
+  if(!(fbReady&&fbDb)){ if(SRV.ready!==true)SRV.ready='failed'; return Promise.resolve(); }
+  return fbDb.collection('revel').get().then(snap=>{ const m={};
+    snap.forEach(doc=>{ const d=doc.data()||{}; if(d.server_mix&&d.server_mix.rows&&d.server_mix.rows.length)m[doc.id]=d.server_mix; });
+    SRV.nights=m; SRV.ready=true; SRV.at=Date.now();
+  }).catch(()=>{ if(SRV.ready!==true)SRV.ready='failed'; });
 }
 function srvRender(){
   const body=$('srvBody'); if(!body)return;
