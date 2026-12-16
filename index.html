@@ -2412,7 +2412,7 @@ select.wb-in option{color:#241f15;}
 </div>
 
 <script>
-const BUILD='1797451475';   // stamped by build-data.py at every deploy
+const BUILD='1797453429';   // stamped by build-data.py at every deploy
 let SF; const $=id=>document.getElementById(id);
 function staleCheck(){
   // iOS home-screen apps cache index.html hard but data.js always loads fresh.
@@ -3007,7 +3007,7 @@ function renderAccountBar(){
 
 /* login (blocking gate when signed out) */
 let loginName=null;
-function openLogin(){loginName=null;renderLogin();$('loginGate').classList.add('open');}
+function openLogin(){if(typeof slClose==='function')slClose();loginName=null;renderLogin();$('loginGate').classList.add('open');}
 function renderLogin(){
   if(!loginName){
     $('loginBody').innerHTML=`<input class="who-search" id="loginSearch" placeholder="Find your name…"><div class="who-list" id="loginList"></div><div class="login-demo"><button class="login-demo-btn" onclick="hostLogin()">Host Stand</button><button class="login-demo-btn" onclick="investorLogin()">Investor sign-in</button><button class="login-demo-btn" onclick="enterDemo()">View as guest (demo)</button></div>`;
@@ -14996,48 +14996,79 @@ function srvPaint(dates){
    SL_LIVE is turned on. */
 const SL_LIVE=false;                 // true = front of house see their own card. Sam's word only.
 const SL_DEMO=['sam west','tim baker'];
-const SL={who:null, per:null};
-function slDemo(){ return !!(me&&!isInvestor()&&SL_DEMO.indexOf(String(me.name||'').trim().toLowerCase())>=0); }
-function slCan(){ if(!me||isInvestor()||(typeof DEMO!=='undefined'&&DEMO))return false; return slDemo()||(SL_LIVE&&me.area==='foh'); }
+const SL={who:null, per:null, clock:{}, ready:false, at:0, err:'', pending:null};
+function slPeriods(){   // [this pay period, the one before], from the calendar
+  const k=slKeyOf(todayISO()), p=k.split('-'), y=+p[0], m=+p[1];
+  return [k, p[2]==='B'?p[0]+'-'+p[1]+'-A':(m===1?(y-1)+'-12':y+'-'+String(m-1).padStart(2,'0'))+'-B'];
+}
+/* Reads about a month of nights, not all of revel, because every front-of-house phone does this. Kept apart from SCWS so
+   the managers' sheet never sees a short list. Server only: an offline copy could be missing nights. */
+function slLoad(){
+  if(SL.ready&&!SL.err&&Date.now()-SL.at<HOME_PRIME_TTL)return Promise.resolve();
+  if(SL.pending)return SL.pending;
+  const from=scwsPeriodRange(slPeriods()[1]).from;
+  return SL.pending=fbDb.collection('revel').where(firebase.firestore.FieldPath.documentId(),'>=',from).get({source:'server'}).then(function(snap){
+    const c={}; snap.forEach(function(doc){ const d=doc.data()||{};
+      if(d.crew&&d.crew.length)c[doc.id]={shifts:d.crew,trainees:d.crew_trainees||[],pool:d.service_fees,covers:d.covers,sheet:d.scws_sheet||null,over:d.scws_override||null,appr:d.scws_approved||null}; });
+    if(SL.ready&&!Object.keys(c).length&&Object.keys(SL.clock).length)throw new Error('came back empty');
+    SL.clock=c; SL.ready=true; SL.at=Date.now(); SL.err=''; SL.pending=null;
+  }).catch(function(e){ SL.pending=null; SL.err=(e&&e.message)||'read failed'; });   // keeps the last good nights; the card says so
+}
+function slNights(){ const keep=SCWS.clock; SCWS.clock=SL.clock; try{ return scwsNights(); } finally{ SCWS.clock=keep; } }   // same math as the Service Charge tab
+function slDemo(){ return !!(!SL_LIVE&&me&&!isInvestor()&&SL_DEMO.indexOf(String(me.name||'').trim().toLowerCase())>=0); }
+function slCan(){ if(!me||isInvestor()||isHost()||(typeof DEMO!=='undefined'&&DEMO))return false; const g=getSession(); if(!sessionValid()||!g||g.name!==me.name)return false; return slDemo()||(SL_LIVE&&me.area==='foh'); }
 function slRows(who){
-  const out=[]; scwsNights().forEach(function(n){
+  const out=[], from=scwsPeriodRange(slPeriods()[1]).from; slNights().forEach(function(n){ if(n.date<from)return;
     const hit=n.splits.concat(n.commissions).filter(function(x){return scwsN(x.name)===who;}); if(!hit.length)return;
     const amt=scwsR2(hit.reduce(function(a,x){return a+(x.amt||0);},0)), tip=scwsR2(hit.reduce(function(a,x){return a+(x.tip||0);},0));
-    if(amt+tip>0)out.push({date:n.date,amt:amt,tip:tip,total:scwsR2(amt+tip),final:!!n.approved}); });
+    out.push({date:n.date,amt:amt,tip:tip,total:scwsR2(amt+tip),final:!!n.approved}); });
   return out;   // newest first
 }
-function slNames(){ const s={}; scwsNights().slice(0,31).forEach(function(n){ n.splits.concat(n.commissions).forEach(function(x){s[scwsN(x.name)]=1;}); }); return Object.keys(s).sort(); }
+function slNames(){ const s={}; slNights().forEach(function(n){ n.splits.concat(n.commissions).forEach(function(x){s[scwsN(x.name)]=1;}); }); return Object.keys(s).sort(); }
 function slWho(){
-  if(!slDemo())return scwsN(scwsFirst(me&&me.name));
+  if(!slDemo()){
+    const w=scwsN(scwsFirst(me&&me.name));   // the sheet only carries first names, so if two logins share one, show neither.
+    // Logins turned off still count: their nights are in the list too.
+    return Object.keys(PROFILES).filter(function(k){const p=PROFILES[k]; return p&&p.area==='foh'&&scwsN(scwsFirst(p.name||k))===w;}).length>1?null:w;
+  }
   const names=slNames(); if(!SL.who||names.indexOf(SL.who)<0)SL.who=names[0]||null; return SL.who;
 }
 function slKeyOf(iso){ return scwsPeriods([iso])[0]; }
 function slYesterday(){ const d=new Date(todayISO()+'T12:00:00'); d.setDate(d.getDate()-1); const p=function(n){return String(n).padStart(2,'0');}; return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
 function slDay(iso){ return fmtLong(iso).slice(0,3)+', '+fmtShort(iso); }
 function slSeenKey(who){ return 'earn-'+String(who).toLowerCase(); }
-function slHomeHTML(){ return slCan()?'<div class="sl-slot" id="slSlot">'+slCardHTML()+'</div>':''; }
+function slHomeHTML(){ return slCan()?'<div class="sl-slot" id="slSlot">'+(SL.shown=slCardHTML())+'</div>':''; }
 function slCardHTML(){
-  if(!SCWS.ready)return '';
-  const who=slWho(), r=who?slRows(who):[]; if(!r.length)return '';
+  const who=SL.ready?slWho():null, r=who?slRows(who):[];
+  if(!r.length)return SL.err?'<button class="os-home sl-home" onclick="slPrime()"><span class="os-home-ic">💵</span><span class="os-home-txt"><b>Service charge</b><br><small>Couldn’t load your earnings. Tap to try again.</small></span></button>':'';
   const n=r[0], last=n.date===slYesterday(), fresh=attnGet(slSeenKey(who))!==n.date;
   return '<button class="os-home sl-home'+(fresh?' sl-new':'')+'" onclick="slOpen()"><span class="os-home-ic">💵</span><span class="os-home-txt"><b>'
-    +(last?'Last night':'Last shift')+'</b> <span class="sl-amt">'+scwsMoney(n.total)+'</span><br><small>'+slDay(n.date)+(n.final?'':' · pending')
+    +(last?'Last night':'Last shift')+'</b> <span class="sl-amt">'+scwsMoney(n.total)+'</span><br><small>'+slDay(n.date)+(n.tip>0?' · with card tips':'')+(n.final?'':' · pending')+(SL.err?' · may be out of date':'')
     +' · Tap for your pay period'+(slDemo()?' · demo, showing '+esc(who):'')+'</small></span></button>';
 }
-function slPaint(){ const el=$('slSlot'); if(el)el.innerHTML=slCardHTML(); }
-function slPrime(){ if(!slCan()||!fbReady||!fbDb)return; scwsLoad(true).then(slPaint).catch(function(){}); }
+function slPaint(){ const el=$('slSlot'); if(!el)return; const h=slCan()?slCardHTML():''; if(SL.shown!==h){ el.innerHTML=h; SL.shown=h; } }   // unchanged = leave it, so a tap in progress is not dropped
+function slFor(){ return (me&&me.name)+'|'+(slDemo()?'demo':slWho()); }
+function slPrime(){ if(!slCan()){ slClose(); slPaint(); return; } if(SL.openFor&&SL.openFor!==slFor())slClose(); if(!fbReady||!fbDb)return; slLoad().then(function(){ slPaint(); slFresh(); }); }
+function slFresh(){   // new numbers landed while the pop-up is open: same period, same scroll spot; unchanged = leave it alone
+  const m=$('slModal'); if(!m||!SL.openFor||m.contains(document.activeElement)&&document.activeElement.tagName==='SELECT')return;
+  const h=slModalHTML(); if(h===SL.drawn)return; const c=m.querySelector('.ann-card'), y=c?c.scrollTop:0;
+  m.innerHTML=SL.drawn=h; const n=m.querySelector('.ann-card'); if(n)n.scrollTop=y;
+}
+window.addEventListener('storage',function(){ if(me)slPrime(); });
+window.addEventListener('pageshow',function(){ if(me)slPrime(); });
+document.addEventListener('visibilitychange',function(){ if(!document.hidden&&me)slPrime(); });
 function slModalHTML(){
-  const who=slWho(), r=who?slRows(who):[], keys=[]; r.forEach(function(x){const k=slKeyOf(x.date); if(keys.indexOf(k)<0)keys.push(k);});
-  const avail=keys.slice(0,2); if(avail.indexOf(SL.per)<0)SL.per=avail[0]||null;   // this period and the one before it
+  const who=slWho(), r=who?slRows(who):[], avail=slPeriods();
+  if(avail.indexOf(SL.per)<0)SL.per=r.length?slKeyOf(r[0].date):avail[0];   // opens on the period of the night the card shows
   const i=avail.indexOf(SL.per), mine=r.filter(function(x){return slKeyOf(x.date)===SL.per;});
   const sum=function(k){return scwsR2(mine.reduce(function(a,x){return a+x[k];},0));}, pend=mine.filter(function(x){return !x.final;}).length;
   let h='<div class="ann-card sl-card"><div class="ann-title serif">Service charge earnings</div>';
-  if(slDemo())h+='<div class="sl-demo"><b>Demo.</b> Only Sam and Tim can see this. Pick someone to see exactly what they would see.<select onchange="slPick(this.value)" aria-label="Show as">'
+  if(slDemo())h+='<div class="sl-demo"><b>Demo.</b> Only Sam and Tim can see this. Pick someone to see exactly what they would see.<select onchange="slPick(this.value)" onblur="setTimeout(slFresh,0)" aria-label="Show as">'
     +slNames().map(function(n){return '<option'+(n===who?' selected':'')+'>'+esc(n)+'</option>';}).join('')+'</select></div>';
-  if(SCWS.err)h+='<div class="sl-demo">Couldn’t refresh just now, so this may be out of date.</div>';
-  if(!mine.length)return h+'<div class="sl-sub">No service charge nights yet.</div><button class="ann-dismiss" onclick="slClose()">Close</button></div>';
+  if(SL.err)h+='<div class="sl-demo">Couldn’t refresh just now, so this may be out of date.</div>';
   h+='<div class="sl-per"><button onclick="slStep(1)" aria-label="Previous pay period"'+(i>=avail.length-1?' disabled':'')+'>‹</button><span>'+scwsPeriodRange(SL.per).label
     +'</span><button onclick="slStep(-1)" aria-label="Next pay period"'+(i<=0?' disabled':'')+'>›</button></div>';
+  if(!mine.length)return h+'<div class="sl-sub">No shifts yet in this pay period.</div><button class="ann-dismiss" onclick="slClose()">Close</button></div>';
   h+='<div class="sl-tot">'+scwsMoney(sum('total'))+'</div><div class="sl-sub">'+mine.length+' night'+(mine.length===1?'':'s')+' · '+scwsMoney(sum('amt'))+' service charge'
     +(sum('tip')>0?' + '+scwsMoney(sum('tip'))+' card tips':'')+'</div>';
   h+='<div>'+mine.map(function(x){return '<div class="sl-row"><span><b>'+slDay(x.date)+'</b><small>'+scwsMoney(x.amt)+' service charge'+(x.tip>0?' + '+scwsMoney(x.tip)+' card tips':'')
@@ -15045,15 +15076,31 @@ function slModalHTML(){
   if(pend)h+='<div class="sl-sub">Pending nights can still change until a manager approves them.</div>';
   return h+'<div class="sl-sub">Before taxes. Hourly pay isn’t included.</div><button class="ann-dismiss" onclick="slClose()">Close</button></div>';
 }
+/* The page behind must not move while this is open. iOS scrolls it when a swipe starts on the dark area, when the
+   card is too short to scroll, or at the card's own top/bottom edge, so only swipes the card can use get through.
+   Nothing on <body> changes, so there is no lock to get stuck if the pop-up goes away some other way. */
+function slHold(m){
+  let y0=0;
+  const spent=function(t,dy){   // dy>0 = reading further down
+    const c=t&&t.closest?t.closest('.ann-card'):null, room=c?c.scrollHeight-c.clientHeight:0;
+    return room<=1||(dy<0&&c.scrollTop<=0)||(dy>0&&c.scrollTop>=room-1);
+  };
+  m.addEventListener('touchstart',function(e){ y0=e.touches[0].clientY; },{passive:true});
+  m.addEventListener('touchmove',function(e){
+    if(e.touches.length>1||!e.cancelable)return;   // leave pinch zoom alone
+    const y=e.touches[0].clientY, dy=y0-y; y0=y; if(spent(e.target,dy))e.preventDefault();
+  },{passive:false});
+  m.addEventListener('wheel',function(e){ if(!e.ctrlKey&&e.cancelable&&spent(e.target,e.deltaY))e.preventDefault(); },{passive:false});
+}
 function slOpen(){
   if(!slCan())return; SL.per=null; const who=slWho(), r=who?slRows(who):[]; if(r.length)attnSet(slSeenKey(who),r[0].date);
-  let m=$('slModal'); if(!m){ m=document.createElement('div'); m.id='slModal'; m.className='comp-modal ann-modal'; m.onclick=function(e){if(e.target===m)slClose();}; document.body.appendChild(m); }
-  m.innerHTML=slModalHTML(); m.style.display='flex'; slPaint();
+  let m=$('slModal'); if(!m){ m=document.createElement('div'); m.id='slModal'; m.className='comp-modal ann-modal'; m.onclick=function(e){if(e.target===m)slClose();}; slHold(m); document.body.appendChild(m); }
+  SL.openFor=slFor(); m.innerHTML=SL.drawn=slModalHTML(); m.style.display='flex'; slPaint();
 }
-function slRedraw(){ const m=$('slModal'); if(m&&slCan())m.innerHTML=slModalHTML(); slPaint(); }
+function slRedraw(){ const m=$('slModal'); if(m&&slCan())m.innerHTML=SL.drawn=slModalHTML(); slPaint(); }
 function slPick(n){ if(!slDemo())return; SL.who=n; SL.per=null; slRedraw(); }
-function slStep(d){ const r=slRows(slWho()), k=[]; r.forEach(function(x){const p=slKeyOf(x.date); if(k.indexOf(p)<0)k.push(p);}); const j=k.indexOf(SL.per)+d; if(j>=0&&j<Math.min(2,k.length)){SL.per=k[j]; slRedraw();} }
-function slClose(){ const m=$('slModal'); if(m){ m.style.display='none'; m.innerHTML=''; } }
+function slStep(d){ const k=slPeriods(), j=k.indexOf(SL.per)+d; if(j>=0&&j<k.length){ SL.per=k[j]; slRedraw(); } }
+function slClose(){ SL.openFor=null; const m=$('slModal'); if(m){ m.style.display='none'; m.innerHTML=''; } }
 
 function scwsCardHTML(){ return wideCardHTML('scws','⚖','Service Charge','Last night\'s split'); }
 
