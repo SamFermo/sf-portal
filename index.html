@@ -1010,6 +1010,22 @@ body.tour-on{padding-bottom:230px;}
 .os-btn.confirm{background:#3f7a3f; color:#fff;}
 .os-you{font-size:12.5px; font-weight:700; color:var(--gold-deep); margin-top:8px;}
 .os-you.working{color:var(--card-mute); font-weight:600;}
+/* My earnings card (2026-12-16): same shape as Shifts needed, green-gold */
+.sl-slot{grid-column:1/-1;} .sl-slot:empty{display:none;}
+.sl-home{width:100%; background:linear-gradient(90deg, rgba(74,122,70,.30), rgba(214,158,46,.16)); border-color:rgba(130,180,110,.5);}
+.sl-home .sl-amt{color:var(--gold); font-size:17px;} .sl-home small{font-weight:600; opacity:.8;}
+.sl-home.sl-new{border-color:var(--gold); animation:atGold 1.5s ease-in-out infinite;}
+@media (prefers-reduced-motion:reduce){.sl-home.sl-new{animation:none; box-shadow:0 0 0 3px rgba(230,200,120,.35);}}
+.sl-card{align-items:stretch; text-align:left; width:min(92vw,420px);} .sl-card .ann-title,.sl-card .ann-emoji{text-align:center;}
+.sl-demo{background:rgba(214,158,46,.16); border:1px dashed rgba(150,105,20,.6); border-radius:10px; padding:9px 11px; font-size:12.5px; color:var(--card-soft);}
+.sl-demo select{font:inherit; font-size:16px; color-scheme:light; background:#fff; color:var(--wood); border:1px solid rgba(90,58,34,.35); width:100%; margin-top:6px; padding:7px; border-radius:8px;}
+.sl-per{display:flex; justify-content:space-between; align-items:center; gap:8px; font-weight:700; color:var(--wood);}
+.sl-per button{border:1px solid rgba(90,58,34,.3); background:none; color:var(--wood); border-radius:8px; min-width:44px; min-height:40px; font-size:18px; cursor:pointer;} .sl-per button:disabled{opacity:.25; cursor:default;}
+.sl-tot{text-align:center; font-family:'Cormorant Garamond','Caladea',serif; font-size:36px; font-weight:700; color:var(--wood); line-height:1.1;}
+.sl-sub{text-align:center; font-size:12.5px; color:var(--card-mute);}
+.sl-row{display:flex; justify-content:space-between; gap:10px; border-top:1px solid rgba(90,58,34,.15); padding:9px 0; color:var(--wood);} .sl-row b{font-size:15px;}
+.sl-row small{display:block; font-size:12px; color:var(--card-mute); font-weight:400;} .sl-row>span:last-child{text-align:right; white-space:nowrap;}
+.sl-pend{color:#8a5a00 !important; font-weight:700 !important;} .sl-fin{color:#3f7a3f !important; font-weight:700 !important;}
 /* staff Day at a Glance: weather rec, offer banner, covers, volunteer + actions */
 .ds-wxrec-banner{background:rgba(214,149,46,.16); border:1px solid rgba(214,149,46,.5); border-radius:11px; padding:11px 14px; font-size:13px; font-weight:600; color:#f0cf8a; margin:0 0 10px; line-height:1.45;}
 .ds-offer-banner{background:#e7bf5e; border:1px solid var(--gold-deep); border-radius:12px; padding:13px 15px; font-size:14px; font-weight:700; color:#2a1f08; margin:0 0 10px; line-height:1.45; animation:offerPulse 2.4s ease-in-out infinite;}
@@ -2396,7 +2412,7 @@ select.wb-in option{color:#241f15;}
 </div>
 
 <script>
-const BUILD='1797350948';   // stamped by build-data.py at every deploy
+const BUILD='1797451475';   // stamped by build-data.py at every deploy
 let SF; const $=id=>document.getElementById(id);
 function staleCheck(){
   // iOS home-screen apps cache index.html hard but data.js always loads fresh.
@@ -2696,7 +2712,7 @@ function renderHome(){
   const annChip = annChipShow?`<button class="ann-home" onclick="annOpen()"><span class="ann-home-ic">${ANNOUNCE.emoji}</span><span class="ann-home-txt">${annChipTxt}</span></button>`:'';
   let html = isInvestor()
     ? rcCardHTML() + freshCardHTML()
-    : puChoiceHTML() + annChip + osHomeChipHTML() + cbHomeChipHTML() + glanceCardHTML()
+    : puChoiceHTML() + annChip + osHomeChipHTML() + cbHomeChipHTML() + slHomeHTML() + glanceCardHTML()
       + (numViews().length>=2 ? numbersCardHTML()
          : (rcCanTab()?rcCardHTML():(lnCanTab()?lnCardHTML():'')) + (typeof scwsCanTab==='function'&&scwsCanTab()?scwsCardHTML():''))
       + freshCardHTML();
@@ -2727,6 +2743,7 @@ function renderHome(){
   glanceCardWeather();
   if(lnCanTab()){ lnHomePrime(); if(typeof rcHomePrime==='function')rcHomePrime(); }
   if(typeof scwsHomePrime==='function')scwsHomePrime();
+  if(typeof slPrime==='function')slPrime();
   if(mgr){ ordHomePrime(); }
   renderAccountBar();
   updateAttn();
@@ -3056,7 +3073,7 @@ async function submitNewPin(){
 }
 function logout(){ try{ var rf=document.getElementById('remyFrame'); if(rf)rf.remove(); document.querySelectorAll('[id$="Modal"]').forEach(function(m){ m.classList.remove('open'); if(m.style&&m.style.display&&m.style.display!=='none')m.style.display='none'; }); }catch(e){}   // BATCH-B: next person never inherits Farm Order or an open editor
   crClosedSession=false;   // CARDREVIEW-ODO
-  clearSession();me=null;document.body.classList.add('locked');try{if('clearAppBadge' in navigator)navigator.clearAppBadge();}catch(e){}openLogin();}
+  clearSession();me=null;if(typeof slClose==='function')slClose();document.body.classList.add('locked');try{if('clearAppBadge' in navigator)navigator.clearAppBadge();}catch(e){}openLogin();}
 
 /* contact-consent wall */
 function openConsent(){
@@ -14971,6 +14988,72 @@ function srvPaint(dates){
   body.querySelectorAll('tr.srv-row').forEach(tr=>tr.onclick=()=>{const k=tr.dataset.k; SRV.open[k]=!SRV.open[k]; srvPaint(dates);});
   if(typeof replaceAllPills==='function')setTimeout(replaceAllPills,0);
 }
+
+/* ===== MY EARNINGS (2026-12-16, Sam) ==========================================
+   One person's service charge and card tips, above Day at a Glance. Reads the same nights as the
+   Service Charge tab (scwsNights), so an Adjust or an approval there shows here. A night reads
+   "pending" until Sam or Tim approves it. Screen-level privacy only: see the lockdown plan before
+   SL_LIVE is turned on. */
+const SL_LIVE=false;                 // true = front of house see their own card. Sam's word only.
+const SL_DEMO=['sam west','tim baker'];
+const SL={who:null, per:null};
+function slDemo(){ return !!(me&&!isInvestor()&&SL_DEMO.indexOf(String(me.name||'').trim().toLowerCase())>=0); }
+function slCan(){ if(!me||isInvestor()||(typeof DEMO!=='undefined'&&DEMO))return false; return slDemo()||(SL_LIVE&&me.area==='foh'); }
+function slRows(who){
+  const out=[]; scwsNights().forEach(function(n){
+    const hit=n.splits.concat(n.commissions).filter(function(x){return scwsN(x.name)===who;}); if(!hit.length)return;
+    const amt=scwsR2(hit.reduce(function(a,x){return a+(x.amt||0);},0)), tip=scwsR2(hit.reduce(function(a,x){return a+(x.tip||0);},0));
+    if(amt+tip>0)out.push({date:n.date,amt:amt,tip:tip,total:scwsR2(amt+tip),final:!!n.approved}); });
+  return out;   // newest first
+}
+function slNames(){ const s={}; scwsNights().slice(0,31).forEach(function(n){ n.splits.concat(n.commissions).forEach(function(x){s[scwsN(x.name)]=1;}); }); return Object.keys(s).sort(); }
+function slWho(){
+  if(!slDemo())return scwsN(scwsFirst(me&&me.name));
+  const names=slNames(); if(!SL.who||names.indexOf(SL.who)<0)SL.who=names[0]||null; return SL.who;
+}
+function slKeyOf(iso){ return scwsPeriods([iso])[0]; }
+function slYesterday(){ const d=new Date(todayISO()+'T12:00:00'); d.setDate(d.getDate()-1); const p=function(n){return String(n).padStart(2,'0');}; return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
+function slDay(iso){ return fmtLong(iso).slice(0,3)+', '+fmtShort(iso); }
+function slSeenKey(who){ return 'earn-'+String(who).toLowerCase(); }
+function slHomeHTML(){ return slCan()?'<div class="sl-slot" id="slSlot">'+slCardHTML()+'</div>':''; }
+function slCardHTML(){
+  if(!SCWS.ready)return '';
+  const who=slWho(), r=who?slRows(who):[]; if(!r.length)return '';
+  const n=r[0], last=n.date===slYesterday(), fresh=attnGet(slSeenKey(who))!==n.date;
+  return '<button class="os-home sl-home'+(fresh?' sl-new':'')+'" onclick="slOpen()"><span class="os-home-ic">💵</span><span class="os-home-txt"><b>'
+    +(last?'Last night':'Last shift')+'</b> <span class="sl-amt">'+scwsMoney(n.total)+'</span><br><small>'+slDay(n.date)+(n.final?'':' · pending')
+    +' · Tap for your pay period'+(slDemo()?' · demo, showing '+esc(who):'')+'</small></span></button>';
+}
+function slPaint(){ const el=$('slSlot'); if(el)el.innerHTML=slCardHTML(); }
+function slPrime(){ if(!slCan()||!fbReady||!fbDb)return; scwsLoad(true).then(slPaint).catch(function(){}); }
+function slModalHTML(){
+  const who=slWho(), r=who?slRows(who):[], keys=[]; r.forEach(function(x){const k=slKeyOf(x.date); if(keys.indexOf(k)<0)keys.push(k);});
+  const avail=keys.slice(0,2); if(avail.indexOf(SL.per)<0)SL.per=avail[0]||null;   // this period and the one before it
+  const i=avail.indexOf(SL.per), mine=r.filter(function(x){return slKeyOf(x.date)===SL.per;});
+  const sum=function(k){return scwsR2(mine.reduce(function(a,x){return a+x[k];},0));}, pend=mine.filter(function(x){return !x.final;}).length;
+  let h='<div class="ann-card sl-card"><div class="ann-title serif">Service charge earnings</div>';
+  if(slDemo())h+='<div class="sl-demo"><b>Demo.</b> Only Sam and Tim can see this. Pick someone to see exactly what they would see.<select onchange="slPick(this.value)" aria-label="Show as">'
+    +slNames().map(function(n){return '<option'+(n===who?' selected':'')+'>'+esc(n)+'</option>';}).join('')+'</select></div>';
+  if(SCWS.err)h+='<div class="sl-demo">Couldn’t refresh just now, so this may be out of date.</div>';
+  if(!mine.length)return h+'<div class="sl-sub">No service charge nights yet.</div><button class="ann-dismiss" onclick="slClose()">Close</button></div>';
+  h+='<div class="sl-per"><button onclick="slStep(1)" aria-label="Previous pay period"'+(i>=avail.length-1?' disabled':'')+'>‹</button><span>'+scwsPeriodRange(SL.per).label
+    +'</span><button onclick="slStep(-1)" aria-label="Next pay period"'+(i<=0?' disabled':'')+'>›</button></div>';
+  h+='<div class="sl-tot">'+scwsMoney(sum('total'))+'</div><div class="sl-sub">'+mine.length+' night'+(mine.length===1?'':'s')+' · '+scwsMoney(sum('amt'))+' service charge'
+    +(sum('tip')>0?' + '+scwsMoney(sum('tip'))+' card tips':'')+'</div>';
+  h+='<div>'+mine.map(function(x){return '<div class="sl-row"><span><b>'+slDay(x.date)+'</b><small>'+scwsMoney(x.amt)+' service charge'+(x.tip>0?' + '+scwsMoney(x.tip)+' card tips':'')
+    +'</small></span><span><b>'+scwsMoney(x.total)+'</b><small class="'+(x.final?'sl-fin':'sl-pend')+'">'+(x.final?'final':'pending')+'</small></span></div>';}).join('')+'</div>';
+  if(pend)h+='<div class="sl-sub">Pending nights can still change until a manager approves them.</div>';
+  return h+'<div class="sl-sub">Before taxes. Hourly pay isn’t included.</div><button class="ann-dismiss" onclick="slClose()">Close</button></div>';
+}
+function slOpen(){
+  if(!slCan())return; SL.per=null; const who=slWho(), r=who?slRows(who):[]; if(r.length)attnSet(slSeenKey(who),r[0].date);
+  let m=$('slModal'); if(!m){ m=document.createElement('div'); m.id='slModal'; m.className='comp-modal ann-modal'; m.onclick=function(e){if(e.target===m)slClose();}; document.body.appendChild(m); }
+  m.innerHTML=slModalHTML(); m.style.display='flex'; slPaint();
+}
+function slRedraw(){ const m=$('slModal'); if(m&&slCan())m.innerHTML=slModalHTML(); slPaint(); }
+function slPick(n){ if(!slDemo())return; SL.who=n; SL.per=null; slRedraw(); }
+function slStep(d){ const r=slRows(slWho()), k=[]; r.forEach(function(x){const p=slKeyOf(x.date); if(k.indexOf(p)<0)k.push(p);}); const j=k.indexOf(SL.per)+d; if(j>=0&&j<Math.min(2,k.length)){SL.per=k[j]; slRedraw();} }
+function slClose(){ const m=$('slModal'); if(m){ m.style.display='none'; m.innerHTML=''; } }
 
 function scwsCardHTML(){ return wideCardHTML('scws','⚖','Service Charge','Last night\'s split'); }
 
