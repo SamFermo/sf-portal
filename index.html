@@ -2412,7 +2412,7 @@ select.wb-in option{color:#241f15;}
 </div>
 
 <script>
-const BUILD='1797458090';   // stamped by build-data.py at every deploy
+const BUILD='1797458861';   // stamped by build-data.py at every deploy
 let SF; const $=id=>document.getElementById(id);
 function staleCheck(){
   // iOS home-screen apps cache index.html hard but data.js always loads fresh.
@@ -2916,29 +2916,6 @@ function hostSignOut(){
   m.querySelector('#atSoNo').onclick=function(){m.remove();};
   m.querySelector('#atSoYes').onclick=function(){m.remove();logout();};
 }
-async function hostLogin(){
-  const hp=hostProfiles()[0];
-  if(!hp){ alert('No Host Stand profile is set up yet.'); return; }
-  if(!hp.pinHash){
-    const a=prompt('Set the Host Stand PIN (4\u20136 digits). Not the Revel PIN.'); if(a===null)return;
-    const c=String(a).trim(); if(!/^\d{4,6}$/.test(c)){ alert('PIN must be 4\u20136 digits.'); return; }
-    const b=prompt('Confirm the PIN'); if(b===null)return;
-    if(String(b).trim()!==c){ alert('The two PINs didn\u2019t match.'); return; }
-    const h0=await hashPin(c);
-    if(fbReady&&fbDb&&hp.id){ let ok=true; await fbDb.collection('staff').doc(hp.id).update({pinHash:h0}).catch(function(){ok=false;});
-      if(!ok){ alert('The Host Stand PIN did not save. Check the connection and try again.'); return; } }
-    hp.pinHash=h0;
-  }else{
-    const c=prompt('Host Stand PIN'); if(c===null)return;
-    const h=await hashPin(String(c).trim());
-    if(h!==hp.pinHash){ alert('That PIN didn\u2019t match.'); return; }
-  }
-  setSession(hp.name,true);   // the house phone stays signed in past the 3am reset
-  me=hp;
-  const g=$('loginGate'); if(g)g.classList.remove('open');
-  document.body.classList.remove('locked');
-  refreshAuthUI(); go('board');
-}
 async function investorLogin(){
   const inv=investorProfiles()[0];
   if(!inv){ alert('No investor profile is set up yet.'); return; }
@@ -3022,7 +2999,7 @@ let loginName=null;
 function openLogin(){DEMO=false;if(typeof slClose==='function')slClose();loginName=null;renderLogin();$('loginGate').classList.add('open');}
 function renderLogin(){
   if(!loginName){
-    $('loginBody').innerHTML=`<input class="who-search" id="loginSearch" placeholder="Find your name…"><div class="who-list" id="loginList"></div><div class="login-demo"><button class="login-demo-btn" onclick="hostLogin()">Host Stand</button><button class="login-demo-btn" onclick="investorLogin()">Investor sign-in</button><button class="login-demo-btn" onclick="enterDemo()">View as guest (demo)</button></div>`;
+    $('loginBody').innerHTML=`<input class="who-search" id="loginSearch" placeholder="Find your name…"><div class="who-list" id="loginList"></div><div class="login-demo"><button class="login-demo-btn" onclick="investorLogin()">Investor sign-in</button><button class="login-demo-btn" onclick="enterDemo()">View as guest (demo)</button></div>`;
     renderLoginNames('');
     $('loginSearch').oninput=e=>renderLoginNames(e.target.value);
     setTimeout(()=>{try{$('loginSearch').focus();}catch(e){}},60);
