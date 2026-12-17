@@ -1034,6 +1034,23 @@ body.tour-on{padding-bottom:230px;}
 .ds-covers-at{font-size:10.5px; color:var(--ink-mute);}
 .ds-covers-mgr{font-size:11.5px; color:var(--ink-mute); margin-top:5px; line-height:1.45;}
 .ds-offer-toggle{margin:10px 0;}
+/* Confirm the 9 o'clocks (2026-12-17) */
+.nn-card{margin:0 0 12px;}
+.nn-p{font-size:12.5px; color:var(--ink-soft); line-height:1.45; margin:0 0 10px;}
+.nn-row{border-top:1px solid rgba(205,216,244,.14); padding:11px 0;}
+.nn-row.done .nn-msg{opacity:.55;}
+.nn-top{display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; font-size:14.5px; color:var(--ink);}
+.nn-who{font-weight:700;}
+.nn-size{font-size:12.5px; color:var(--ink-soft);}
+.nn-conf{font-size:11px; font-weight:700; color:#8fcf7c;}
+.nn-msg{font-size:13px; line-height:1.45; color:var(--ink-soft); margin:6px 0 0;}
+.nn-note{font-size:12px; font-weight:600; color:#e6c878; margin-top:5px;}
+.nn-act{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:9px;}
+.nn-act .wi-btn,.nn-card>.wi-btn{min-height:44px; display:inline-flex; align-items:center;}
+.nn-act .ds-row-btn{min-height:44px; min-width:60px;}
+.nn-open{flex:1; font-size:12.5px; font-weight:700; color:#8fcf7c;}
+.nn-foot{font-size:11.5px; color:var(--ink-mute); margin-top:8px; line-height:1.45;}
+.nn-link{background:none; border:none; padding:6px; color:var(--ink-soft); text-decoration:underline; font:inherit; cursor:pointer;}
 .ds-nightoff-top{margin:0 0 14px;}
 .ds-offer-btn{display:block; width:100%; text-align:center; background:#e7bf5e; color:#2a1f08; border:1.5px solid var(--gold-deep); border-radius:11px; padding:12px 16px; font-size:14.5px; font-weight:800; font-family:inherit; cursor:pointer;}
 .ds-offer-btn.on{background:var(--accent); color:#fff; border-color:var(--accent-dark);}
@@ -2412,7 +2429,7 @@ select.wb-in option{color:#241f15;}
 </div>
 
 <script>
-const BUILD='1797458861';   // stamped by build-data.py at every deploy
+const BUILD='1797499195';   // stamped by build-data.py at every deploy
 let SF; const $=id=>document.getElementById(id);
 function staleCheck(){
   // iOS home-screen apps cache index.html hard but data.js always loads fresh.
@@ -2996,7 +3013,7 @@ function renderAccountBar(){
 
 /* login (blocking gate when signed out) */
 let loginName=null;
-function openLogin(){DEMO=false;if(typeof slClose==='function')slClose();loginName=null;renderLogin();$('loginGate').classList.add('open');}
+function openLogin(){DEMO=false;nnDrop();if(typeof slClose==='function')slClose();loginName=null;renderLogin();$('loginGate').classList.add('open');}
 function renderLogin(){
   if(!loginName){
     $('loginBody').innerHTML=`<input class="who-search" id="loginSearch" placeholder="Find your name…"><div class="who-list" id="loginList"></div><div class="login-demo"><button class="login-demo-btn" onclick="investorLogin()">Investor sign-in</button><button class="login-demo-btn" onclick="enterDemo()">View as guest (demo)</button></div>`;
@@ -10488,6 +10505,130 @@ function dsDayEventHeaderHTML(iso){
   const evs=dsDayEvents(iso); if(!evs.length)return '';
   return '<div class="ds-event-hdr">'+evs.map(e=>`<span class="ds-event-tag ds-event-${e.tone}">${esc(e.name)}${e.span?` · ${e.span}`:''}</span>`).join('')+'</div>';
 }
+/* ===== CONFIRM THE NINES (Sam, 2026-12-17) ========================================================
+   Managers, today's Day Sheet only. One row per 9 o'clock party with a ready-written text; Send text opens
+   Messages to that guest and the manager presses send there. The page can't know whether it was sent, so a
+   row only ever says "opened".
+   DATA: nines/tonight, replaced each afternoon by bridge/opentable/nines_push.py (gift card intake, 2:45pm).
+   {date, status: ok|none|closed|failed|cleared, reason, at, expires_ms, parties:[{id,time,first,size,phone,note,conf,msg}],
+    opened:{<party id>:{by,at,msg}}}
+   PRIVACY: guest numbers never go through the portal's own anonymous sign-in, because any visitor has that. This
+   uses a separate Google sign-in (Firebase app 'nines') and the database only answers the work phone's account and
+   Sam's, until midnight. isMgr() below is for the screen; the rules are the lock. Nothing here is saved on the
+   device: this app never turns on offline storage. */
+let NN={app:null,auth:null,db:null,user:undefined,unsub:null,state:'idle',doc:null,busy:'',msg:'',triedAt:0,off:false,slow:false,tm:null};
+const NN_DOC=['nines','tonight'];
+/* >>>>> THE SWITCH <<<<<  false = only Sam's login sees the card. true = every manager. Before turning it on, the
+   database rules need the work phone's account too (firestore.rules.proposed-2026-12-17-nines-2-managers). */
+const NN_MANAGERS=false;
+function nnCan(){ return !DEMO&&isMgr()&&sessionValid()&&(getSession()||{}).name===me.name&&(NN_MANAGERS||String(me.name).toLowerCase()==='sam west'); }   // ODO-2: this tab's person must still hold the session
+function nnBoot(){
+  if(NN.app||!window.firebase||!firebase.initializeApp||!window.FIREBASE_CONFIG)return !!NN.app;
+  try{
+    NN.app=firebase.initializeApp(window.FIREBASE_CONFIG,'nines'); NN.auth=NN.app.auth(); NN.db=NN.app.firestore();
+    NN.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){});
+    NN.auth.getRedirectResult().catch(nnAuthErr);
+    NN.auth.onAuthStateChanged(function(u){ nnStop(); NN.user=(u&&u.email)?u:null; nnPaint(); });
+  }catch(e){ NN.app=null; NN.state='error'; }
+  return !!NN.app;
+}
+function nnStop(){ if(NN.unsub){ try{NN.unsub();}catch(e){} } NN.unsub=null; NN.doc=null; NN.state='idle'; NN.off=NN.slow=false; clearTimeout(NN.tm); }
+/* Off the screen and out of memory at once: logout, session end, someone else signing in. */
+function nnDrop(){ nnStop(); NN.msg=''; const el=$('ds-nines'); if(el)el.innerHTML=''; if(NN.auth&&NN.user)NN.auth.signOut().catch(function(){}); }   // ODO-2: portal logout also drops the Google sign-in
+function nnListen(){
+  if(NN.unsub||NN.state!=='idle'||!NN.user||!nnCan())return;   // a refusal stays put until nnRetry, or it would ask again forever
+  NN.state='loading'; NN.triedAt=Date.now();
+  const mine=NN.user; clearTimeout(NN.tm); NN.tm=setTimeout(function(){ if(NN.state==='loading'){ NN.slow=true; nnPaint(); } },10000);
+  NN.unsub=NN.db.collection(NN_DOC[0]).doc(NN_DOC[1]).onSnapshot({includeMetadataChanges:true},function(s){
+      if(NN.user!==mine)return; const c=!!(s.metadata&&s.metadata.fromCache);
+      if(c&&NN.state!=='ready')return;                  // only the server can say what tonight's list is
+      NN.doc=s.exists?s.data():null; NN.off=c; NN.slow=false; NN.state='ready'; nnPaint(); },
+    function(e){ if(NN.user!==mine)return; NN.unsub=null; NN.doc=null; NN.state=(e&&e.code==='permission-denied')?'denied':'error'; nnPaint(); });
+}
+function nnRetry(){ NN.msg=''; nnStop(); nnPaint(); }
+function nnSignIn(){
+  NN.msg=''; if(!nnBoot()){ NN.msg='Can\'t reach the server. Check the connection and reload.'; nnPaint(); return; }
+  const g=new firebase.auth.GoogleAuthProvider(); g.setCustomParameters({prompt:'select_account'});
+  NN.auth.signInWithPopup(g).catch(function(e){ const c=e&&e.code||'';
+    if(/popup-blocked|operation-not-supported|cancelled-popup/.test(c))return NN.auth.signInWithRedirect(g).catch(nnAuthErr);
+    nnAuthErr(e); });
+}
+function nnAuthErr(e){ const c=e&&e.code||''; if(c==='auth/popup-closed-by-user')return; NN.msg='Sign-in didn\'t work'+(c?' ('+c.replace('auth/','')+')':'')+'. Try again.'; nnPaint(); }
+function nnSignOut(){ nnStop(); if(NN.auth)NN.auth.signOut().catch(function(){}); }
+function nnLate(){ const d=new Date(); return d.getHours()*60+d.getMinutes()>=15*60+30; }
+/* Today's document only. Anything else is dropped from memory, so yesterday's guests can't show. */
+function nnToday(){ const d=NN.doc; if(d&&(d.date!==todayISO()||!(Date.now()<d.expires_ms))){ NN.doc=null; NN.msg=''; return null; } return d; }
+function nnRow(p,op){
+  const o=op[p.id], can=/^\+\d{8,15}$/.test(p.phone||''), moved=o&&o.msg!==p.msg;
+  let h='<div class="nn-row'+(o&&!moved?' done':'')+'"><div class="nn-top"><b>'+esc(p.time)+'</b><span class="nn-who">'+esc(p.first||'No first name')+'</span><span class="nn-size">party of '+esc(p.size)+'</span>'
+    +(p.conf?'<span class="nn-conf">confirmed on OpenTable</span>':'')+'</div>';
+  if(can)h+='<div class="nn-msg">'+esc(p.msg)+'</div>';
+  if(p.note)h+='<div class="nn-note">'+esc(p.note)+'.'+(can?'':' Look them up in OpenTable.')+'</div>';
+  if(moved)h+='<div class="nn-note">The booking changed after '+esc(o.by)+' opened a text at '+esc(dsWxStamp(o.at))+'. The text above has the new details.</div>';
+  const b=NN.busy===p.id;
+  if(can&&(!o||moved))h+='<div class="nn-act"><button class="wi-btn"'+(b?' disabled':'')+' onclick="nnSend(\''+jq(p.id)+'\')">'+(b?'Opening…':'Send text')+'</button></div>';
+  else if(o)h+='<div class="nn-act"><span class="nn-open">Opened by '+esc(o.by)+' at '+esc(dsWxStamp(o.at))+'</span>'+(can?'<button class="ds-row-btn" onclick="nnSend(\''+jq(p.id)+'\')">Open again</button>':'')+'<button class="ds-row-btn undo" onclick="nnUndo(\''+jq(p.id)+'\')">Undo</button></div>';
+  return h+'</div>';
+}
+function nnBody(){
+  const again='<button class="ds-row-btn" onclick="nnRetry()">Check again</button>';
+  const acct=NN.user?'<div class="nn-foot">Signed in as '+esc(NN.user.email)+' <button class="nn-link" onclick="nnSignOut()">Sign out</button></div>':'';
+  if(!NN.app)return '<div class="ds-empty">Can\'t reach the server, so tonight\'s list isn\'t showing. Check the book in OpenTable.</div>';
+  if(NN.user===undefined)return '<div class="ds-empty">Loading…</div>';
+  if(!NN.user)return '<p class="nn-p">'+(NN_MANAGERS?'Guest numbers only open with the work phone\'s Google account. Sign in once on that phone and it stays signed in.':'Guest numbers need a Google sign-in on top of your PIN. Use the same account you use for the Bridge.')+'</p><button class="wi-btn" onclick="nnSignIn()">Sign in with Google</button>';
+  const missing=nnLate()?'Tonight\'s list did not come through. Check the book in OpenTable and text from there.':'Today\'s list isn\'t here yet. It comes in around 3pm.';
+  if(NN.state==='idle'||NN.state==='loading')return (NN.slow?'<div class="ds-alert">Can\'t reach the server yet, so tonight\'s list isn\'t showing. Check the connection, or use OpenTable.</div>':'<div class="ds-empty">Loading…</div>')+acct;
+  if(NN.state==='denied')return '<div class="'+(nnLate()?'ds-alert':'ds-empty')+'">'+missing+(nnLate()?' It can also mean this Google account isn\'t one that\'s allowed.':'')+'</div><div class="nn-act">'+again+'</div>'+acct;
+  if(NN.state==='error')return '<div class="ds-alert">Tonight\'s list couldn\'t load. Check the connection.</div><div class="nn-act">'+again+'</div>'+acct;
+  const d=nnToday();
+  if(!d||d.status==='cleared')return '<div class="'+(nnLate()?'ds-alert':'ds-empty')+'">'+missing+'</div><div class="nn-act">'+again+'</div>'+acct;
+  if(d.status==='closed')return '<div class="ds-empty">Closed tonight.</div>'+acct;
+  if(d.status==='none')return '<div class="ds-empty">No reservations from 8:30 on tonight, as of '+esc(dsWxStamp(d.at))+'.</div>'+acct;
+  if(d.status!=='ok'||!Array.isArray(d.parties))return '<div class="ds-alert">Tonight\'s list did not come through'+(d.reason?': '+esc(d.reason):'')+'. Check the book in OpenTable and text from there.</div>'+acct;
+  const op=d.opened||{}, n=d.parties.filter(function(p){return op[p.id]&&op[p.id].msg===p.msg;}).length;
+  return (NN.off?'<div class="ds-alert">Connection lost. This list may be out of date.</div>':'')+'<p class="nn-p"><b>Work phone only</b>, so the text comes from the restaurant\'s number. Send text opens Messages with the note filled in. You still press send there.</p>'
+    +d.parties.map(function(p){return nnRow(p,op);}).join('')
+    +'<div class="nn-foot">'+n+' of '+d.parties.length+' opened · book read at '+esc(dsWxStamp(d.at))+'. Later bookings and cancellations won\'t show.</div>'+acct;
+}
+function nnHTML(){ return '<div class="ds-contact nn-card"><div class="ds-side-head">Confirm the 9 o\'clocks'+(NN_MANAGERS?'':' · only you see this')+'</div>'+nnBody()+(NN.msg?'<div class="ds-alert">'+esc(NN.msg)+'</div>':'')+'</div>'; }
+function nnPaint(){ const el=$('ds-nines'); if(!nnCan()){ if(NN.unsub||NN.doc)nnStop(); if(el)el.innerHTML=''; return; }
+  if(!el)return; nnBoot(); nnListen(); el.innerHTML=nnHTML(); }
+/* Every change goes through the saved list, so two managers can't both text a guest unknowingly, and a party that
+   dropped off the list can't be texted from a page left open. */
+function nnTx(id,fn){
+  const ref=NN.db.collection(NN_DOC[0]).doc(NN_DOC[1]);
+  return NN.db.runTransaction(function(tx){ return tx.get(ref).then(function(s){
+    const d=s.exists?s.data():null, p=d&&d.date===todayISO()&&(d.parties||[]).find(function(x){return x.id===id;});
+    if(!p)throw new Error('nn:That party is no longer on tonight\'s list.');
+    const w={}; w['opened.'+id]=fn(p,(d.opened||{})[id]); tx.update(ref,w); return p; }); });
+}
+function nnFail(e){ const m=String(e&&e.message||''); NN.msg=(m.indexOf('nn:')===0?m.slice(3):'That didn\'t save. Check the connection and try again.')+' Nothing was opened.'; }
+function nnOpenUrl(u){ window.location.href=u; }
+function nnSend(id){
+  if(!nnCan()||NN.busy)return; const d=nnToday(), p=d&&(d.parties||[]).find(function(x){return x.id===id;}); if(!p)return nnPaint();
+  const had=(d.opened||{})[id], txt=p.msg, num=p.phone, who=me.name, by=String((me&&me.name)||'').split(' ')[0]||'a manager';
+  if(had&&had.msg===txt&&!confirm(had.by+' already opened this text at '+dsWxStamp(had.at)+'. Open it again?'))return;
+  NN.busy=id; NN.msg=''; nnPaint();
+  nnTx(id,function(q,o){
+      if(q.msg!==txt||q.phone!==num)throw new Error('nn:That booking just changed. Check the new text and tap again.');
+      if(o&&o.msg===txt&&!(had&&had.at===o.at))throw new Error('nn:'+o.by+' just opened this one.');
+      return {by:by,at:Date.now(),msg:txt}; })
+    .then(function(){ NN.busy=''; nnPaint(); if(!nnCan()||me.name!==who)return;   // logged out while it saved
+      nnOpenUrl(woSmsHref(num,txt)); },function(e){ NN.busy=''; nnFail(e); nnPaint(); });
+}
+function nnUndo(id){ if(!nnCan()||NN.busy)return; const d=nnToday(), had=d&&(d.opened||{})[id]; if(!had)return nnPaint(); NN.busy=id; NN.msg='';
+  nnTx(id,function(p,o){ if(!o||o.at!==had.at)throw new Error('nn:Someone just changed that one. Check it again.'); return firebase.firestore.FieldValue.delete(); }).then(function(){ NN.busy=''; nnPaint(); },function(e){ NN.busy=''; nnFail(e); NN.msg=NN.msg.replace(' Nothing was opened.',''); nnPaint(); }); }
+/* Every 20 seconds, and the moment the phone wakes or comes back from Messages: drop the list at midnight or when
+   the manager signs out, and look again if it hadn't arrived. */
+function nnCheck(){ try{
+  if(!nnCan()){ if(NN.unsub||NN.doc)nnPaint(); return; }
+  const had=!!NN.doc; if(had&&!nnToday()){ nnPaint(); return; }
+  if((NN.state==='denied'||NN.state==='error')&&Date.now()-NN.triedAt>120000&&$('ds-nines')&&$('today').classList.contains('active'))nnRetry();
+}catch(e){} }
+setInterval(nnCheck,20000);
+document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible')nnCheck(); });
+window.addEventListener('pageshow',nnCheck);
+
 let dsToolsOpen=false;
 function dsToolsToggle(){ dsToolsOpen=!dsToolsOpen; renderToday(); }
 function renderToday(){
@@ -10514,6 +10655,7 @@ function renderToday(){
     if(isToday)h+=dsStaffOfferHTML(iso); } // then the clear offer-to-be-called-off button at top (today only)
   h+=`<div id="ds-wxrec"></div>`;
   h+=dsCoversHTML(iso);
+  if(isToday&&nnCan())h+='<div id="ds-nines"></div>';
   h+=`<div class="wxp-card none" id="ds-wx-body"><span class="ds-wx-none">Loading forecast…</span></div>`;
   if(mgr&&dsEditStaff)h+=dsEditStaffBarHTML();
   h+=dsSideHTML('Front of House','foh',iso,idx);
@@ -10537,6 +10679,7 @@ function renderToday(){
     h+=dsStaffAlertsHTML(iso);   // sick / running late — staff, today only (offer button is up top)
   }
   $('todayBody').innerHTML=h;
+  nnPaint();
   dsRenderWeather(iso);
   dsRenderWxRec(iso);
   dsEnsureRoster(iso);
