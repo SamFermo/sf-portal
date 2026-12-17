@@ -2429,7 +2429,7 @@ select.wb-in option{color:#241f15;}
 </div>
 
 <script>
-const BUILD='1797530424';   // stamped by build-data.py at every deploy
+const BUILD='1797532056';   // stamped by build-data.py at every deploy
 let SF; const $=id=>document.getElementById(id);
 function staleCheck(){
   // iOS home-screen apps cache index.html hard but data.js always loads fresh.
@@ -10540,7 +10540,7 @@ function nnStop(){ if(NN.unsub){ try{NN.unsub();}catch(e){} } NN.unsub=null; NN.
 const NN_PHONE='sanfermodevices@gmail.com';
 function nnIsPhone(u){ return !!u&&String(u.email||'').toLowerCase()===NN_PHONE; }
 function nnKeep(u){ return NN_MANAGERS&&nnIsPhone(u); }   // ODO-3: the exact account, nothing that merely looks like it
-function nnDrop(){ nnStop(); NN.msg=''; const el=$('ds-nines'); if(el)el.innerHTML='';
+function nnDrop(){ nnStop(); NN.msg=''; NN.open=false; const el=$('ds-nines'); if(el)el.innerHTML='';
   if(!NN.auth)nnBoot();                                   // ODO-3: a logout before the card ever loaded still has to drop a restored sign-in
   if(!NN.auth||NN.user===undefined){ NN.dropLater=true; return; }   // not loaded or not restored yet: finish the drop when it is
   if(NN.user&&!nnKeep(NN.user))NN.auth.signOut().catch(function(){}); }
@@ -10555,6 +10555,8 @@ function nnListen(){
     function(e){ if(NN.user!==mine)return; NN.unsub=null; NN.doc=null; NN.state=(e&&e.code==='permission-denied')?'denied':'error'; nnPaint(); });
 }
 function nnRetry(){ NN.msg=''; nnStop(); nnPaint(); }
+const NN_FOLD=3;   // more parties than this and the list starts folded
+function nnOpen(v){ NN.open=!!v; nnPaint(); }
 function nnSignIn(){
   NN.msg=''; if(!nnBoot()){ NN.msg='Can\'t reach the server. Check the connection and reload.'; nnPaint(); return; }
   const g=new firebase.auth.GoogleAuthProvider(); g.setCustomParameters({prompt:'select_account'});
@@ -10596,7 +10598,10 @@ function nnBody(){
   if(d.status==='none')return '<div class="ds-empty">No reservations from 8:30 on tonight, as of '+esc(dsWxStamp(d.at))+'.</div>'+acct;
   if(d.status!=='ok'||!Array.isArray(d.parties))return '<div class="ds-alert">Tonight\'s list did not come through'+(d.reason?': '+esc(d.reason):'')+'. Check the book in OpenTable and text from there.</div>'+acct;
   const op=d.opened||{}, n=d.parties.filter(function(p){return op[p.id]&&op[p.id].msg===p.msg;}).length;
-  return (NN.off?'<div class="ds-alert">Connection lost. This list may be out of date.</div>':'')+'<p class="nn-p"><b>Work phone only</b>, so the text comes from the restaurant\'s number. Send text opens Messages with the note filled in. You still press send there.</p>'
+  const lost=NN.off?'<div class="ds-alert">Connection lost. This list may be out of date.</div>':'';
+  const many=d.parties.length>NN_FOLD;   // a long list starts folded so it doesn't push the rest of the Day Sheet down
+  if(many&&!NN.open)return lost+'<p class="nn-p">'+d.parties.length+' parties to confirm tonight, '+n+' opened so far.</p><div class="nn-act"><button class="wi-btn" onclick="nnOpen(true)">Show the list</button></div>'+acct;
+  return lost+(many?'<div class="nn-act"><button class="nn-link" onclick="nnOpen(false)">Hide the list</button></div>':'')+'<p class="nn-p"><b>Work phone only</b>, so the text comes from the restaurant\'s number. Send text opens Messages with the note filled in. You still press send there.</p>'
     +d.parties.map(function(p){return nnRow(p,op);}).join('')
     +'<div class="nn-foot">'+n+' of '+d.parties.length+' opened · book read at '+esc(dsWxStamp(d.at))+'. Later bookings and cancellations won\'t show.</div>'+acct;
 }
