@@ -2429,7 +2429,7 @@ select.wb-in option{color:#241f15;}
 </div>
 
 <script>
-const BUILD='1797516566';   // stamped by build-data.py at every deploy
+const BUILD='1797530424';   // stamped by build-data.py at every deploy
 let SF; const $=id=>document.getElementById(id);
 function staleCheck(){
   // iOS home-screen apps cache index.html hard but data.js always loads fresh.
@@ -10520,7 +10520,7 @@ let NN={app:null,auth:null,db:null,user:undefined,unsub:null,state:'idle',doc:nu
 const NN_DOC=['nines','tonight'];
 /* >>>>> THE SWITCH <<<<<  false = only Sam's login sees the card. true = every manager. Before turning it on, the
    database rules need the work phone's account too (firestore.rules.proposed-2026-12-17-nines-2-managers). */
-const NN_MANAGERS=false;
+const NN_MANAGERS=true;   // opened to managers 2026-12-17 (work phone account is in the database rules)
 function nnCan(){ return !DEMO&&isMgr()&&sessionValid()&&(getSession()||{}).name===me.name&&(NN_MANAGERS||String(me.name).toLowerCase()==='sam west'); }   // ODO-2: this tab's person must still hold the session
 function nnBoot(){
   if(NN.app||!window.firebase||!firebase.initializeApp||!window.FIREBASE_CONFIG)return !!NN.app;
@@ -10528,13 +10528,22 @@ function nnBoot(){
     NN.app=firebase.initializeApp(window.FIREBASE_CONFIG,'nines'); NN.auth=NN.app.auth(); NN.db=NN.app.firestore();
     NN.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){});
     NN.auth.getRedirectResult().catch(nnAuthErr);
-    NN.auth.onAuthStateChanged(function(u){ nnStop(); NN.user=(u&&u.email)?u:null; nnPaint(); });
+    NN.auth.onAuthStateChanged(function(u){ nnStop(); if(NN.dropLater){ NN.dropLater=false; if(u&&!nnKeep(u)){ NN.user=null; NN.auth.signOut().catch(function(){}); nnPaint(); return; } }
+      NN.user=(u&&u.email)?u:null; nnPaint(); });
   }catch(e){ NN.app=null; NN.state='error'; }
   return !!NN.app;
 }
 function nnStop(){ if(NN.unsub){ try{NN.unsub();}catch(e){} } NN.unsub=null; NN.doc=null; NN.state='idle'; NN.off=NN.slow=false; clearTimeout(NN.tm); }
 /* Off the screen and out of memory at once: logout, session end, someone else signing in. */
-function nnDrop(){ nnStop(); NN.msg=''; const el=$('ds-nines'); if(el)el.innerHTML=''; if(NN.auth&&NN.user)NN.auth.signOut().catch(function(){}); }   // ODO-2: portal logout also drops the Google sign-in
+/* The work phone's own Google account stays signed in through a portal logout, so the next manager does not need its password.
+   Any other Google sign-in (Sam's) is dropped on logout. The rules decide who can read; this only decides who stays signed in. */
+const NN_PHONE='sanfermodevices@gmail.com';
+function nnIsPhone(u){ return !!u&&String(u.email||'').toLowerCase()===NN_PHONE; }
+function nnKeep(u){ return NN_MANAGERS&&nnIsPhone(u); }   // ODO-3: the exact account, nothing that merely looks like it
+function nnDrop(){ nnStop(); NN.msg=''; const el=$('ds-nines'); if(el)el.innerHTML='';
+  if(!NN.auth)nnBoot();                                   // ODO-3: a logout before the card ever loaded still has to drop a restored sign-in
+  if(!NN.auth||NN.user===undefined){ NN.dropLater=true; return; }   // not loaded or not restored yet: finish the drop when it is
+  if(NN.user&&!nnKeep(NN.user))NN.auth.signOut().catch(function(){}); }
 function nnListen(){
   if(NN.unsub||NN.state!=='idle'||!NN.user||!nnCan())return;   // a refusal stays put until nnRetry, or it would ask again forever
   NN.state='loading'; NN.triedAt=Date.now();
@@ -10578,6 +10587,7 @@ function nnBody(){
   if(!NN.user)return '<p class="nn-p">'+(NN_MANAGERS?'Guest numbers only open with the work phone\'s Google account. Sign in once on that phone and it stays signed in.':'Guest numbers need a Google sign-in on top of your PIN. Use the same account you use for the Bridge.')+'</p><button class="wi-btn" onclick="nnSignIn()">Sign in with Google</button>';
   const missing=nnLate()?'Tonight\'s list did not come through. Check the book in OpenTable and text from there.':'Today\'s list isn\'t here yet. It comes in around 3pm.';
   if(NN.state==='idle'||NN.state==='loading')return (NN.slow?'<div class="ds-alert">Can\'t reach the server yet, so tonight\'s list isn\'t showing. Check the connection, or use OpenTable.</div>':'<div class="ds-empty">Loading…</div>')+acct;
+  if(NN.state==='denied'&&NN_MANAGERS&&!nnIsPhone(NN.user)&&String(me.name).toLowerCase()!=='sam west')return '<div class="ds-alert">This Google account can\'t open the guest list. Sign out below, then sign in with the work phone\'s account.</div>'+acct;   // ODO-3
   if(NN.state==='denied')return '<div class="'+(nnLate()?'ds-alert':'ds-empty')+'">'+missing+(nnLate()?' It can also mean this Google account isn\'t one that\'s allowed.':'')+'</div><div class="nn-act">'+again+'</div>'+acct;
   if(NN.state==='error')return '<div class="ds-alert">Tonight\'s list couldn\'t load. Check the connection.</div><div class="nn-act">'+again+'</div>'+acct;
   const d=nnToday();
