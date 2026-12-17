@@ -734,6 +734,7 @@ body.tour-on{padding-bottom:230px;}
 .at-confirm-box{background:#131a30; border:1px solid rgba(205,216,244,.2); border-radius:14px; padding:18px 18px 14px; max-width:320px; width:100%;}
 .at-confirm-box p{margin:0 0 6px; font-size:15px; color:var(--ink);}
 #atticTabs .subtab{position:relative;}
+@media (max-width:540px){#dsTabs .subtab{min-width:0;padding:8px 13px;font-size:13.5px;white-space:nowrap;}}
 /* server strip + status row (2026-10-30) */
 .at-needs{display:flex; flex-direction:column; gap:8px; margin:0 0 12px;}
 .at-need{display:flex; align-items:center; gap:10px; border:1px solid var(--gold); background:rgba(230,200,120,.1); border-radius:12px; padding:9px 12px;}
@@ -1051,6 +1052,11 @@ body.tour-on{padding-bottom:230px;}
 .nn-open{flex:1; font-size:12.5px; font-weight:700; color:#8fcf7c;}
 .nn-foot{font-size:11.5px; color:var(--ink-mute); margin-top:8px; line-height:1.45;}
 .nn-link{background:none; border:none; padding:6px; color:var(--ink-soft); text-decoration:underline; font:inherit; cursor:pointer;}
+/* Tonight's guests (2026-12-17) */
+.gn-sec{margin:0 0 14px;} .gn-h{font-size:12.5px; font-weight:800; color:var(--gold); margin:0 0 2px;}
+.gn-row{display:flex; gap:10px; padding:8px 0; border-top:1px solid rgba(205,216,244,.12); font-size:14px; color:var(--ink); line-height:1.4;}
+.gn-h+.gn-row{border-top:none;} .gn-t{flex:0 0 36px; font-weight:700; color:var(--ink-soft); font-variant-numeric:tabular-nums;} .gn-b{flex:1; min-width:0; overflow-wrap:anywhere;} .gn-w{display:block; font-size:13px; color:var(--ink-soft);}
+#todayBody .ds-editbar{margin-bottom:12px;}
 .ds-nightoff-top{margin:0 0 14px;}
 .ds-offer-btn{display:block; width:100%; text-align:center; background:#e7bf5e; color:#2a1f08; border:1.5px solid var(--gold-deep); border-radius:11px; padding:12px 16px; font-size:14.5px; font-weight:800; font-family:inherit; cursor:pointer;}
 .ds-offer-btn.on{background:var(--accent); color:#fff; border-color:var(--accent-dark);}
@@ -2316,6 +2322,8 @@ select.wb-in option{color:#241f15;}
 
 <section class="view" id="today">
   <div class="view-head"><p class="view-eyebrow">Manager</p><h2 class="view-title">Day Sheet</h2><p class="view-sub" id="todaySub"></p></div>
+  <div class="subtabs-wrap" id="dsTabsWrap" style="display:none"><div class="subtabs" id="dsTabs"><span class="subpill" id="dsPill"></span>
+    <button class="subtab active" data-ds="day">Tonight</button><button class="subtab" data-ds="res">Reservations</button><button class="subtab" data-ds="msg">Message Staff</button></div></div>
   <div id="todayBody"></div>
 </section>
 
@@ -2429,7 +2437,7 @@ select.wb-in option{color:#241f15;}
 </div>
 
 <script>
-const BUILD='1797532056';   // stamped by build-data.py at every deploy
+const BUILD='1797538308';   // stamped by build-data.py at every deploy
 let SF; const $=id=>document.getElementById(id);
 function staleCheck(){
   // iOS home-screen apps cache index.html hard but data.js always loads fresh.
@@ -2579,7 +2587,7 @@ function go(id){
   document.body.classList.toggle('not-home',id!=='home');
   navMgrReveal(id);
   $('navChips').querySelectorAll('.chip').forEach(c=>c.classList.toggle('active',c.dataset.go===id||(c.dataset.go==='numbers'&&isNumView(id))));
-  if(id==='access')renderAccess(); if(id==='directory')renderDirectory(); if(id==='frontdesk')renderFrontDesk(); if(id==='wineinv'){ WB.sub='main'; wbRender(); wiRender(); } if(id==='orders')renderOrders(); if(id==='today')renderToday(); if(id==='lastnight')lnRender(); if(id==='recap')rcRender(); if(id==='scws')scwsRender(); if(id==='servers')srvRender();
+  if(id==='access')renderAccess(); if(id==='directory')renderDirectory(); if(id==='frontdesk')renderFrontDesk(); if(id==='wineinv'){ WB.sub='main'; wbRender(); wiRender(); } if(id==='orders')renderOrders(); if(id==='today'){ dsSub='day'; renderToday(); } if(id==='lastnight')lnRender(); if(id==='recap')rcRender(); if(id==='scws')scwsRender(); if(id==='servers')srvRender();
   if(id==='standards')showStdPane(stdTab);
   if(id==='compliance'){renderCompliance();markComplianceSeen();}
   if(id==='fresh')markFreshSeen();
@@ -2982,7 +2990,7 @@ let authWho='';
 function authSwitch(){
   const k=me?[me.name,!!me.admin,!!me.mgr,me.area||''].join('|'):''; if(k===authWho)return; authWho=k;
   annShownSession=false; osShownSession=false;
-  dsToolsOpen=false; dsEditStaff=false; dsChg=null; dsPickupOpen=false; dsCovSide=null; dsContactSel=new Set(); dsCovSel=new Set();
+  dsSub='day'; dsEditStaff=false; dsChg=null; dsPickupOpen=false; dsCovSide=null; dsContactSel=new Set(); dsCovSel=new Set();
   atMoveFrom=''; atOpen=''; atDraft=null; comboPick=null; comboPrimaryPick=null;
   WI.countDraft=null; WI.modal=null; editPolished=null; editTarget=null;
   if($('today')&&$('today').classList.contains('active'))renderToday();
@@ -10353,7 +10361,7 @@ function dsRenderWxRec(iso){
       if((sm.maxPop||0)>=60||(sm.totP||0)>=0.1)reasons.push('rain likely'); }
     if(aqi!=null&&aqi>=101)reasons.push('smoke / poor air (AQI '+aqi+')');
     const isT=(iso===todayISO()); const lead=isT?'Tonight could run light':'This day could run light';
-    const tail=isT?((typeof isMgr==='function'&&isMgr())?' A call-off is possible: offer the night off from Manager tools below.':' A call-off is possible; if you\'d like the night off, use the offer button up top.'):'';
+    const tail=isT?((typeof isMgr==='function'&&isMgr())?' A call-off is possible: the button to offer the night off is below.':' A call-off is possible; if you\'d like the night off, use the offer button up top.'):'';
     // Put the book beside the weather reason (2026-10-22): the count is the other half of "could run light".
     try{ const cv=isT?(getBoard()||{}).covers:dsCoversCache[iso]; if(reasons.length&&cv&&cv.booked&&!cv.closed&&dsCoversFresh(cv))reasons.push(cv.booked+' on the book so far'); }catch(e){}
     const offering=dsRosterOv(iso).offerOff;   // night off already on offer → warning is redundant, hide it
@@ -10540,7 +10548,7 @@ function nnStop(){ if(NN.unsub){ try{NN.unsub();}catch(e){} } NN.unsub=null; NN.
 const NN_PHONE='sanfermodevices@gmail.com';
 function nnIsPhone(u){ return !!u&&String(u.email||'').toLowerCase()===NN_PHONE; }
 function nnKeep(u){ return NN_MANAGERS&&nnIsPhone(u); }   // ODO-3: the exact account, nothing that merely looks like it
-function nnDrop(){ nnStop(); NN.msg=''; NN.open=false; const el=$('ds-nines'); if(el)el.innerHTML='';
+function nnDrop(){ nnStop(); gnStop(); NN.msg=''; NN.open=false; ['ds-nines','ds-guests'].forEach(function(i){ const el=$(i); if(el)el.innerHTML=''; });
   if(!NN.auth)nnBoot();                                   // ODO-3: a logout before the card ever loaded still has to drop a restored sign-in
   if(!NN.auth||NN.user===undefined){ NN.dropLater=true; return; }   // not loaded or not restored yet: finish the drop when it is
   if(NN.user&&!nnKeep(NN.user))NN.auth.signOut().catch(function(){}); }
@@ -10565,7 +10573,8 @@ function nnSignIn(){
     nnAuthErr(e); });
 }
 function nnAuthErr(e){ const c=e&&e.code||''; if(c==='auth/popup-closed-by-user')return; NN.msg='Sign-in didn\'t work'+(c?' ('+c.replace('auth/','')+')':'')+'. Try again.'; nnPaint(); }
-function nnSignOut(){ nnStop(); if(NN.auth)NN.auth.signOut().catch(function(){}); }
+function nnSignOut(){ const u=NN.user; nnStop(); gnStop(); if(!NN.auth)return; NN.user=null; nnPaint();   // ODO: off the screen now, not when Google answers
+  NN.auth.signOut().catch(function(){ NN.user=u; NN.msg='Sign-out didn\'t work, so this phone is still signed in. Try again.'; nnPaint(); }); }
 function nnLate(){ const d=new Date(); return d.getHours()*60+d.getMinutes()>=15*60+30; }
 /* Today's document only. Anything else is dropped from memory, so yesterday's guests can't show. */
 function nnToday(){ const d=NN.doc; if(d&&(d.date!==todayISO()||!(Date.now()<d.expires_ms))){ NN.doc=null; NN.msg=''; return null; } return d; }
@@ -10586,7 +10595,7 @@ function nnBody(){
   const acct=NN.user?'<div class="nn-foot">Signed in as '+esc(NN.user.email)+' <button class="nn-link" onclick="nnSignOut()">Sign out</button></div>':'';
   if(!NN.app)return '<div class="ds-empty">Can\'t reach the server, so tonight\'s list isn\'t showing. Check the book in OpenTable.</div>';
   if(NN.user===undefined)return '<div class="ds-empty">Loading…</div>';
-  if(!NN.user)return '<p class="nn-p">'+(NN_MANAGERS?'Guest numbers only open with the work phone\'s Google account. Sign in once on that phone and it stays signed in.':'Guest numbers need a Google sign-in on top of your PIN. Use the same account you use for the Bridge.')+'</p><button class="wi-btn" onclick="nnSignIn()">Sign in with Google</button>';
+  if(!NN.user)return '<p class="nn-p">'+(NN_MANAGERS?'Guest names, notes and numbers only open with the work phone\'s Google account. Sign in once on that phone and it stays signed in.':'Guest numbers need a Google sign-in on top of your PIN. Use the same account you use for the Bridge.')+'</p><button class="wi-btn" onclick="nnSignIn()">Sign in with Google</button>';
   const missing=nnLate()?'Tonight\'s list did not come through. Check the book in OpenTable and text from there.':'Today\'s list isn\'t here yet. It comes in around 3pm.';
   if(NN.state==='idle'||NN.state==='loading')return (NN.slow?'<div class="ds-alert">Can\'t reach the server yet, so tonight\'s list isn\'t showing. Check the connection, or use OpenTable.</div>':'<div class="ds-empty">Loading…</div>')+acct;
   if(NN.state==='denied'&&NN_MANAGERS&&!nnIsPhone(NN.user)&&String(me.name).toLowerCase()!=='sam west')return '<div class="ds-alert">This Google account can\'t open the guest list. Sign out below, then sign in with the work phone\'s account.</div>'+acct;   // ODO-3
@@ -10605,8 +10614,55 @@ function nnBody(){
     +d.parties.map(function(p){return nnRow(p,op);}).join('')
     +'<div class="nn-foot">'+n+' of '+d.parties.length+' opened · book read at '+esc(dsWxStamp(d.at))+'. Later bookings and cancellations won\'t show.</div>'+acct;
 }
+/* ===== GIFT CARD NUDGE on the Tonight pill (Sam, 2026-12-17) =====
+   board/{today}.desk = {date, at, items:[{t,n,maybe}]}, written by bridge/opentable/tonight_push.py. Time and party size, NO name,
+   because any visitor can read the board. The names are under Reservations. */
+function dkCan(){ return !DEMO&&isMgr(); }
+function dkPaint(){ const el=$('ds-desk'); if(!el)return; const d=dkCan()?(getBoard()||{}).desk:null;
+  const it=d&&d.date===todayISO()&&Array.isArray(d.items)?d.items:[]; if(!it.length){ el.innerHTML=''; return; }
+  el.innerHTML='<div class="ds-covnote" onclick="dsGoSub(\'res\')">🎁 '+(it.length>1?'Gift cards are':'A gift card is')+' waiting at the host stand for '
+    +it.map(function(i){return (i.maybe?'possibly ':'')+'the '+esc(i.t)+' party of '+esc(i.n);}).join(', ')+'. The name'+(it.length>1?'s are':' is')+' under Reservations.</div>'; }
+/* ===== TONIGHT'S GUESTS (Sam, 2026-12-17) ===== under the nine o'clocks on the Reservations pill.
+   nines/guests = {date, at, expires_ms, rows:[{t,m,n,name,occ,diet,dtext,notes,visits,since,marks,big}], gifts:[{t,n,maybe,who,card}], gifts_read},
+   written at 9:30am and 2:45pm by tonight_push.py. Same Google sign-in, same database rule and same midnight cutoff as the nines. */
+let GN={unsub:null,doc:null,user:null,state:'idle',triedAt:0,mine:null,off:false,slow:false};
+function gnStop(){ if(GN.unsub){ try{GN.unsub();}catch(e){} } clearTimeout(GN.tm); clearTimeout(GN.mid); GN={unsub:null,doc:null,user:null,state:'idle',triedAt:0,mine:null,off:false,slow:false}; }
+function gnRetry(){ gnStop(); gnPaint(); }
+function gnToday(){ const d=GN.doc; if(d&&(d.date!==todayISO()||!(Date.now()<d.expires_ms))){ GN.doc=null; return null; } return d; }
+function gnListen(){ if(GN.state!=='idle'||!NN.user||!NN.db)return; const mine=GN.mine={}; GN.user=NN.user; GN.state='loading'; GN.triedAt=Date.now();
+  GN.tm=setTimeout(function(){ if(GN.mine===mine&&GN.state==='loading'){ GN.slow=true; gnPaint(); } },10000);
+  GN.unsub=NN.db.collection('nines').doc('guests').onSnapshot({includeMetadataChanges:true},function(s){ if(GN.mine!==mine)return;
+      const c=!!(s.metadata&&s.metadata.fromCache); if(c&&GN.state!=='ready')return;   // only the server can say this account may see names
+      GN.doc=s.exists?s.data():null; GN.off=c; GN.state='ready'; clearTimeout(GN.mid);
+      if(GN.doc)GN.mid=setTimeout(gnPaint,Math.min(864e5,Math.max(0,GN.doc.expires_ms-Date.now())+50));   // ODO: gone at midnight, not at the next check
+      gnPaint(); },
+    function(e){ if(GN.mine!==mine)return; GN.unsub=null; GN.doc=null; GN.state='failed'; GN.code=e&&e.code||''; gnPaint(); }); }
+function gnLine(x,what){ return '<div class="gn-row"><span class="gn-t">'+esc(x.t)+'</span><span class="gn-b"><b>'+esc(x.name||x.who)+'</b>, party of '+esc(x.n)+(what?'<span class="gn-w">'+what+'</span>':'')+'</span></div>'; }
+function gnSec(head,rows){ return rows.length?'<div class="gn-sec"><div class="gn-h">'+head+'</div>'+rows.join('')+'</div>':''; }
+function gnCap(x){ x=String(x); return x.charAt(0).toUpperCase()+x.slice(1); }
+function gnBody(d){
+  const R=(Array.isArray(d.rows)?d.rows:[]).slice().sort(function(a,b){return a.m-b.m;}), G=Array.isArray(d.gifts)?d.gifts:[], A=function(x){return Array.isArray(x)?x:[];};
+  const gifts=G.map(function(g){ const own=String(g.who).toLowerCase()===String(g.card).toLowerCase();
+    return gnLine(g,g.maybe?'May be the '+esc(g.card)+' on a gift card. Ask before handing it over.':(own?'Gift card at the host stand.':'Bought the gift card waiting for <b>'+esc(g.card)+'</b>.')+' Hand it over, then type today\'s date on the At the Desk tab of the gift card sheet.'); });
+  const diet=R.filter(function(x){return A(x.diet).length||A(x.dtext).length;}).map(function(x){ return gnLine(x,[A(x.diet).map(gnCap).join(', ')].concat(A(x.dtext)).filter(Boolean).map(esc).join('<br>')); });
+  const notes=R.filter(function(x){return A(x.notes).length||A(x.marks).length;}).map(function(x){ return gnLine(x,A(x.marks).map(function(m){return m==='check'?'Flagged in OpenTable. Read their profile before they arrive.':esc(m==='vip'?'VIP':gnCap(m));}).concat(A(x.notes).map(esc)).join('<br>')); });
+  const regs=R.filter(function(x){return x.visits>=2||x.since;}).sort(function(a,b){return b.visits-a.visits||(a.since||9999)-(b.since||9999);}).map(function(x){
+    return gnLine(x,x.visits>=2?x.visits+' visits in the past year'+(x.since?', coming since '+esc(x.since):''):'Coming since '+esc(x.since)+(x.visits?'':'. First time back in over a year')); });
+  const big=R.filter(function(x){return x.big;}).map(function(x){return gnLine(x,'');});
+  const occ=R.filter(function(x){return A(x.occ).length;}).map(function(x){return gnLine(x,A(x.occ).map(function(o){return esc(gnCap(o));}).join(', '));});
+  const all=gnSec('🎁 Gift cards to hand over',gifts)+gnSec('Dietary',diet)+gnSec('Guest notes',notes)+gnSec('Regulars and returning guests',regs)+gnSec('Big groups',big)+gnSec('Celebrations',occ);
+  return (all||'<div class="ds-empty">Nothing noted on tonight\'s reservations.</div>')+(!d.gifts_read?'<div class="nn-note">The gift card check didn\'t run today. Check the At the Desk tab.</div>':d.at-(d.gifts_at||0)>18e5?'<div class="nn-note">Gift cards were last checked at '+esc(dsWxStamp(d.gifts_at))+'. Check the At the Desk tab before handing one over.</div>':'')
+    +'<div class="nn-foot">Book read at '+esc(dsWxStamp(d.at))+'. Later bookings and changes won\'t show. Dietary notes are only what guests told OpenTable, so still ask at the table.</div>'; }
+function gnPaint(){ const el=$('ds-guests');
+  if(!nnCan()||!NN.user||(GN.user&&GN.user!==NN.user)){ if(GN.state!=='idle')gnStop(); if(!nnCan()||!NN.user){ if(el)el.innerHTML=''; return; } }
+  if(!el)return; gnListen(); const d=gnToday(); let b;
+  if(d)b=(GN.off?'<div class="ds-alert">Connection lost. These notes may be out of date.</div>':'')+gnBody(d);
+  else if(GN.state==='loading')b=GN.slow?'<div class="ds-alert">Can\'t reach the server yet. Check the connection, or use OpenTable.</div>':'<div class="ds-empty">Loading…</div>';
+  else if(GN.state==='failed'&&GN.code!=='permission-denied')b='<div class="ds-alert">Tonight\'s guest notes couldn\'t load. Check the connection.</div><div class="nn-act"><button class="ds-row-btn" onclick="gnRetry()">Check again</button></div>';
+  else b='<div class="ds-empty">'+(new Date().getHours()<10?'Tonight\'s guest notes come in by 10am.':'Tonight\'s guest notes aren\'t here. Check the book in OpenTable.')+'</div><div class="nn-act"><button class="ds-row-btn" onclick="gnRetry()">Check again</button></div>';
+  el.innerHTML='<div class="ds-contact nn-card"><div class="ds-side-head">Tonight\'s guests</div>'+b+'</div>'; }
 function nnHTML(){ return '<div class="ds-contact nn-card"><div class="ds-side-head">Confirm the 9 o\'clocks'+(NN_MANAGERS?'':' · only you see this')+'</div>'+nnBody()+(NN.msg?'<div class="ds-alert">'+esc(NN.msg)+'</div>':'')+'</div>'; }
-function nnPaint(){ const el=$('ds-nines'); if(!nnCan()){ if(NN.unsub||NN.doc)nnStop(); if(el)el.innerHTML=''; return; }
+function nnPaint(){ dkPaint(); gnPaint(); const el=$('ds-nines'); if(!nnCan()){ if(NN.unsub||NN.doc)nnStop(); if(el)el.innerHTML=''; return; }
   if(!el)return; nnBoot(); nnListen(); el.innerHTML=nnHTML(); }
 /* Every change goes through the saved list, so two managers can't both text a guest unknowingly, and a party that
    dropped off the list can't be texted from a page left open. */
@@ -10636,7 +10692,9 @@ function nnUndo(id){ if(!nnCan()||NN.busy)return; const d=nnToday(), had=d&&(d.o
 /* Every 20 seconds, and the moment the phone wakes or comes back from Messages: drop the list at midnight or when
    the manager signs out, and look again if it hadn't arrived. */
 function nnCheck(){ try{
-  if(!nnCan()){ if(NN.unsub||NN.doc)nnPaint(); return; }
+  if(!nnCan()){ if(NN.unsub||NN.doc||GN.unsub||GN.doc)nnPaint(); return; }
+  if(GN.doc&&!gnToday())gnPaint();
+  if(GN.state==='failed'&&$('ds-guests')&&Date.now()-GN.triedAt>120000)gnRetry();
   const had=!!NN.doc; if(had&&!nnToday()){ nnPaint(); return; }
   if((NN.state==='denied'||NN.state==='error')&&Date.now()-NN.triedAt>120000&&$('ds-nines')&&$('today').classList.contains('active'))nnRetry();
 }catch(e){} }
@@ -10644,8 +10702,18 @@ setInterval(nnCheck,20000);
 document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible')nnCheck(); });
 window.addEventListener('pageshow',nnCheck);
 
-let dsToolsOpen=false;
-function dsToolsToggle(){ dsToolsOpen=!dsToolsOpen; renderToday(); }
+/* ===== DAY SHEET PILLS (Sam, 2026-12-17) — managers only; staff keep the one plain sheet =====
+   day = the night itself (weather, night off, who's on) · res = reservations, behind the work phone's Google sign-in, today only
+   · msg = text and email staff. Opening the Day Sheet always lands on day. */
+let dsSub='day';
+function dsTabsPaint(mgr,isToday){ const w=$('dsTabsWrap'); if(!w)return; const tabs=$('dsTabs'), res=tabs.querySelector('[data-ds="res"]');
+  if(!tabs.dataset.on){ tabs.dataset.on='1'; initPill(tabs,$('dsPill'),'ds',function(v){ dsSub=v; renderToday(); }); }
+  const can=isToday&&nnCan();
+  if(!mgr||(dsSub==='res'&&!can))dsSub='day';
+  res.style.display=can?'':'none'; tabs.querySelector('[data-ds="day"]').textContent=isToday?'Tonight':'The Day';
+  tabs.querySelectorAll('.subtab').forEach(function(b){ b.classList.toggle('active',b.dataset.ds===dsSub); });
+  w.style.display=mgr?'':'none'; if(mgr)requestAnimationFrame(replaceAllPills); }
+function dsGoSub(v){ dsSub=v; renderToday(); window.scrollTo(0,0); }
 function renderToday(){
   const mgr=isMgr();
   const iso=dsDate();                  // everyone can browse dates now (read-only look-ahead for staff)
@@ -10655,41 +10723,27 @@ function renderToday(){
   const offerOn=dsRosterOv(iso).offerOff;
   if(mgr){ const on=dsWorkingSet(iso); [...dsContactSel].forEach(function(n){ if(!on[n])dsContactSel.delete(n); });   // never text someone whose chip is no longer shown
     if(dsCovSide){ const ok={}; dsCoverageList(iso,dsCovSide).forEach(function(x){ok[x.name]=1;}); [...dsCovSel].forEach(function(n){ if(!ok[n])dsCovSel.delete(n); }); } }
+  dsTabsPaint(mgr,isToday); const day=dsSub==='day';
   let h='';
   h+=`<div class="ds-datebar"><label class="ds-datelab">Date</label><input type="date" id="ds-date" class="ds-dateinput" value="${iso}" onchange="dsSetDate(this.value)">${isToday?'':`<button class="ds-today-btn" onclick="dsSetDate('')">Back to today</button>`}</div>`;
-  if(mgr)h+='<button class="ds-jump" onclick="dsJumpRoster()">Who\'s on ↓</button>';
+  if(mgr&&day)h+='<button class="ds-jump" onclick="dsJumpRoster()">Who\'s on ↓</button>';
   if(mgr&&dsTxSlow)h+='<div class="ds-alert">⚠ Your last swap hasn\'t reached the server yet. Other phones won\'t see it until it does. Check your connection.</div>';
+  if(dsSub==='res'){ $('todayBody').innerHTML=h+'<div id="ds-nines"></div><div id="ds-guests"></div>'; nnPaint(); dsEnsureRoster(iso); return; }
+  if(dsSub==='msg'){ $('todayBody').innerHTML=h+dsContactHTML(iso)+dsCoverageHTML(iso); nnPaint(); dsEnsureRoster(iso); return; }
   h+=dsDayEventHeaderHTML(iso);
   h+=dsCovNoteHTML(iso,isToday);
   if(isToday&&calloffApprovedForMe()){ h+='<div class="ds-offapp-banner">🌙 Sam gave you the night off tonight — you\'re off. Enjoy it.</div>'; markCalloffSeen(); }
-  // Night-off block stays on top only while it's live (offer on, or volunteers waiting); otherwise its
-  // button lives in Manager tools (2026-09-29 split: the read on top, the tools folded below).
-  const nightLive=mgr&&(offerOn||dsVolunteersSorted(iso).length>0);
-  if(nightLive)h+=dsNightOffTopHTML(iso);
-  else if(!mgr){ h+=dsOfferBannerHTML(iso);        // staff: informational "night off is on offer" banner
+  if(!mgr){ h+=dsOfferBannerHTML(iso);        // staff: informational "night off is on offer" banner
     if(isToday)h+=dsStaffOfferHTML(iso); } // then the clear offer-to-be-called-off button at top (today only)
   h+=`<div id="ds-wxrec"></div>`;
   h+=dsCoversHTML(iso);
-  if(isToday&&nnCan())h+='<div id="ds-nines"></div>';
+  if(isToday&&dkCan())h+='<div id="ds-desk"></div>';
   h+=`<div class="wxp-card none" id="ds-wx-body"><span class="ds-wx-none">Loading forecast…</span></div>`;
-  if(mgr&&dsEditStaff)h+=dsEditStaffBarHTML();
+  if(mgr)h+=dsNightOffTopHTML(iso)+dsMgrSelfOfferHTML(iso)+dsEditStaffBarHTML();
   h+=dsSideHTML('Front of House','foh',iso,idx);
   h+=dsSideHTML('Back of House','boh',iso,idx);
   if(mgr){
     if(dsEditStaff)h+=dsShiftChangeHTML(iso);
-    const open=dsToolsOpen||dsEditStaff||!!dsCovSide||dsPickupOpen||(dsContactSel&&dsContactSel.size>0);
-    h+='<div class="ds-tools'+(open?' open':'')+'"><button class="ds-tools-head" onclick="dsToolsToggle()"><span class="ds-tools-t">Manager tools</span>'+
-       '<span class="ds-tools-s">'+(open?'Hide':'Night off · edit staff · on-call · contact · coverage')+'</span><span class="ds-tools-chev">'+(open?'⌃':'⌄')+'</span></button>';
-    if(open){
-      h+='<div class="ds-tools-body">';
-      if(!nightLive)h+=dsNightOffTopHTML(iso);
-      if(!dsEditStaff)h+=dsEditStaffBarHTML();
-      h+=dsMgrSelfOfferHTML(iso);
-      h+=dsContactHTML(iso);
-      h+=dsCoverageHTML(iso);
-      h+='</div>';
-    }
-    h+='</div>';
   } else if(isToday){
     h+=dsStaffAlertsHTML(iso);   // sick / running late — staff, today only (offer button is up top)
   }
@@ -12394,8 +12448,8 @@ function startBoardSync(){
     boardUnsub=fbDb.collection('board').doc(boardDocId()).onSnapshot(function(snap){
       const d=snap.exists?snap.data():null;
       try{ dsTxSnap(boardDocId()); }catch(e){}
-      boardState=d?{eightySixed:d.eightySixed||[],specials:d.specials||[],tables:d.tables||[],combos:d.combos||[],roster:d.roster||{calledOff:[],added:[]},covers:d.covers||null}:{eightySixed:[],specials:[],tables:[],combos:[],roster:{calledOff:[],added:[]},covers:null};
-      renderBoard();
+      boardState=d?{eightySixed:d.eightySixed||[],specials:d.specials||[],tables:d.tables||[],combos:d.combos||[],roster:d.roster||{calledOff:[],added:[]},covers:d.covers||null,desk:d.desk||null}:{eightySixed:[],specials:[],tables:[],combos:[],roster:{calledOff:[],added:[]},covers:null};
+      renderBoard(); try{ dkPaint(); }catch(e){}
     },function(){ boardState=lsGetBoard(); renderBoard(); });
   }else{ boardState=lsGetBoard(); }
   startTablesSync();
@@ -12406,7 +12460,7 @@ function persistBoard(b){
   if(DEMO)return;   // demo: update the in-memory view only, never persist
   /* 2026-11-06: the roster is written only by its own paths (dsSetRoster, swap transactions), and the rest
      merges, so saving tables or 86s from a phone that hasn't caught up can't put back an old roster. */
-  if(fbReady&&fbDb){ const w=Object.assign({},b); delete w.roster;
+  if(fbReady&&fbDb){ const w=Object.assign({},b); delete w.roster; delete w.desk;   // desk is written only by tonight_push.py
     fbDb.collection('board').doc(boardDocId()).set(w,{merge:true}).catch(function(){lsSetBoard(b);}); }
   else { lsSetBoard(b); }
 }
