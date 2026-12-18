@@ -359,93 +359,51 @@ window.SF = {
       "allergenNote": "No egg in the saffron spaghetti. Dairy: the kitchen can finish it without cream, butter, or Parmigiano — a leaner, brighter ragù. Built in and non-negotiable: allium, the cooked red wine, chili flake, and black pepper."
      },
      {
-      "name": "Ditalini",
-      "desc": "chickpeas, rosemary, chili flake, sherry vinegar, pecorino romano",
+      "name": "Mafaldine alla Carbonara",
+      "desc": "guanciale, black pepper, swan house farm egg yolk, pecorino romano",
       "price": "28",
-      "raw": false,
-      "pron": "dee-tah-LEE-nee",
-      "story": "Chickpeas stewed in savory vegetable broth with roasted tomato paste, rosemary, garlic, red chili flake, extra-virgin olive oil and white wine until tender. Half the mixture is puréed for body, then ditalini is folded in with butter and sherry vinegar. Topped with pecorino Romano and cracked black pepper. Thick, savory and warming, with a little heat and a hit of vinegar.",
+      "raw": true,
+      "pron": "mah-fal-DEE-neh",
+      "story": "The Roman classic on mafaldine, a wide ribbon pasta with ruffled edges named for Princess Mafalda of Savoy. The wavy edges catch the glossy sauce. Rendered guanciale, plenty of cracked black pepper, Pecorino Romano and a Swan House Farm egg yolk emulsify into a peppery, silky coating. There's no cream; the egg and cheese make the sauce. Served with a raw yolk, hence the asterisk.",
       "ingredients": [
        {
-        "term": "Ditalini",
-        "pronunciation": "dee-tah-LEE-nee",
-        "note": "\"Little thimbles\": short, small tubes of pasta, the classic shape for pasta and chickpeas or beans. Gluten."
+        "term": "Mafaldine",
+        "pronunciation": "mah-fal-DEE-neh",
+        "note": "Wide, flat pasta with ruffled edges on both sides, from Naples. Also called reginette, \"little queens.\" The edges grip the sauce."
        },
        {
-        "term": "Chickpea sauce",
-        "pronunciation": null,
-        "note": "Chickpeas stewed in vegetable broth with roasted tomato paste, rosemary, garlic, red chili flake, olive oil and white wine. Half is puréed so the sauce is thick and coats the pasta. Vegetable broth, not chicken."
+        "term": "Carbonara",
+        "pronunciation": "kar-boh-NAH-rah",
+        "note": "A Roman sauce of egg, hard cheese, cured pork and black pepper, emulsified and never made with cream."
        },
        {
-        "term": "Sherry vinegar",
-        "pronunciation": null,
-        "note": "Stirred in with the butter at the end for brightness."
+        "term": "Guanciale",
+        "pronunciation": "gwahn-CHAH-leh",
+        "note": "Cured pork jowl, fattier and more delicate than pancetta. It renders into the sauce."
        },
        {
         "term": "Pecorino Romano",
         "pronunciation": "peh-koh-REE-noh roh-MAH-noh",
-        "note": "Hard, salty sheep's-milk cheese on top. Dairy."
-       }
-      ],
-      "allergens": [
-       "dairy",
-       "gluten",
-       "allium"
-      ],
-      "canModify": [],
-      "allergenNote": "Gluten: the ditalini, built in. Dairy: butter in the sauce and pecorino on top. Allium: garlic in the chickpea base, not removable. Vegetarian as built (vegetable broth). Allergens confirmed by Chris 11/13. The wine is cooked in, but mention it to guests who avoid alcohol entirely.",
-      "flags": [],
-      "added": "2026-11-13"
-     },
-     {
-      "name": "Girella",
-      "desc": "ricotta and pumpkin seed filling, sage, aleppo pepper, pumpkin puree, marinated kale",
-      "price": "30",
-      "raw": false,
-      "pron": "jee-REL-lah",
-      "story": "Back on the menu, now as three small spirals instead of one large one. Egg dough is spread with a filling of ricotta, pumpkin seed, sage and Aleppo chili, rolled into a spiral and sliced. The spirals sit on a pumpkin purée and are finished with massaged, marinated kale, pepitas and pumpkin seed oil. Warm, nutty, a little sweet, with heat from the chili. Chris says this one sits close to the squash risotto in flavor; he plans to change the risotto when he has time next week.",
-      "ingredients": [
-       {
-        "term": "Girella",
-        "pronunciation": "jee-REL-lah",
-        "note": "Italian for a spiral or pinwheel. Hand-made egg pasta rolled around a filling, sliced into rounds and baked or sauced. Golden from the egg dough."
-       },
-       {
-        "term": "Ricotta and pumpkin seed filling",
-        "pronunciation": null,
-        "note": "Ricotta mixed with ground pumpkin seed, sage and Aleppo chili. Dairy from the ricotta; the pumpkin seed is a seed, not a tree nut."
-       },
-       {
-        "term": "Pumpkin purée",
-        "pronunciation": null,
-        "note": "Per Chris: pumpkin cooked with mirepoix (onion, carrot, celery) and vegetable stock, seasoned with salt, sugar and vinegar, then puréed. Vegetable stock, not chicken. Carries allium from the mirepoix."
-       },
-       {
-        "term": "Marinated kale",
-        "pronunciation": null,
-        "note": "Kale massaged by hand, then marinated in vinegar, maple syrup, olive oil and salt. Garnished over the top with pepitas and pumpkin seed oil."
-       },
-       {
-        "term": "Aleppo pepper",
-        "pronunciation": "ah-LEP-oh",
-        "note": "A fruity, moderate-heat Syrian chili flake. It is in the filling, so the heat cannot be left off this dish."
+        "note": "A hard, salty sheep's-milk cheese from Lazio, sharper than Parmigiano."
        }
       ],
       "allergens": [
        "gluten",
-       "dairy",
        "egg",
-       "allium"
+       "dairy"
       ],
-      "canModify": [],
-      "allergenNote": "Egg and gluten: the egg dough, built in. Dairy: the ricotta filling, built in. Allium: the mirepoix in the pumpkin purée, so the dish cannot be cleared for an allium allergy. Vegetarian as built (vegetable stock in the purée). Pumpkin seeds and pumpkin seed oil are seeds, not nuts, but mention them to a guest with a seed allergy.",
+      "canModify": [
+       "dairy",
+       "egg"
+      ],
+      "allergenNote": "All the mods exist and none are recommended. Guanciale can come off for a vegetarian, and the kitchen subs in a seasonal vegetable from the menu. Dairy or the egg can technically come out, at which point it's pasta and pepper, so set expectations honestly. No onion or garlic in the dish.",
       "flags": [],
-      "added": "2026-10-16"
+      "added": "2026-12-18"
      },
      {
       "name": "Chitarra",
       "desc": "manila clams, white wine, garlic, shallot butter, lemon, parsley",
-      "price": "28",
+      "price": "30",
       "raw": false,
       "pron": "kee-TAR-rah",
       "story": "Manila clams are opened in white wine, and that wine is saved to build the sauce. The clam meat is picked from the shells for ease of eating and tossed with the pasta in the clam wine, garlic, shallot butter, lemon and parsley. Bright, briny, clean.",
@@ -476,7 +434,7 @@ window.SF = {
       "canModify": [],
       "allergenNote": "Shellfish: the clams are the dish. Egg and gluten: the chitarra dough. Dairy: the shallot butter. Allium: garlic and shallot in the sauce, not removable. Allergens confirmed by Chris 11/13. The wine is cooked in, but mention it to guests who avoid alcohol entirely.",
       "flags": [],
-      "added": "2026-11-13"
+      "added": "2026-12-18"
      },
      {
       "name": "Risotto",
@@ -577,61 +535,64 @@ window.SF = {
       "added": "2026-10-23"
      },
      {
-      "name": "Braised Short Rib",
-      "desc": "sour cream polenta, chanterelle, herbs, horseradish vinaigrette, demi glace",
-      "price": "48",
+      "name": "Swan House Pork Chop",
+      "desc": "parsley root velouté, golden chanterelle, rosa del veneto radicchio, mushroom powder, jus",
+      "price": "50",
       "raw": false,
       "pron": null,
-      "story": "Beef short rib braised low and slow until it pulls apart with a fork, served over sour cream polenta with sautéed chanterelles and fresh herbs. A sharp horseradish vinaigrette cuts the richness, and a demi-glace ties it together. The heaviest plate on the menu and the one for a cold night.",
+      "story": "A bone-in Swan House Farm pork chop, seasoned with a powder made from dried mushrooms. It sits on a parsley root velouté with jus spooned over. On top go golden chanterelles sautéed in butter with shallot and thyme, over raw Rosa del Veneto leaves dressed with lemon and olive oil, so the leaves just wilt under the hot mushrooms. Finished with parsley. The bitter radicchio cuts the richness of the chop.",
       "ingredients": [
        {
-        "note": "A cut from the beef chuck and plate, heavily marbled with lots of connective tissue. Braising (searing, then cooking slowly in liquid for hours) melts that tissue into gelatin, which is what makes the meat rich and spoon-tender.",
+        "term": "Parsley root velouté",
+        "pronunciation": "veh-loo-TAY",
+        "note": "Parsley root and golden potato cooked in cream and stock, then blended smooth. Dairy from the cream. The composition of the stock has not been specified for this prep, so confirm with the kitchen before clearing it for any allergy, allium especially."
+       },
+       {
+        "term": "Golden chanterelles",
+        "pronunciation": "shan-tuh-RELS",
+        "note": "A wild golden mushroom, firm, with a mild apricot-and-pepper note. Sautéed at pick-up in butter with shallot and thyme."
+       },
+       {
+        "term": "Mushroom powder",
         "pronunciation": null,
-        "term": "Short rib"
+        "note": "A mix of dried mushrooms, ground fine. The chop is seasoned with it."
        },
        {
-        "note": "Ground cornmeal cooked until thick and creamy, finished with sour cream for tang. The house polenta is built with cream, stock and butter, so treat it as dairy.",
-        "term": "Sour cream polenta",
-        "pronunciation": "poh-LEN-tah"
+        "term": "Rosa del Veneto",
+        "pronunciation": "ROH-zah del VEH-neh-toh",
+        "note": "A pink-leafed radicchio from the Veneto, bitter like other radicchio. Inner leaves torn and dressed with lemon and olive oil, laid over the chop under the hot chanterelles so they just wilt."
        },
        {
-        "note": "A wild golden mushroom, firm with a mild apricot-and-pepper note. Fall is peak season in the Northwest. Sautéed here.",
-        "term": "Chanterelles",
-        "pronunciation": "shan-tuh-RELS"
-       },
-       {
-        "term": "Horseradish vinaigrette",
-        "pronunciation": null,
-        "note": "White wine vinegar, garlic, shallot, mustard, horseradish, salt, pepper, canola oil"
-       },
-       {
-        "pronunciation": "DEH-mee glahss",
-        "term": "Demi-glace",
-        "note": "Stock reduced until glossy, thick and deeply savory. Coats the meat as a sauce. Full composition to be confirmed with the kitchen."
-       },
-       {
-        "note": "Onion and garlic are cooked into the braise with red wine reduced down, so allium runs through the short rib and its sauce. It cannot come out of this dish.",
-        "pronunciation": null,
-        "term": "Allium"
-       },
-       {
-        "note": "The braised short rib itself contains no gluten. We don't dredge the rib in flour, and our demi-glace is made without soy or wheat. The entire dish is gluten-free, including the polenta, chanterelles, horseradish vinaigrette, and herbs.",
-        "pronunciation": null,
-        "term": "Gluten"
-       },
-       {
-        "term": "Dairy-free",
-        "pronunciation": null,
-        "note": "Dairy-free works here. The kitchen swaps the sour cream polenta for a dairy-free risotto or builds the plate on a bigger warm chanterelle salad (parsley, chives, shaved shallot). Flag it on the ticket so they build the right base."
+        "term": "Jus",
+        "pronunciation": "zhoo",
+        "note": "The composition of this jus has not been specified for this prep. Confirm with the kitchen before clearing it for any allergy, allium especially."
        }
       ],
       "allergens": [
-       "dairy"
+       "dairy",
+       "allium"
       ],
       "canModify": [],
-      "allergenNote": "Dairy: the sour cream polenta is built with sour cream, cream and butter; ask the kitchen whether a dairy-free starch swap works here as it does with the duck.",
-      "flags": [],
-      "added": "2026-10-09"
+      "allergenNote": "Dairy: butter in the chanterelles and cream in the velouté, built in. Onion/garlic: shallot in the chanterelles, built in. The stock and the jus aren't specified yet, so check with the kitchen before clearing any other allergy.",
+      "flags": [
+       {
+        "component": "Stock in the parsley root velouté",
+        "riskAllergens": [
+         "allium"
+        ],
+        "proposedStandard": "",
+        "label": "Stock in the velouté: composition not specified"
+       },
+       {
+        "component": "Jus",
+        "riskAllergens": [
+         "allium"
+        ],
+        "proposedStandard": "",
+        "label": "Jus: composition not specified"
+       }
+      ],
+      "added": "2026-12-18"
      }
     ],
     "intro": "The egg rule for our pastas, before you get asked: every pasta is made in-house, and the dough tells you everything. Extruded shapes — pushed through a die — are semolina and water, no egg. Hand-made shapes — rolled ribbons like tagliatelle, filled agnolotti, gnocchi — are egg doughs. Rule of thumb: if the shape doesn't seem possible to roll by hand (creste di gallo, bucatini, spaghetti), it's probably extruded. But some shapes that are usually hand-rolled, like linguine or chitarra, can be extruded too — confirm with the chef before assuming. Color helps: egg pasta runs golden and silky, extruded runs pale straw. One trap, though — the bolognese's saffron spaghetti is golden from saffron tea, not egg."
@@ -676,37 +637,49 @@ window.SF = {
     "added": "2026-10-14"
    },
    {
-    "name": "Lemon Olive Oil Cake",
-    "desc": "olio verde, apple mascarpone, lemon syrup, brown butter powdered sugar",
+    "name": "Cranberry Zabaglione",
+    "desc": "zabaglione cream, candied kumquat, toasted hazelnuts",
     "price": "13",
-    "pron": null,
-    "story": "A Ligurian-style cake where the fat is olive oil instead of butter, which keeps the crumb moist and a little savory. Early-harvest olio verde gives it a green, peppery edge against the lemon syrup. Served with apple mascarpone and dusted with brown butter powdered sugar.",
+    "pron": "zah-bahl-YOH-neh",
+    "story": "Zabaglione is egg yolks, sugar and wine whisked over heat until thick and airy. Ours is cooked with cranberry purée and amontillado sherry, chilled, then folded with whipped cream so it sets soft and spoonable. It's served in a glass with candied kumquat and toasted hazelnuts on top. The cranberry keeps it tart and the kumquat peel adds a bitter edge.",
     "ingredients": [
      {
-      "term": "Olio verde",
-      "pronunciation": "OH-lee-oh VEHR-deh",
-      "note": "Early-harvest extra virgin olive oil, pressed while the olives are still green. Grassy, peppery, bright. It is the fat in the cake, in place of butter."
+      "term": "Zabaglione",
+      "pronunciation": "zah-bahl-YOH-neh",
+      "note": "Yolks, sugar, cranberry purée and amontillado whisked over simmering water to 165 to 170°F, so the yolks are fully cooked."
      },
      {
-      "term": "Apple mascarpone",
-      "pronunciation": "mas-car-POH-neh",
-      "note": "Mascarpone, the Lombard triple-cream fresh cheese, folded with apple. Served alongside the cake."
+      "term": "Amontillado",
+      "pronunciation": "ah-mon-tee-YAH-doh",
+      "note": "A dry, nutty Spanish sherry. It's only heated briefly, so treat the dessert as containing alcohol."
      },
      {
-      "term": "Brown butter powdered sugar",
+      "term": "Candied kumquat",
+      "pronunciation": "KUM-kwot",
+      "note": "Thin rings, seeded, poached in a light syrup until translucent. Eaten peel and all."
+     },
+     {
+      "term": "Hazelnuts",
       "pronunciation": null,
-      "note": "Butter cooked until the milk solids toast and go nutty, then worked into powdered sugar and dusted over the top. It carries dairy even though the cake itself is made with olive oil."
+      "note": "Toasted, chopped and scattered on last."
+     },
+     {
+      "term": "Gelatin",
+      "pronunciation": null,
+      "note": "A little sheet gelatin sets the cream, so it is not vegetarian."
      }
     ],
     "allergens": [
+     "egg",
      "dairy",
-     "gluten",
-     "egg"
+     "nuts"
     ],
-    "canModify": [],
-    "allergenNote": "Dairy: the apple mascarpone and the brown butter sugar on top; the cake itself is olive oil, not butter. Gluten: wheat flour. Egg: in the batter. No nuts anywhere on the plate. Dairy-free: The dish cannot be done dairy free",
+    "canModify": [
+     "nuts"
+    ],
+    "allergenNote": "Egg: the yolks are the base. Dairy: the whipped cream. Nuts: the hazelnuts on top can be left off; for an allergy, tell the kitchen so they plate it clean. Gluten-free as built. Not vegetarian: it's set with gelatin.",
     "flags": [],
-    "added": "2026-10-14"
+    "added": "2026-12-18"
    },
    {
     "name": "Seasonal Gelato",
@@ -20074,5 +20047,5 @@ window.SF = {
    }
   ]
  },
- "build": "1797615527"
+ "build": "1797618934"
 };
