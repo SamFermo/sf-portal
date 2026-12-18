@@ -17025,12 +17025,12 @@ window.SF = {
      {
       "name": "Sam",
       "shifts": [
-       "Expo",
-       "Expo",
+       "MD",
+       "MD",
        "",
        "",
        "",
-       "Expo",
+       "R/O",
        "MD"
       ]
      },
@@ -17042,15 +17042,15 @@ window.SF = {
        "Expo",
        "",
        "",
-       "1-close",
+       "Expo",
        ""
       ]
      },
      {
       "name": "Jose",
       "shifts": [
-       "1-close",
-       "1-close",
+       "Expo",
+       "Expo",
        "1-close",
        "",
        "",
@@ -17080,6 +17080,18 @@ window.SF = {
        "",
        "R/O",
        "R/O"
+      ]
+     },
+     {
+      "name": "Chris Reid",
+      "shifts": [
+       "1-close",
+       "1-close",
+       "",
+       "",
+       "",
+       "1-close",
+       "1-close"
       ]
      },
      {
@@ -17203,7 +17215,7 @@ window.SF = {
      "",
      "",
      "",
-     "1-close"
+     ""
     ],
     "covNotes": [
      "",
@@ -17218,7 +17230,7 @@ window.SF = {
      {
       "name": "Sam",
       "shifts": [
-       "Expo",
+       "MD",
        "MD",
        "",
        "",
@@ -17242,8 +17254,8 @@ window.SF = {
      {
       "name": "Jose",
       "shifts": [
-       "1-close",
-       "1-close",
+       "Expo",
+       "",
        "1-close",
        "1-close",
        "",
@@ -17273,6 +17285,18 @@ window.SF = {
        "",
        "1-close",
        ""
+      ]
+     },
+     {
+      "name": "Chris Reid",
+      "shifts": [
+       "1-close",
+       "1-close",
+       "",
+       "",
+       "",
+       "",
+       "1-close"
       ]
      },
      {
@@ -20050,5 +20074,5 @@ window.SF = {
    }
   ]
  },
- "build": "1797538308"
+ "build": "1797602714"
 };
