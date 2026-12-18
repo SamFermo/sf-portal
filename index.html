@@ -2437,7 +2437,7 @@ select.wb-in option{color:#241f15;}
 </div>
 
 <script>
-const BUILD='1797602714';   // stamped by build-data.py at every deploy
+const BUILD='1797615228';   // stamped by build-data.py at every deploy
 let SF; const $=id=>document.getElementById(id);
 function staleCheck(){
   // iOS home-screen apps cache index.html hard but data.js always loads fresh.
@@ -6953,12 +6953,30 @@ function mySides(){
   return out;
 }
 function hasMine(){return mySides().length>0;}
-/* Every scheduled day for this person, both sides, flattened and sorted. Deduped
-   on date+shift so identical FOH/BOH rows collapse to one line, while a day the
-   two grids genuinely disagree on still shows both. */
+/* Every scheduled day for this person, flattened and sorted.
+   ONE SIDE PER DAY (2026-12-18, Sam). Someone with a row on BOTH grids (Sam) used to get a
+   line per grid whenever the wording differed ("Float" on FOH, "MD" on BOH), and matching
+   rows were tagged with whichever grid was read first, so Expo read as FOH. Now the kitchen
+   grid decides: a real kitchen shift on the BOH row is the only line. Otherwise R/O on either
+   grid reads as off, and after that the FOH row is the line. A floor word on the BOH row
+   (MD, Float) is shorthand for "on the floor"; it is shown only when the FOH row is blank or
+   says Expo, which the kitchen grid has just contradicted. Someone on one grid is untouched.
+   Test: tests/mine-oneside.test.js */
+function mineFohWord(s){return /^(md|float|sup\b|host)|serve|\bbar\b/i.test(String(s||''));}
+function mineOneSide(f,b){
+  f=String(f||'').trim(); b=String(b||'').trim();
+  const ro=function(s){return /^r\/?o$/i.test(s);};
+  if(b&&!ro(b)&&!mineFohWord(b))return{shift:b,side:'boh'};
+  if(ro(f))return{shift:f,side:'foh'};
+  if(ro(b))return{shift:b,side:'boh'};
+  if(f&&!/^expo\b/i.test(f))return{shift:f,side:'foh'};
+  if(b)return{shift:b,side:'foh'};
+  if(f)return{shift:f,side:'boh'};
+  return null;
+}
 function myDayRows(){
-  const MYN=myRowNames(),out=[],seen={};
-  mySides().forEach(function(side){
+  const MYN=myRowNames(),out=[],seen={},sides=mySides(),multi=sides.length>1,byDay={};
+  sides.forEach(function(side){
     ((SF.schedule&&SF.schedule[side])||[]).forEach(function(w){
       const rows=(w.rows||[]).filter(r=>MYN.indexOf(String(r.name).trim().toLowerCase())>=0);
       if(!rows.length)return;
@@ -6973,11 +6991,17 @@ function myDayRows(){
         const ev=evs.filter(function(n){return schedEventScope(n).days.indexOf(wd)>=0;});
         rows.forEach(function(r){
           const s=String((r.shifts||[])[i]||'').trim(); if(!s)return;
+          if(multi){const o=byDay[d]||(byDay[d]={}); if(!o[side])o[side]={shift:s,label:ev.join(' · ')}; return;}
           const k=d+'|'+s.toLowerCase(); if(seen[k])return; seen[k]=1;
           out.push({iso:d,shift:s,side:side,label:ev.join(' · ')});
         });
       });
     });
+  });
+  if(multi)Object.keys(byDay).forEach(function(d){
+    const o=byDay[d],f=o.foh,b=o.boh,pick=mineOneSide(f&&f.shift,b&&b.shift); if(!pick)return;
+    const from=o[pick.side]||f||b;
+    out.push({iso:d,shift:pick.shift,side:pick.side,label:(from&&from.label)||''});
   });
   return out.sort((a,b)=>a.iso.localeCompare(b.iso)||a.shift.localeCompare(b.shift));
 }
