@@ -9206,11 +9206,11 @@ window.SF = {
       "name": "Sam",
       "shifts": [
        "Expo",
-       "Expo",
        "",
        "",
        "",
-       "Expo",
+       "",
+       "R/O",
        "Float"
       ]
      },
@@ -9365,7 +9365,7 @@ window.SF = {
      "New Year's Day, Closed"
     ],
     "coverage": [
-     "MD (Sam on expo)",
+     "",
      "",
      "",
      "",
@@ -9386,7 +9386,7 @@ window.SF = {
      {
       "name": "Sam",
       "shifts": [
-       "Expo",
+       "MD",
        "MD",
        "",
        "",
@@ -17026,7 +17026,7 @@ window.SF = {
       "name": "Sam",
       "shifts": [
        "MD",
-       "MD",
+       "",
        "",
        "",
        "",
@@ -20074,5 +20074,5 @@ window.SF = {
    }
   ]
  },
- "build": "1797615228"
+ "build": "1797615527"
 };

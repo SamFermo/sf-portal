@@ -5829,11 +5829,11 @@
           "name": "Sam",
           "shifts": [
             "Expo",
-            "Expo",
             "",
             "",
             "",
-            "Expo",
+            "",
+            "R/O",
             "Float"
           ]
         },
@@ -5988,7 +5988,7 @@
         "New Year's Day, Closed"
       ],
       "coverage": [
-        "MD (Sam on expo)",
+        "",
         "",
         "",
         "",
@@ -6009,7 +6009,7 @@
         {
           "name": "Sam",
           "shifts": [
-            "Expo",
+            "MD",
             "MD",
             "",
             "",
@@ -13649,7 +13649,7 @@
           "name": "Sam",
           "shifts": [
             "MD",
-            "MD",
+            "",
             "",
             "",
             "",
