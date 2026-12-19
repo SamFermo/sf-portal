@@ -2303,6 +2303,68 @@ select.wb-in option{color:#241f15;}
 .chat-meta .cc-av{width:22px; height:22px; font-size:9.5px;}
 .chat-meta .cc-av-emo{font-size:13px;}
 
+/* RECIPE BOOK (2026-12-19) */
+.rcp-top{display:flex; gap:8px; align-items:center; margin-bottom:10px;}
+.rcp-q{flex:1; min-width:0; background:rgba(8,12,26,.6); border:1px solid rgba(205,216,244,.18); border-radius:10px; color:var(--ink); padding:9px 12px; font-size:16px;}
+.rcp-btn{background:rgba(205,216,244,.08); border:1px solid rgba(205,216,244,.2); color:var(--ink-soft); border-radius:10px; padding:9px 14px; font-size:14px; font-weight:600; cursor:pointer; white-space:nowrap;}
+.rcp-btn.primary{background:var(--gold); border-color:var(--gold); color:#141826;}
+.rcp-btn.small{padding:6px 10px; font-size:13px; margin:4px 0 10px;}
+.rcp-btn:disabled{opacity:.45; cursor:default;}
+.rcp-note{background:rgba(230,200,120,.12); border:1px solid rgba(230,200,120,.35); color:var(--gold); border-radius:10px; padding:8px 12px; font-size:13px; margin-bottom:10px;}
+.rcp-note.ok{background:rgba(120,200,150,.12); border-color:rgba(120,200,150,.35); color:#9fdcb4;}
+.rcp-empty{color:var(--ink-mute); padding:24px 4px; text-align:center;}
+.rcp-list{display:flex; flex-direction:column; gap:6px;}
+.rcp-row{display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; text-align:left; background:rgba(8,12,26,.5); border:1px solid rgba(205,216,244,.12); border-radius:12px; padding:11px 14px; cursor:pointer; color:var(--ink);}
+.rcp-row.is-draft{border-color:rgba(230,200,120,.45);}
+.rcp-name{font-size:16px; font-weight:700;}
+.rcp-tags{font-size:12px; color:var(--ink-mute);}
+.rcp-st{margin-left:auto; font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-mute);}
+.rcp-st.st-draft{color:var(--gold);}
+.rcp-back{background:none; border:0; color:var(--gold); font-size:14px; padding:4px 0 8px; cursor:pointer;}
+.rcp-title{font-size:22px; margin:0 0 8px; color:var(--ink);}
+.rcp-scale{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:6px 0 12px; color:var(--ink-soft); font-size:14px;}
+.rcp-scale>span{margin-right:6px; font-weight:700;}
+.rcp-chip{background:rgba(205,216,244,.06); border:1px solid rgba(205,216,244,.2); color:var(--ink-soft); border-radius:999px; padding:5px 12px; font-size:13px; font-weight:600; cursor:pointer;}
+.rcp-chip.on{background:var(--gold); border-color:var(--gold); color:#141826;}
+.rcp-chip.off{opacity:.6; border-style:dashed;}
+.rcp-make input{width:70px; background:rgba(8,12,26,.6); border:1px solid rgba(205,216,244,.2); border-radius:8px; color:var(--ink); padding:5px 8px; font-size:16px;}
+.rcp-ing{list-style:none; padding:0; margin:0 0 14px; font-size:16px; line-height:1.6; color:var(--ink);}
+.rcp-ing b{color:var(--gold); font-weight:700;}
+.rcp-steps{padding-left:22px; margin:0 0 14px; font-size:16px; line-height:1.55; color:var(--ink);}
+.rcp-steps li{margin-bottom:6px;}
+.rcp-mute{color:var(--ink-mute); font-size:13px;}
+.rcp-tagline{margin:6px 0 12px; font-size:13px; color:var(--ink-soft);}
+.rcp-tag{display:inline-block; background:rgba(205,216,244,.08); border-radius:999px; padding:2px 9px; margin:2px 2px 0 0;}
+.rcp-tag.off{opacity:.6;}
+.rcp-photos{display:flex; flex-direction:column; gap:8px; margin:12px 0;}
+.rcp-photos img{width:100%; border-radius:10px; cursor:zoom-in; background:#fff;}
+.rcp-review{display:grid; grid-template-columns:1fr; gap:14px;}
+@media (min-width:900px){ .rcp-review{grid-template-columns:1fr 1fr;} .rcp-review .rcp-photos{position:sticky; top:70px; align-self:start; max-height:85vh; overflow:auto;} }
+.rcp-lab{display:block; font-size:12px; color:var(--ink-mute); margin-bottom:8px;}
+.rcp-lab input,.rcp-line input,.rcp-stepin{display:block; width:100%; box-sizing:border-box; background:rgba(8,12,26,.6); border:1px solid rgba(205,216,244,.18); border-radius:8px; color:var(--ink); padding:7px 9px; font-size:16px; margin-top:3px; font-family:inherit;}
+.rcp-yield{display:flex; gap:8px;} .rcp-yield .rcp-lab{flex:1;}
+.rcp-sub{font-size:11px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-mute); margin:10px 0 6px;}
+.rcp-line{display:grid; grid-template-columns:70px 70px 1fr; gap:5px; margin-bottom:6px; padding:4px; border-radius:8px;}
+.rcp-line .nt{grid-column:1 / -1;}
+.rcp-line input{margin-top:0;}
+.rcp-line.flag{background:rgba(214,96,60,.16); box-shadow:inset 0 0 0 1px rgba(214,96,60,.6);}
+.rcp-doubt{grid-column:1 / -1; font-size:13px; color:#f0a487; display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+.rcp-stepin{margin-bottom:6px; resize:vertical;}
+.rcp-stepin.flag{border-color:rgba(214,96,60,.8);}
+.rcp-tagpick{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;}
+.rcp-msg{min-height:18px; font-size:13px; color:#f0a487; margin:8px 0;}
+.rcp-actions{display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap; margin-top:8px;}
+.rcp-help{font-size:14px; color:var(--ink-soft); margin:0 0 12px; line-height:1.45;}
+.rcp-photo{display:block; border:1px dashed rgba(205,216,244,.35); border-radius:12px; padding:18px; text-align:center; color:var(--ink-soft); margin-bottom:10px; cursor:pointer;}
+.rcp-photo input{display:none;}
+.rcp-dishlink{background:none; border:1px solid rgba(201,166,78,.6); color:var(--gold-deep); border-radius:999px; padding:4px 12px; font-size:12px; font-weight:700; margin-top:10px; cursor:pointer;}
+.rcp-zoom{position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,.92); display:none; align-items:center; justify-content:center; overflow:auto;}
+.rcp-zoom img{max-width:100%; max-height:100%; object-fit:contain;}
+.rcp-makes{font-weight:700; color:var(--ink-soft); margin:0 0 8px;}
+.rcp-noscale{font-size:12px; color:#f0a487;}
+.rcp-yield.flag{flex-wrap:wrap; background:rgba(214,96,60,.16); box-shadow:inset 0 0 0 1px rgba(214,96,60,.6); border-radius:8px; padding:4px;}
+.rcp-yield .rcp-doubt{flex-basis:100%;}
+
 </style>
 </head>
 <body class="not-home">
@@ -2449,6 +2511,12 @@ select.wb-in option{color:#241f15;}
   <div id="crewBody"></div>
 </section>
 
+<section class="view" id="recipes">
+  <div class="view-head"><p class="view-eyebrow">The kitchen</p><h2 class="view-title">Recipes</h2>
+    <p class="view-sub">Every recipe we cook from, checked against the original page.</p></div>
+  <div id="rcpBody"></div>
+</section>
+
 <section class="view" id="access">
   <div class="view-head"><p class="view-eyebrow">Admin</p><h2 class="view-title">Staff Access</h2>
     <p class="view-sub">Add people, set or reset PINs, and lock out anyone who leaves.</p></div>
@@ -2525,7 +2593,7 @@ select.wb-in option{color:#241f15;}
 </div>
 
 <script>
-const BUILD='1797707919';   // stamped by build-data.py at every deploy
+const BUILD='1797712057';   // stamped by build-data.py at every deploy
 let SF; const $=id=>document.getElementById(id);
 function staleCheck(){
   // iOS home-screen apps cache index.html hard but data.js always loads fresh.
@@ -2589,7 +2657,7 @@ function navTabs(){
   // a chip they will never open, so BOH does not get it.
   // ATTIC-BOH-2026-12-13 (Sam): BOH sees the Attic too. attic:true on the staff doc = full use (Jose, Chris Hoey);
   // every other BOH login gets it view-only (atViewOnly), no chat, no taps that write.
-  const base=TABS.reduce(function(a,x){ a.push(x); if(x[0]==='board'&&typeof ccCanUse==='function'&&ccCanUse())a.push(['crew','Crew Chat']); return a; },[]);   // CREW-CHAT-2026-12-18
+  const base=TABS.reduce(function(a,x){ a.push(x); if(x[0]==='fresh'&&typeof rcpVisible==='function'&&rcpVisible())a.push(['recipes','Recipes']); if(x[0]==='board'&&typeof ccCanUse==='function'&&ccCanUse())a.push(['crew','Crew Chat']); return a; },[]);   // CREW-CHAT-2026-12-18
   let t=isMgr()?head.concat(base,[['frontdesk','Front Desk']]):head.concat(base);
   if(typeof wiCanTab==='function'&&wiCanTab())t=t.concat([['wineinv','Wine']]);   // managers + wine team
   if(isMgr())t=t.concat([['orders','Farm Order']]);
@@ -2621,6 +2689,7 @@ function buildNav(){
   navMgrApply();
   if(typeof updatePendingBadge==='function')updatePendingBadge();
   if(typeof ccSyncGate==='function')ccSyncGate();   // CREW-CHAT-2026-12-18
+  if(typeof rcpSyncGate==='function')rcpSyncGate();   // RECIPES-2026-12-19
 }
 /* ===== NUMBERS group (2026-09-29) =========================================
    One nav chip + one home card for the money views. Same gates as before, in the same
@@ -2685,6 +2754,7 @@ function go(id){
   if(id==='board'&&atSub==='chat'&&!atSplit())chatMarkSeen();   // BATCH-A: opening the Attic on the iPad is not reading chat
   if(id==='orders')markOrdersSeen();
   if(id==='crew'&&typeof ccOnOpen==='function')ccOnOpen();   // CREW-CHAT-2026-12-18
+  if(id==='recipes'&&typeof rcpOnOpen==='function')rcpOnOpen();   // RECIPES-2026-12-19
   if(id==='home'&&typeof ccRefreshCard==='function')ccRefreshCard();   // the card can go stale while another tab is open
   if(id==='today'&&dsDate()===todayISO())markCalloffSeen();
   updateAttn();
@@ -2840,6 +2910,7 @@ function renderHome(){
     ['standards','▦','Standards','House documents, room, duties & service'],
     ['directory','✉','Directory','The team & contacts']];
   if(false){ const bi=std.findIndex(function(x){return x[0]==='board';}); if(bi>=0)std.splice(bi,1); }   // the line has no Attic tab, so no card either
+  if(typeof rcpVisible==='function'&&rcpVisible())std.push(['recipes','✎','Recipes','The kitchen\'s recipe book']);   // RECIPES-2026-12-19
   if(mgr) std.push(['frontdesk','⚿','Front Desk','Passwords, contacts & accounts']);   // sits beside Directory
   // Investors get Recap + Fresh Talk only. The standard card block and Farm Order are staff surfaces.
   // An odd card count leaves one card alone on its row: center it, same look as the orphan rule.
@@ -3115,7 +3186,7 @@ function renderAccountBar(){
 
 /* login (blocking gate when signed out) */
 let loginName=null;
-function openLogin(){DEMO=false;nnDrop();if(typeof ccSignOut==='function')ccSignOut();if(typeof slClose==='function')slClose();loginName=null;renderLogin();$('loginGate').classList.add('open');}
+function openLogin(){DEMO=false;nnDrop();if(typeof rcpSignOut==='function')rcpSignOut();if(typeof ccSignOut==='function')ccSignOut();if(typeof slClose==='function')slClose();loginName=null;renderLogin();$('loginGate').classList.add('open');}
 function renderLogin(){
   if(!loginName){
     $('loginBody').innerHTML=`<input class="who-search" id="loginSearch" placeholder="Find your name…"><div class="who-list" id="loginList"></div><div class="login-demo"><button class="login-demo-btn" onclick="investorLogin()">Investor sign-in</button><button class="login-demo-btn" onclick="enterDemo()">View as guest (demo)</button></div>`;
@@ -4640,6 +4711,7 @@ function dishCardHTML(baseIt){
       h+=`<div class="itk-label">Ingredients to know</div>`;
       it.ingredients.forEach(g=>h+=`<div class="itk serif"><b>${esc(g.term)}</b>${g.pronunciation?` <span class="pron">${esc(g.pronunciation)}</span>`:''} — ${esc(g.note)}</div>`);
     }
+    if(typeof rcpDishLinkHTML==='function')h+=rcpDishLinkHTML(origName);   // RECIPES-2026-12-19
     if(it._edited)h+=`<div style="font-size:10px;color:var(--ink-mute);margin-top:8px;">Edited by ${esc(MEDITS[it._editId]?.editedBy||'manager')}</div>`;
     h+=`</div>`;
   }
@@ -10472,6 +10544,7 @@ function updateAttn(){
     if(isMgr())setCardAttn('orders', ordGlow()||!!ordWeekDue());
     setCardAttnRed('today', calloffGlow());
     if(typeof ccAttn==='function')ccAttn();   // CREW-CHAT-2026-12-18
+    if(typeof rcpAttn==='function')rcpAttn();   // RECIPES-2026-12-19
     updateStdBadges();
     if(typeof navMgrApply==='function')navMgrApply();
   }catch(e){}
@@ -14139,6 +14212,449 @@ function ccRefreshCard(){
   if(ccDown){ ccPending=true; return; }
   if(c&&$('home')&&$('home').classList.contains('active')){ c.outerHTML=crewCardHTML(); updateAttn(); }
 }
+
+
+// ===== RECIPE BOOK (2026-12-19, Sam's ask). Spec: specs/2026-12-19-recipe-book-design.md =====
+// RCP core
+const RCP_VULGAR={'¼':0.25,'½':0.5,'¾':0.75,'⅓':1/3,'⅔':2/3,'⅛':0.125,'⅜':0.375,'⅝':0.625,'⅞':0.875};
+function rcpNum1(t){
+  t=String(t).trim(); if(!t)return null;
+  let m=t.match(/^(\d+)?\s*([¼½¾⅓⅔⅛⅜⅝⅞])$/); if(m)return (m[1]?+m[1]:0)+RCP_VULGAR[m[2]];
+  m=t.match(/^(\d+)\s+(\d+)\/(\d+)$/); if(m&&+m[3])return +m[1]+(+m[2])/(+m[3]);
+  m=t.match(/^(\d+)\/(\d+)$/); if(m&&+m[2])return (+m[1])/(+m[2]);
+  m=t.match(/^\d+(\.\d+)?$|^\.\d+$/); if(m)return parseFloat(t);
+  return null;
+}
+function rcpParseQty(str){
+  const s=String(str==null?'':str).trim();
+  const one=rcpNum1(s); if(one!=null)return {kind:'num',lo:one,hi:null};
+  const mx=s.match(/^(\d+)-(\d+)\/(\d+)$/);   // "1-1/2" is how kitchens write one and a half
+  if(mx&&+mx[3]&&+mx[2]<+mx[3])return {kind:'num',lo:+mx[1]+(+mx[2])/(+mx[3]),hi:null};
+  const m=s.match(/^(.+?)\s*(?:-|–|to)\s*(.+)$/);
+  if(m){ const a=rcpNum1(m[1]), b=rcpNum1(m[2]); if(a!=null&&b!=null&&a<b)return {kind:'num',lo:a,hi:b}; }
+  return {kind:'text',text:s};
+}
+function rcpFmtQty(n){
+  if(!isFinite(n))return '';
+  if(n>=10){ const r=Math.round(n*10)/10; return String(r); }
+  if(n>0&&n<0.125){ const s16=Math.round(n*16); if(s16>=1&&Math.abs(n-s16/16)<0.01)return s16===1?'1/16':'1/8';
+    return String(+n.toPrecision(2)); }   // never round a real amount down to nothing
+  // Nearest kitchen fraction (halves, thirds, quarters, eighths, sixteenths); if none is within 5%, a short decimal (Odo r2 #4).
+  let w=Math.floor(n+1e-9), f=n-w, best=[0,1], err=f;
+  [2,3,4,8,16].forEach(function(d){ const k=Math.round(f*d), e=Math.abs(f-k/d); if(e<err-1e-9){ err=e; best=[k,d]; } });
+  if(err>0.05*n)return String(+n.toPrecision(2));
+  let k=best[0], d=best[1]; if(k===d){ w++; k=0; }
+  if(!k)return String(w);
+  const g=(function gcd(a,b){ return b?gcd(b,a%b):a; })(k,d), fr=(k/g)+'/'+(d/g);
+  return w?w+' '+fr:fr;
+}
+function rcpScaleLine(line,factor){
+  const out=Object.assign({},line), p=rcpParseQty(line.qty);
+  if(p.kind==='num'&&factor!==1) out.qty=rcpFmtQty(p.lo*factor)+(p.hi!=null?'-'+rcpFmtQty(p.hi*factor):'');
+  else if(p.kind==='text'&&factor!==1&&/\d/.test(p.text)) out.notScaled=true;   // "about 2" stays as written, and says so
+  return out;
+}
+function rcpYieldNum(recipe){   // a single amount only; a range or text yield can't be scaled to a target
+  const p=recipe&&recipe.yield?rcpParseQty(recipe.yield.qty):null;
+  return p&&p.kind==='num'&&p.hi==null&&p.lo>0?p.lo:0;
+}
+function rcpFactor(recipe,ask){
+  if(ask&&ask.mult>0)return ask.mult;
+  const y=rcpYieldNum(recipe);
+  if(ask&&ask.target>0&&y>0)return ask.target/y;
+  return 1;
+}
+// RCP upload
+const RCP_MAX_PAGES=4, RCP_IMG_LIMIT=900000;
+function rcpNewDoc(o){
+  const now=Date.now(), name=String(o.name||'').trim().slice(0,80);
+  return {name:name,nameLc:name.toLowerCase(),notes:String(o.notes||'').trim().slice(0,200),status:'pending',pages:o.pages|0,by:o.by||'',
+    at:now,updatedAt:now,tags:[],yield:null,ingredients:[],steps:[],flags:0,reReadNotes:[]};
+}
+function rcpDecode(file){
+  if(typeof createImageBitmap==='function')return createImageBitmap(file,{imageOrientation:'from-image'}).catch(function(){ return rcpDecodeImg(file); });
+  return rcpDecodeImg(file);
+}
+function rcpDecodeImg(file){   // Safari's <img> path honours the photo's orientation too
+  return new Promise(function(res,rej){ const url=URL.createObjectURL(file), img=new Image();
+    img.onload=function(){ URL.revokeObjectURL(url); res(img); }; img.onerror=function(){ URL.revokeObjectURL(url); rej(new Error('Could not read that photo')); }; img.src=url; });
+}
+function rcpShrink(file){
+  return rcpDecode(file).then(function(img){
+    const max=1600, s=Math.min(1,max/Math.max(img.width,img.height)), w=Math.max(1,Math.round(img.width*s)), h=Math.max(1,Math.round(img.height*s));
+    const cv=document.createElement('canvas'); cv.width=w; cv.height=h; cv.getContext('2d').drawImage(img,0,0,w,h);
+    if(img.close)img.close();
+    let q=0.72, d=cv.toDataURL('image/jpeg',q);
+    while(d.length>RCP_IMG_LIMIT&&q>0.4){ q-=0.1; d=cv.toDataURL('image/jpeg',q); }
+    if(d.length>950000)throw new Error('That photo is too large to save. Try again a little further back.');
+    return {d:d,w:w,h:h};
+  });
+}
+function rcpUpload(name,notes,files){
+  files=Array.from(files||[]);
+  if(typeof DEMO!=='undefined'&&DEMO)return Promise.reject(new Error('Demo view: nothing is saved'));
+  if(!String(name||'').trim())return Promise.reject(new Error('Give it a name'));
+  if(!files.length)return Promise.reject(new Error('Add a photo'));
+  if(files.length>RCP_MAX_PAGES)return Promise.reject(new Error('Up to 4 photos'));
+  if(!fbReady||!fbDb)return Promise.reject(new Error('Not connected. Try again in a minute.'));
+  const who=me?me.name:'', ep=rcpEp;   // whoever tapped Save, even if the login changes while photos shrink (Odo r2 #2)
+  return Promise.all(files.map(rcpShrink)).then(function(pics){
+    if(ep!==rcpEp)throw new Error('Signed out before it saved. Nothing was added.');
+    const ref=fbDb.collection('recipes').doc(), bt=fbDb.batch();
+    bt.set(ref,rcpNewDoc({name:name,notes:notes,pages:pics.length,by:who}));
+    pics.forEach(function(p,i){ bt.set(fbDb.collection('recipeImg').doc(ref.id+'__p'+i),{data:p.d}); });
+    return Promise.race([bt.commit().then(function(){ return ref.id; }),
+      new Promise(function(res,rej){ setTimeout(function(){ rej(new Error('Couldn’t confirm the save, the connection is slow or down. Don’t add it again yet. When you’re back online, look for it in the list under Waiting to be read.')); },20000); })]);
+  });
+}
+// RCP view
+// recipes/{id}   {name,nameLc,notes,status,pages,by,at,updatedAt,tags[],yield{qty,unit},ingredients[{qty,unit,item,note,flag,flagNote}],steps[],flags,reReadNotes[],approvedBy,approvedAt}
+// recipeImg/{id}__p{n}  {data}   one doc per photo, read only when that recipe is opened
+const RCP_APPROVERS=['Chris Hoey','Jose Agundez','Sam West'];
+let RCP=[], rcpLoaded=false, rcpHave=false, rcpFresh=true, rcpErr=false, rcpUnsub=null, rcpEp=1;
+// rcpHave: some copy is on screen (maybe the device's saved one). rcpLoaded: the server has answered at least once.
+// rcpFresh: the newest copy came from the server. Glow needs fresh; the screen says when it isn't (Odo r2 #5).
+function rcpIsLoaded(){ return rcpLoaded; } function rcpIsStale(){ return (rcpHave||rcpLoaded)&&(rcpErr||!rcpFresh); } function rcpEpoch(){ return rcpEp; }
+const RCP_IMG={};
+let RCP_VIEW={mode:'list',id:null,q:'',ask:null,edit:null,msg:''};
+function rcpCanReview(){ return !!(me&&RCP_APPROVERS.indexOf(String(me.name||'').trim())>=0); }
+// Test gate (Sam 2026-12-19: "deploy it just to me and Jose for now"). Set to null to open it to the kitchen and managers.
+let RCP_TEST_GATE=['Sam West','Jose Agundez'];
+function rcpVisible(){ if(!me)return false; if(RCP_TEST_GATE)return RCP_TEST_GATE.indexOf(String(me.name||'').trim())>=0;
+  return !!(me.area==='boh'||isMgr()||rcpCanReview()); }
+function startRecipesSync(){
+  if(rcpUnsub||!fbReady||!fbDb)return;
+  // Cooks download approved recipes plus their own uploads; approvers need everything (Odo #10, r2 #7).
+  const ep=rcpEp, qs=rcpCanReview()?[fbDb.collection('recipes')]
+    :[fbDb.collection('recipes').where('status','==','approved'),fbDb.collection('recipes').where('by','==',String(me.name||''))];
+  const parts=qs.map(function(){ return null; }), fresh=qs.map(function(){ return false; }), uns=[];
+  qs.forEach(function(q,qi){ uns.push(q.onSnapshot({includeMetadataChanges:true},function(s){
+    if(ep!==rcpEp)return;
+    const out=[]; s.forEach(function(d){ out.push(Object.assign({id:d.id},d.data())); });
+    parts[qi]=out; fresh[qi]=!(s.metadata&&s.metadata.fromCache);
+    if(parts.some(function(p){ return p===null; }))return;
+    const seen={}; RCP=[].concat.apply([],parts).filter(function(r){ if(seen[r.id])return false; seen[r.id]=1; return true; });
+    rcpErr=false; rcpHave=true; rcpFresh=fresh.every(Boolean);
+    if(rcpFresh)rcpLoaded=true;   // a cached copy alone is not the book (Odo #6)
+    if(typeof updateAttn==='function')updateAttn();
+    rcpFillDishLinks();
+    const cn=$('rcpConn'); if(cn){ const ci=rcpConnInner(); if(cn.innerHTML!==ci)cn.innerHTML=ci; }
+    if(rcpIsOpen()&&RCP_VIEW.mode==='list'&&$('rcpRes')&&rcpTyping())$('rcpRes').innerHTML=rcpResultsHtml(rcpSearch(RCP,RCP_VIEW.q));
+    else if(rcpIsOpen()&&RCP_VIEW.mode!=='upload'&&RCP_VIEW.mode!=='review'&&!rcpTyping())renderRecipes();
+  },function(){ if(ep!==rcpEp)return; rcpErr=true; uns.forEach(function(u){ try{ u(); }catch(e){} }); rcpUnsub=null; if(typeof updateAttn==='function')updateAttn();
+    const cn=$('rcpConn'); if(cn)cn.innerHTML=rcpConnInner(); if(rcpIsOpen()&&RCP_VIEW.mode!=='review'&&RCP_VIEW.mode!=='upload')renderRecipes(); })); });
+  rcpUnsub=function(){ uns.forEach(function(u){ try{ u(); }catch(e){} }); };
+}
+function rcpTyping(){ const a=typeof document!=='undefined'&&document.activeElement; return !!(a&&a.closest&&a.closest('#rcpBody')&&/INPUT|TEXTAREA/.test(a.tagName)); }
+function rcpIsOpen(){ const v=typeof document!=='undefined'&&document.getElementById&&document.getElementById('recipes'); return !!(v&&v.classList&&v.classList.contains('active')); }
+function rcpById(id){ for(let i=0;i<RCP.length;i++)if(RCP[i].id===id)return RCP[i]; return null; }
+function rcpSearch(list,q){
+  const all=rcpCanReview(), t=String(q||'').trim().toLowerCase();
+  return list.filter(function(r){
+    if(!all&&r.status!=='approved'&&!(me&&r.by===me.name&&r.status!=='rejected'))return false;   // your own uploads show while they wait
+    if(!t)return true;
+    if(String(r.name||'').toLowerCase().indexOf(t)>=0)return true;
+    if((r.tags||[]).some(function(g){ return String(g).toLowerCase().indexOf(t)>=0; }))return true;
+    return (r.ingredients||[]).some(function(l){ return String(l.item||'').toLowerCase().indexOf(t)>=0; });
+  }).sort(function(a,b){ return String(a.nameLc||a.name).localeCompare(String(b.nameLc||b.name)); });
+}
+// RCP_IMG[id] = array of data URLs; null = no such photo; RCP_IMG_ERR[id] = some page failed to load (not cached, Odo #9)
+const RCP_IMG_ERR={};
+function rcpLoadImgs(r){
+  if(RCP_IMG[r.id])return Promise.resolve(RCP_IMG[r.id]);
+  const ep=rcpEp, n=Math.max(0,Math.min(RCP_MAX_PAGES,r.pages|0)), jobs=[];
+  let failed=false;
+  for(let i=0;i<n;i++)jobs.push(fbDb.collection('recipeImg').doc(r.id+'__p'+i).get().then(function(s){ return s.exists?((s.data()||{}).data||null):null; }).catch(function(){ failed=true; return null; }));
+  return Promise.all(jobs).then(function(a){ if(ep!==rcpEp)return null;
+    if(failed){ RCP_IMG_ERR[r.id]=true; return null; } delete RCP_IMG_ERR[r.id]; RCP_IMG[r.id]=a; return a; });
+}
+const RCP_IMG_SHOWN={};   // pages that actually drew on this screen; a fetched but broken photo doesn't count (Odo r2 #6)
+function rcpPhotosReady(r){ const a=RCP_IMG[r.id], n=Math.min(RCP_MAX_PAGES,r.pages|0), sh=RCP_IMG_SHOWN[r.id]||{};
+  if(!a||a.length!==n||!a.every(Boolean))return false;
+  for(let i=0;i<n;i++)if(!sh[i])return false; return true; }
+function rcpImgShown(id,i){ (RCP_IMG_SHOWN[id]=RCP_IMG_SHOWN[id]||{})[i]=true; if(RCP_VIEW.mode==='review'&&RCP_VIEW.id===id)rcpRefreshReviewBits(); }
+function rcpImgBroken(id,i){ RCP_IMG_ERR[id]=true; delete RCP_IMG[id]; delete RCP_IMG_SHOWN[id]; const r=rcpById(id); if(r&&RCP_VIEW.id===id&&typeof document!=='undefined'&&document.getElementById)rcpPatchPhotos(r); }
+function rcpImgEv(el,ok){ const id=el.getAttribute('data-id'), i=+el.getAttribute('data-i'); if(ok)rcpImgShown(id,i); else rcpImgBroken(id,i); }
+function rcpOpen(id){
+  const r=rcpById(id); if(!r)return Promise.resolve();
+  RCP_VIEW=Object.assign({},RCP_VIEW,{mode:(r.status==='draft'&&rcpCanReview())?'review':'recipe',id:id,ask:null,edit:null,msg:''});
+  delete RCP_IMG_ERR[id]; delete RCP_IMG_SHOWN[id];
+  renderRecipes();
+  return rcpLoadImgs(r).then(function(){ if(RCP_VIEW.id!==id)return; rcpPatchPhotos(r); });
+}
+function rcpBack(){ RCP_VIEW=Object.assign({},RCP_VIEW,{mode:'list',id:null,ask:null,edit:null,msg:''}); renderRecipes(); }
+function rcpSetScale(ask){ RCP_VIEW.ask=ask; const t=$('rcpTarget'); if(t&&ask&&ask.mult)t.value=''; rcpPatchScaled(); }
+const RCP_STATUS={pending:'Waiting to be read',draft:'Ready to check',approved:'',rejected:'Thrown out'};
+function rcpListHtml(){
+  const list=rcpSearch(RCP,RCP_VIEW.q), rv=rcpCanReview();
+  const waiting=rv?RCP.filter(function(r){return r.status==='draft';}).length:0;
+  let h='<div class="rcp-top"><input class="rcp-q" id="rcpQ" type="search" placeholder="Recipe, ingredient or dish" value="'+esc(RCP_VIEW.q)+'">'
+    +'<button class="rcp-btn primary" data-rc="upload">+ Add a recipe</button></div>';
+  if(waiting)h+='<div class="rcp-note">'+waiting+' recipe'+(waiting>1?'s':'')+' ready to check against the photo.</div>';
+  return h+'<div id="rcpRes">'+rcpResultsHtml(list)+'</div>';
+}
+function rcpResultsHtml(list){
+  if(!list.length)return '<div class="rcp-empty">'+(RCP_VIEW.q?'Nothing matches that.':'No recipes yet. Add the first one.')+'</div>';
+  return '<div class="rcp-list">'+list.map(function(r){
+    const st=(r.status==='pending'&&r.readFail&&r.readFail.reason&&rcpCanReview())?'Couldn’t read: '+r.readFail.reason:(RCP_STATUS[r.status]||'');
+    return '<button class="rcp-row'+(r.status==='draft'?' is-draft':'')+'" data-rc="open" data-id="'+esc(r.id)+'"><span class="rcp-name">'+esc(r.name)+'</span>'
+      +((r.tags||[]).length?'<span class="rcp-tags">'+esc(r.tags.join(', '))+'</span>':'')
+      +(st?'<span class="rcp-st st-'+esc(r.status)+'">'+esc(st)+'</span>':'')+'</button>';
+  }).join('')+'</div>';
+}
+// Late photos patch only their own box, so a half-typed review field keeps its focus (Odo #7).
+function rcpPatchPhotos(r){
+  const ph=$('rcpPhotos'); if(!ph){ renderRecipes(); return; }
+  ph.outerHTML=rcpPhotosHtml(r);
+  if(RCP_VIEW.mode==='review'&&RCP_VIEW.edit)rcpRefreshReviewBits();
+}
+function rcpPhotosHtml(r){
+  const imgs=RCP_IMG[r.id];
+  if(RCP_IMG_ERR[r.id])return '<div class="rcp-photos" id="rcpPhotos"><span class="rcp-mute">Couldn’t load the photo. </span><button class="rcp-btn small" data-rc="retryimg">Try again</button></div>';
+  if(!imgs)return '<div class="rcp-photos" id="rcpPhotos"><span class="rcp-mute">Loading photos…</span></div>';
+  return '<div class="rcp-photos" id="rcpPhotos">'+imgs.map(function(d,i){ return d?'<img src="'+esc(d)+'" alt="Page '+(i+1)+'" data-rc="zoom" data-id="'+esc(r.id)+'" data-i="'+i+'" onload="rcpImgEv(this,1)" onerror="rcpImgEv(this,0)">':'<span class="rcp-mute">Page '+(i+1)+' missing</span>'; }).join('')+'</div>';
+}
+function rcpScaledHtml(r){
+  const f=rcpFactor(r,RCP_VIEW.ask), y=r.yield||null, yp=y?rcpScaleLine({qty:y.qty},f).qty:'';
+  const ys=y?rcpScaleLine({qty:y.qty},f):null;
+  return (y&&String(y.qty||'').trim()?'<div class="rcp-makes">Makes '+esc(yp)+' '+esc(y.unit||'')+(ys&&ys.notScaled?' <span class="rcp-noscale">not scaled</span>':'')+'</div>':'')
+    +'<ul class="rcp-ing">'+(r.ingredients||[]).map(function(l){ const s=rcpScaleLine(l,f);
+      return '<li><b>'+esc(s.qty)+'</b> '+esc(s.unit||'')+' '+esc(s.item||'')+(s.note?' <span class="rcp-mute">'+esc(s.note)+'</span>':'')+(s.notScaled?' <span class="rcp-noscale">not scaled, work this one out</span>':'')+'</li>'; }).join('')+'</ul>';
+}
+function rcpPatchScaled(){
+  const r=rcpById(RCP_VIEW.id), box=$('rcpScaled'), b=$('rcpBody'); if(!r||!box){ renderRecipes(); return; }
+  box.innerHTML=rcpScaledHtml(r); const f=rcpFactor(r,RCP_VIEW.ask);
+  if(b&&b.querySelectorAll)[].forEach.call(b.querySelectorAll('[data-rc="mult"]'),function(c){ c.classList.toggle('on',Math.abs(f-parseFloat(c.getAttribute('data-m')))<1e-9); });
+}
+function rcpRecipeHtml(r){
+  const f=rcpFactor(r,RCP_VIEW.ask), y=r.yield||null;
+  let h='<button class="rcp-back" data-rc="back">‹ All recipes</button><h3 class="rcp-title">'+esc(r.name)+'</h3>';
+  if(r.status!=='approved')h+='<div class="rcp-note">'+(RCP_STATUS[r.status]||'')+(r.status==='pending'?'. It gets read overnight.':'')+'</div>';
+  if(r.status==='approved'||rcpCanReview()){   // a cook never sees unchecked amounts, even on their own upload (Odo r3 #1)
+    const yn=rcpYieldNum(r);
+    h+='<div class="rcp-scale">'+[0.5,1,2,3].map(function(m){ return '<button class="rcp-chip'+(Math.abs(f-m)<1e-9?' on':'')+'" data-rc="mult" data-m="'+m+'">'+(m===0.5?'½':m)+'×</button>'; }).join('')
+      +(yn?'<label class="rcp-make">Make <input id="rcpTarget" type="number" inputmode="decimal" min="0" step="any" value="'+(RCP_VIEW.ask&&RCP_VIEW.ask.target?esc(RCP_VIEW.ask.target):'')+'"> '+esc(y.unit||'')+'</label>':'')+'</div>';
+    h+='<div id="rcpScaled">'+rcpScaledHtml(r)+'</div>';
+    h+='<ol class="rcp-steps">'+(r.steps||[]).map(function(s){ return '<li>'+esc(s)+'</li>'; }).join('')+'</ol>';
+  }
+  if((r.tags||[]).length)h+='<div class="rcp-tagline">For: '+r.tags.map(function(t){ return '<span class="rcp-tag'+(rcpTagState(t)==='off'?' off':'')+'">'+esc(t)+(rcpTagState(t)==='off'?' (off menu)':'')+'</span>'; }).join(' ')+'</div>';
+  if(r.notes)h+='<div class="rcp-mute">Note: '+esc(r.notes)+'</div>';
+  if(rcpCanReview()&&(r.status==='approved'||r.status==='rejected'))h+='<div class="rcp-actions"><button class="rcp-btn" data-rc="edit">Edit</button></div>';
+  return h+rcpPhotosHtml(r);
+}
+function renderRecipes(){
+  const b=$('rcpBody'); if(!b)return;
+  if(!rcpVisible()){ b.innerHTML='<div class="rcp-empty">The recipe book is for the kitchen.</div>'; return; }
+  if(!rcpErr)startRecipesSync();   // after a failure only Try again restarts it (Odo #6)
+  const v=RCP_VIEW;
+  if(v.mode==='upload'){ b.innerHTML=rcpStaleHtml()+rcpUploadHtml(); return; }
+  const have=rcpHave||rcpLoaded;
+  if(rcpErr&&!have){ b.innerHTML='<div class="rcp-empty">Can’t reach the recipe book right now. <button class="rcp-btn small" data-rc="retry">Try again</button></div>'; return; }
+  if(!have){ b.innerHTML='<div class="rcp-empty">Loading…</div>'; return; }
+  const r=v.id?rcpById(v.id):null;
+  if(v.mode==='review'&&r){ b.innerHTML=rcpStaleHtml()+rcpReviewHtml(r); return; }
+  if(v.mode==='recipe'&&r){ b.innerHTML=rcpStaleHtml()+rcpRecipeHtml(r); return; }
+  b.innerHTML=rcpStaleHtml()+rcpListHtml();
+}
+function rcpStaleHtml(){ return '<div id="rcpConn">'+rcpConnInner()+'</div>'; }   // patched on its own when the connection changes (Odo r3 #3)
+function rcpConnInner(){ if(!rcpIsStale())return '';
+  return '<div class="rcp-note">'+(rcpErr?'Lost the connection. This is what was loaded earlier.':'Offline. This is the saved copy on this device.')+(rcpErr?' <button class="rcp-btn small" data-rc="retry">Try again</button>':'')+'</div>'; }
+// RCP tags
+function rcpDishNames(){
+  const m=(typeof SF!=='undefined'&&SF&&SF.menu)||{}, out={};
+  (m.food||[]).forEach(function(sec){ (sec.items||[]).forEach(function(d){ if(d&&d.name)out[d.name]=1; }); });
+  (m.desserts||[]).concat(m.specials||[]).forEach(function(d){ if(d&&d.name)out[d.name]=1; });
+  return Object.keys(out).sort(function(a,b){ return a.localeCompare(b); });
+}
+function rcpTagState(tag){ const t=String(tag).toLowerCase(); return rcpDishNames().some(function(n){ return n.toLowerCase()===t; })?'on':'off'; }
+function rcpForDish(name){ const t=String(name).toLowerCase(); return RCP.filter(function(r){ return r.status==='approved'&&(r.tags||[]).some(function(g){ return String(g).toLowerCase()===t; }); }); }
+// RCP upload ui
+let RCP_FILES=[];
+function rcpUploadHtml(){
+  return '<button class="rcp-back" data-rc="back">‹ All recipes</button><h3 class="rcp-title">Add a recipe</h3>'
+    +'<p class="rcp-help">Photograph the whole page, flat and in good light. A recipe that runs onto a second page or the back can have up to 4 photos. It gets read overnight, then Chris, Jose or Sam checks it against the photo before it goes in the book.</p>'
+    +'<label class="rcp-lab">Name<input type="text" id="rcpName" data-rf="uname" value="'+esc(RCP_VIEW.uname||'')+'" placeholder="e.g. Pomodoro"></label>'
+    +'<label class="rcp-photo"><input type="file" accept="image/*" multiple id="rcpFile"><span>📷 '+(RCP_FILES.length?RCP_FILES.length+' photo'+(RCP_FILES.length>1?'s':'')+' added. Tap to add another':'Take or choose a photo')+'</span></label>'
+    +'<label class="rcp-lab">Anything the reader should know (optional)<input type="text" id="rcpNotes" data-rf="unotes" value="'+esc(RCP_VIEW.unotes||'')+'" placeholder="e.g. C means cup, this is the half batch"></label>'
+    +'<div class="rcp-msg" id="rcpMsg">'+esc(RCP_VIEW.msg||'')+'</div>'
+    +'<div class="rcp-actions"><button class="rcp-btn" data-rc="back"'+(RCP_VIEW.busy?' disabled':'')+'>Cancel</button><button class="rcp-btn primary" data-rc="send"'+(RCP_VIEW.busy?' disabled':'')+'>'+(RCP_VIEW.busy?'Saving…':'Save')+'</button></div>';
+}
+// RCP review
+function rcpClone(o){ return JSON.parse(JSON.stringify(o)); }
+function rcpOpenFlags(r){
+  let n=0; (r.ingredients||[]).forEach(function(l){ if(l.flag)n++; });
+  (r.steps||[]).forEach(function(s){ if(String(s).indexOf('[?')>=0)n++; });
+  if(r.yield&&r.yield.flag)n++;
+  return n;
+}
+function rcpConfirmLine(ed,i){ const o=rcpClone(ed); if(o.ingredients[i])o.ingredients[i].flag=false; return o; }
+function rcpEditLine(ed,i,field,val){ const o=rcpClone(ed), l=o.ingredients[i]; if(!l)return o;
+  l[field]=val; if(field==='qty')l.flag=false; return o; }   // fixing a unit or a typo doesn't check the amount (review 12/19)
+function rcpConfirmYield(ed){ const o=rcpClone(ed); if(o.yield)o.yield.flag=false; return o; }
+function rcpEditYield(ed,field,val){ const o=rcpClone(ed); o.yield=o.yield||{qty:'',unit:''}; o.yield[field]=val; if(field==='qty')o.yield.flag=false; return o; }
+function rcpEditable(r){ return {name:r.name||'',yield:r.yield?rcpClone(r.yield):{qty:'',unit:''},tags:(r.tags||[]).slice(),notes:r.notes||'',
+  ingredients:rcpClone(r.ingredients||[]),steps:(r.steps||[]).slice()}; }
+function rcpTxUpdate(id,loadedAt,fn){
+  if(loadedAt==null)return Promise.reject(new Error('Reopen this recipe and try again'));
+  const ref=fbDb.collection('recipes').doc(id);
+  return fbDb.runTransaction(function(tx){ return tx.get(ref).then(function(s){
+    if(!s.exists)throw new Error('That recipe is gone');
+    const cur=s.data()||{};
+    if(loadedAt!=null&&cur.updatedAt!==loadedAt)throw new Error('Someone else changed this, reopen it');
+    tx.update(ref,fn(cur)); }); });
+}
+function rcpApprove(id,ed,loadedAt){
+  if(!rcpCanReview())return Promise.reject(new Error('Only Chris, Jose or Sam can approve'));
+  if(rcpOpenFlags(ed))return Promise.reject(new Error('Clear the flagged lines first'));
+  if(!String(ed.name||'').trim())return Promise.reject(new Error('Give it a name'));
+  const now=Date.now(), who=me.name, y=ed.yield&&String(ed.yield.qty||'').trim()?{qty:String(ed.yield.qty).trim(),unit:String(ed.yield.unit||'').trim()}:null;
+  return rcpTxUpdate(id,loadedAt,function(){ return {name:ed.name.trim(),nameLc:ed.name.trim().toLowerCase(),yield:y,tags:ed.tags||[],notes:ed.notes||'',
+    ingredients:(ed.ingredients||[]).filter(function(l){ return String(l.item||'').trim()||String(l.qty||'').trim(); }),
+    steps:(ed.steps||[]).map(function(s){ return String(s).trim(); }).filter(Boolean),
+    status:'approved',flags:0,readFail:null,approvedBy:who,approvedAt:now,updatedAt:now}; });
+}
+function rcpSendBack(id,note,loadedAt){
+  if(!rcpCanReview())return Promise.reject(new Error('Only Chris, Jose or Sam can send it back'));
+  const now=Date.now(), who=me.name;
+  return rcpTxUpdate(id,loadedAt,function(cur){
+    if(cur.status==='approved')throw new Error('This one is already approved');
+    return {status:'pending',updatedAt:now,readFail:null,
+      reReadNotes:(cur.reReadNotes||[]).concat(String(note||'').trim()?[{text:String(note).trim().slice(0,300),by:who,at:now}]:[])}; });
+}
+function rcpThrowOut(id,loadedAt){
+  if(!rcpCanReview())return Promise.reject(new Error('Only Chris, Jose or Sam can do that'));
+  const now=Date.now(), who=me.name; return rcpTxUpdate(id,loadedAt,function(){ return {status:'rejected',updatedAt:now,rejectedBy:who}; });
+}
+function rcpReviewHtml(r){
+  if(!rcpCanReview())return rcpRecipeHtml(r);
+  if(!RCP_VIEW.edit||RCP_VIEW.edit.__id!==r.id){ RCP_VIEW.edit=Object.assign(rcpEditable(r),{__id:r.id,__at:r.updatedAt}); }
+  const ed=RCP_VIEW.edit, flags=rcpOpenFlags(ed), dishes=rcpDishNames();
+  let h='<button class="rcp-back" data-rc="back">‹ All recipes</button><h3 class="rcp-title">Check against the photo</h3>'
+    +'<div class="rcp-review">'+rcpPhotosHtml(r)+'<div class="rcp-form">'
+    +'<label class="rcp-lab">Name<input data-rf="name" value="'+esc(ed.name)+'"></label>'
+    +'<div class="rcp-yield'+(ed.yield.flag?' flag':'')+'" id="rcpYield"><label class="rcp-lab">Makes<input data-rf="yqty" value="'+esc(ed.yield.qty)+'"></label><label class="rcp-lab">Unit<input data-rf="yunit" value="'+esc(ed.yield.unit)+'" placeholder="qt, portions"></label>'
+    +(ed.yield.flag?'<div class="rcp-doubt">Not sure: '+esc(ed.yield.flagNote||'check what it makes')+' <button class="rcp-chip" data-rc="okyield">It’s right</button></div>':'')+'</div>'
+    +'<div class="rcp-sub">Ingredients</div>'
+    +ed.ingredients.map(function(l,i){ return '<div class="rcp-line'+(l.flag?' flag':'')+'">'
+      +'<input class="q" data-rf="qty" data-i="'+i+'" value="'+esc(l.qty)+'" placeholder="amt">'
+      +'<input class="u" data-rf="unit" data-i="'+i+'" value="'+esc(l.unit||'')+'" placeholder="unit">'
+      +'<input class="it" data-rf="item" data-i="'+i+'" value="'+esc(l.item||'')+'" placeholder="ingredient">'
+      +'<input class="nt" data-rf="note" data-i="'+i+'" value="'+esc(l.note||'')+'" placeholder="note">'
+      +(l.flag?'<div class="rcp-doubt">Not sure: '+esc(l.flagNote||'check this line')+' <button class="rcp-chip" data-rc="okline" data-i="'+i+'">It’s right</button></div>':'')
+      +'</div>'; }).join('')
+    +'<button class="rcp-btn small" data-rc="addline">+ Ingredient</button>'
+    +'<div class="rcp-sub">Steps</div>'
+    +ed.steps.map(function(s,i){ return '<textarea class="rcp-stepin'+(String(s).indexOf('[?')>=0?' flag':'')+'" data-rf="step" data-i="'+i+'" rows="2">'+esc(s)+'</textarea>'; }).join('')
+    +'<button class="rcp-btn small" data-rc="addstep">+ Step</button>'
+    +'<div class="rcp-sub">Goes with</div><div class="rcp-tagpick">'
+    +dishes.concat(ed.tags.filter(function(t){ return dishes.indexOf(t)<0; })).map(function(d){ const on=ed.tags.indexOf(d)>=0;
+      return '<button class="rcp-chip'+(on?' on':'')+(dishes.indexOf(d)<0?' off':'')+'" data-rc="tag" data-t="'+esc(d)+'">'+esc(d)+(dishes.indexOf(d)<0?' (off menu)':'')+'</button>'; }).join('')+'</div>'
+    +((r.reReadNotes||[]).length?'<div class="rcp-mute">Earlier notes: '+r.reReadNotes.map(function(n){ return esc(n.text); }).join(' · ')+'</div>':'')
+    +'<div class="rcp-msg" id="rcpMsg">'+esc(RCP_VIEW.msg||(flags?flags+' thing'+(flags>1?'s':'')+' to check before it can go in the book.':(rcpPhotosReady(r)?'':'The photo has to load before you can approve.')))+'</div>'
+    +'<div class="rcp-actions">'+(r.status==='draft'?'<button class="rcp-btn" data-rc="sendback">Read it again</button>':'')
+    +(r.status==='rejected'?'':'<button class="rcp-btn" data-rc="throw">'+(r.status==='approved'?'Take it out of the book':'Throw out')+'</button>')
+    +'<button class="rcp-btn primary" data-rc="approve"'+((flags||!rcpPhotosReady(r))?' disabled':'')+'>Approve</button></div>'
+    +'</div></div>';
+  return h;
+}
+// RCP nav
+function rcpGlow(){ return !!(rcpLoaded&&rcpFresh&&!rcpErr&&rcpCanReview()&&RCP.some(function(r){ return r.status==='draft'; })); }
+function rcpAttn(){ if(typeof setCardAttn==='function')setCardAttn('recipes',rcpGlow()); }
+function rcpSyncGate(){ if(me&&rcpVisible())startRecipesSync(); }   // everyone who can see the book, so Fresh Talk links work (Odo #5)
+function rcpSignOut(){ rcpEp++;   // late photo and snapshot results from the last login are dropped (Odo #8)
+  if(rcpUnsub){ try{ rcpUnsub(); }catch(e){} } rcpUnsub=null; RCP=[]; rcpLoaded=false; rcpErr=false; RCP_FILES=[];
+  [RCP_IMG,RCP_IMG_ERR,RCP_IMG_SHOWN].forEach(function(o){ Object.keys(o).forEach(function(k){ delete o[k]; }); }); rcpHave=false; rcpFresh=true;
+  RCP_VIEW={mode:'list',id:null,q:'',ask:null,edit:null,msg:''};
+  const b=$('rcpBody'); if(b)b.innerHTML='';
+  const z=typeof document!=='undefined'&&document.getElementById&&document.getElementById('rcpZoom'); if(z&&z.remove)z.remove(); }
+function rcpOnOpen(){ if(RCP_VIEW.mode==='review'&&RCP_VIEW.id&&!rcpById(RCP_VIEW.id))RCP_VIEW.mode='list'; renderRecipes(); }
+function rcpDishLinkInner(name){
+  if(!rcpVisible()||!rcpLoaded)return '';
+  const n=rcpForDish(name).length; if(!n)return '';
+  return '<button class="rcp-dishlink" data-d="'+esc(name)+'" onclick="event.stopPropagation();rcpGoDish(this.dataset.d)">'+(n>1?n+' recipes':'Recipe')+' ›</button>';
+}
+// A slot in every open dish card; recipe snapshots fill it in place, so an expanded card never redraws (Odo #5).
+function rcpDishLinkHTML(name){ return rcpVisible()?'<span class="rcp-dishslot" data-d="'+esc(name)+'">'+rcpDishLinkInner(name)+'</span>':''; }
+function rcpFillDishLinks(){
+  if(typeof document==='undefined'||!document.querySelectorAll)return;
+  [].forEach.call(document.querySelectorAll('.rcp-dishslot'),function(el){ const h=rcpDishLinkInner(el.getAttribute('data-d')); if(el.innerHTML!==h)el.innerHTML=h; });
+}
+function rcpGoDish(name){
+  const list=rcpForDish(name);
+  RCP_VIEW=Object.assign({},RCP_VIEW,{mode:'list',id:null,q:list.length===1?'':name,ask:null,edit:null,msg:''});
+  go('recipes'); if(list.length===1)rcpOpen(list[0].id);
+}
+function rcpZoom(src){
+  let z=document.getElementById('rcpZoom'); if(!z){ z=document.createElement('div'); z.id='rcpZoom'; z.className='rcp-zoom'; z.onclick=function(){ z.style.display='none'; }; document.body.appendChild(z); }
+  z.innerHTML='<img alt="Recipe photo">'; z.firstChild.src=src; z.style.display='flex';
+}
+function rcpMsg(t){ RCP_VIEW.msg=t||''; const m=$('rcpMsg'); if(m)m.textContent=RCP_VIEW.msg; }
+function rcpRefreshReviewBits(){
+  const b=$('rcpBody'), ed=RCP_VIEW.edit; if(!b||!ed)return;
+  const r=rcpById(ed.__id), ready=!!r&&rcpPhotosReady(r);
+  const flags=rcpOpenFlags(ed), a=b.querySelector('[data-rc="approve"]'); if(a)a.disabled=!!flags||!ready;
+  if(!RCP_VIEW.msg){ const m=$('rcpMsg'); if(m)m.textContent=flags?flags+' thing'+(flags>1?'s':'')+' to check before it can go in the book.':(ready?'':'The photo has to load before you can approve.'); }
+}
+function rcpOnInput(t){
+  const f=t.getAttribute('data-rf'), i=+t.getAttribute('data-i'), v=t.value;
+  if(t.id==='rcpQ'){ RCP_VIEW.q=v; const r=$('rcpRes'); if(r)r.innerHTML=rcpResultsHtml(rcpSearch(RCP,v)); return; }
+  if(t.id==='rcpTarget'){ const n=parseFloat(v); RCP_VIEW.ask=n>0?{target:n}:null; rcpPatchScaled(); return; }
+  if(f==='uname'){ RCP_VIEW.uname=v; return; } if(f==='unotes'){ RCP_VIEW.unotes=v; return; }
+  const ed=RCP_VIEW.edit; if(!ed)return;
+  if(f==='name')ed.name=v;
+  else if(f==='yqty'||f==='yunit'){ const was=ed.yield&&ed.yield.flag; rcpKeepEdit(rcpEditYield(ed,f==='yqty'?'qty':'unit',v));
+    if(was&&!RCP_VIEW.edit.yield.flag)rcpUnflagBox($('rcpYield')); }
+  else if(f==='step'){ ed.steps[i]=v; t.classList.toggle('flag',v.indexOf('[?')>=0); }
+  else if(f==='qty'||f==='unit'||f==='item'||f==='note'){ const was=ed.ingredients[i]&&ed.ingredients[i].flag; RCP_VIEW.edit=Object.assign(rcpEditLine(ed,i,f,v),{__id:ed.__id,__at:ed.__at});
+    if(was&&!RCP_VIEW.edit.ingredients[i].flag)rcpUnflagBox(t.closest('.rcp-line')); }
+  rcpRefreshReviewBits();
+}
+function rcpUnflagBox(el){ if(!el)return; el.classList.remove('flag'); const d=el.querySelector('.rcp-doubt'); if(d)d.remove(); }
+function rcpKeepEdit(o){ const ed=RCP_VIEW.edit; RCP_VIEW.edit=Object.assign(o,{__id:ed.__id,__at:ed.__at}); }
+function rcpAct(btn){
+  const a=btn.getAttribute('data-rc'), ed=RCP_VIEW.edit;
+  if(RCP_VIEW.mode==='upload'&&RCP_VIEW.busy)return;   // nothing moves while a save is in flight (Odo r3 #2)
+  if(a==='open')return rcpOpen(btn.getAttribute('data-id'));
+  if(a==='back'){ RCP_FILES=[]; RCP_VIEW.uname=''; RCP_VIEW.unotes=''; return rcpBack(); }
+  if(a==='upload'){ RCP_FILES=[]; RCP_VIEW=Object.assign({},RCP_VIEW,{mode:'upload',msg:'',uname:'',unotes:'',busy:false}); return renderRecipes(); }
+  if(a==='mult')return rcpSetScale({mult:parseFloat(btn.getAttribute('data-m'))});
+  if(a==='retry'){ rcpErr=false; rcpUnsub=null; startRecipesSync(); return renderRecipes(); }
+  if(a==='retryimg'){ const r=rcpById(RCP_VIEW.id); if(r){ delete RCP_IMG_ERR[r.id]; rcpPatchPhotos(r); return rcpLoadImgs(r).then(function(){ if(RCP_VIEW.id===r.id)rcpPatchPhotos(r); }); } return; }
+  if(a==='edit'&&rcpCanReview()){ RCP_VIEW=Object.assign({},RCP_VIEW,{mode:'review',edit:null,msg:''}); return renderRecipes(); }
+  if(a==='zoom'){ const r=rcpById(RCP_VIEW.id), im=r&&RCP_IMG[r.id]; if(im&&im[+btn.getAttribute('data-i')])rcpZoom(im[+btn.getAttribute('data-i')]); return; }
+  if(a==='send'){
+    if(RCP_VIEW.busy)return; RCP_VIEW.busy=true; renderRecipes(); const ep=rcpEp;
+    return rcpUpload(RCP_VIEW.uname,RCP_VIEW.unotes,RCP_FILES).then(function(){ if(ep!==rcpEp)return;
+      RCP_FILES=[]; RCP_VIEW=Object.assign({},RCP_VIEW,{mode:'list',busy:false,uname:'',unotes:'',msg:''}); renderRecipes();
+      const b=$('rcpBody'); if(b)b.insertAdjacentHTML('afterbegin','<div class="rcp-note ok">Saved. It gets read overnight, then checked before it goes in the book.</div>');
+    }).catch(function(e){ if(ep!==rcpEp)return; RCP_VIEW.busy=false; RCP_VIEW.msg=e.message||'Could not save. Try again.'; renderRecipes(); });
+  }
+  if(!ed)return;
+  if(a==='okline'){ const i=+btn.getAttribute('data-i'); rcpKeepEdit(rcpConfirmLine(ed,i)); rcpUnflagBox(btn.closest('.rcp-line')); return rcpRefreshReviewBits(); }
+  if(a==='okyield'){ rcpKeepEdit(rcpConfirmYield(ed)); rcpUnflagBox($('rcpYield')); return rcpRefreshReviewBits(); }
+  if(a==='addline'){ ed.ingredients.push({qty:'',unit:'',item:'',note:''}); return renderRecipes(); }
+  if(a==='addstep'){ ed.steps.push(''); return renderRecipes(); }
+  if(a==='tag'){ const t=btn.getAttribute('data-t'), k=ed.tags.indexOf(t); if(k>=0)ed.tags.splice(k,1); else ed.tags.push(t); btn.classList.toggle('on',k<0); return; }
+  const id=ed.__id, ep=rcpEp, live=function(){ return ep===rcpEp&&RCP_VIEW.id===id; };   // late answers from a signed-out session are dropped
+  if(a==='approve'){ btn.disabled=true; return rcpApprove(id,ed,ed.__at).then(function(){ if(live())rcpBack(); }).catch(function(e){ if(!live())return; btn.disabled=false; rcpMsg(e.message); }); }
+  if(a==='sendback'){ const n=prompt('What should the reader look at again? (optional)'); if(n===null)return;
+    return rcpSendBack(id,n,ed.__at).then(function(){ if(live())rcpBack(); }).catch(function(e){ if(live())rcpMsg(e.message); }); }
+  if(a==='throw'){ const cur=rcpById(id), wasLive=cur&&cur.status==='approved';
+    if(!confirm(wasLive?'Take this out of the book? Cooks will stop seeing it.':'Throw this one out? Cooks will not see it.'))return;
+    return rcpThrowOut(id,ed.__at).then(function(){ if(live())rcpBack(); }).catch(function(e){ if(live())rcpMsg(e.message); }); }
+}
+function rcpPickFiles(inp){
+  if(RCP_VIEW.busy){ inp.value=''; return; }
+  const fs=Array.from(inp.files||[]), before=RCP_FILES.length; inp.value='';
+  RCP_FILES=RCP_FILES.concat(fs).slice(0,RCP_MAX_PAGES);
+  RCP_VIEW.msg=before+fs.length>RCP_MAX_PAGES?'Up to 4 photos. The extra ones were left off.':''; renderRecipes();
+}
+if(typeof document!=='undefined'&&document.addEventListener){
+  document.addEventListener('click',function(e){ const b=e.target&&e.target.closest&&e.target.closest('#rcpBody [data-rc]'); if(b&&!b.disabled)rcpAct(b); });
+  document.addEventListener('input',function(e){ const t=e.target; if(t&&t.closest&&t.closest('#rcpBody')&&(t.hasAttribute('data-rf')||t.id==='rcpQ'||t.id==='rcpTarget'))rcpOnInput(t); });
+  document.addEventListener('change',function(e){ const t=e.target; if(t&&t.id==='rcpFile')rcpPickFiles(t); });
+}
+// RCP end
 
 
 /* MENU-LIVE OVERLAY — manager-posted items that show instantly, baked into the
