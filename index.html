@@ -2521,7 +2521,7 @@ select.wb-in option{color:#241f15;}
 </div>
 
 <script>
-const BUILD='1797657058';   // stamped by build-data.py at every deploy
+const BUILD='1797657705';   // stamped by build-data.py at every deploy
 let SF; const $=id=>document.getElementById(id);
 function staleCheck(){
   // iOS home-screen apps cache index.html hard but data.js always loads fresh.
@@ -13485,9 +13485,17 @@ let ccSub='chat', ccThread='', ccTagF='', ccNewOpen=false, ccNewTag='general', c
 let ccGif={open:false,q:'',res:[],busy:false,err:'',seq:0,shown:null};
 let ccPickFor='', ccTapId='', ccTapAt=0, ccAvOpen=false, ccDown=false, ccPending=false, ccLastType=0, ccTypingOn=false;
 /* TEST GATE (Sam 2026-12-18 21:02): live for these names only until Sam okays it. Empty list = everyone on staff. */
-const CC_TESTERS=['Sam West'];
-function ccCanUse(){ return !!me && !(typeof isInvestor==='function'&&isInvestor()) && !(typeof isHost==='function'&&isHost())
+const CC_TESTERS=[];   // opened to the whole staff on Sam's DTP, 2026-12-18 21:16
+function ccCanUse(){ return !!me && !DEMO && !(typeof isInvestor==='function'&&isInvestor()) && !(typeof isHost==='function'&&isHost())
   && (!CC_TESTERS.length||CC_TESTERS.indexOf(me.name)>=0); }
+/* SLUR FILTER (Sam 2026-12-18): the N-word and the F-slur are starred out before a message is saved,
+   and again when any message is shown, so an old or hand-written one can't slip through. Whole words
+   only, so fagioli, fagottini and Niger are untouched. Add a pattern here to block another word. */
+const CC_BLOCK=[
+  /\bn+[i1!|l]+[g9]{2,}(?:a+h?|az|as|[e3]+r|[e3]+rs|uh|ur|ah)?s?\b/gi,
+  /\bf+[a@4]+[g9]+(?:[o0]+t+s?|s|[g9]y|[g9]ie|[g9]ies|ot)?\b/gi
+];
+function ccClean(t){ t=String(t==null?'':t); CC_BLOCK.forEach(function(re){ t=t.replace(re,function(w){ return w.charAt(0)+'*'.repeat(Math.max(3,w.length-1)); }); }); return t; }
 function ccMe(){ return currentUserName()||''; }
 function ccWrite(){ return !DEMO&&fbReady&&fbDb&&ccCanUse(); }
 function ccId(p){ return p+Date.now()+'-'+Math.random().toString(36).slice(2,7); }
@@ -13653,7 +13661,7 @@ function ccFindMentions(txt){
   return out.slice(0,10);
 }
 function ccTextHTML(m){
-  let h=esc(m.text||'');
+  let h=esc(ccClean(m.text||''));
   (m.mentions||[]).forEach(function(n){
     [n,ccHandle(n)].forEach(function(k){
       const e=esc('@'+k); if(!e)return;
@@ -13711,7 +13719,7 @@ function ccCanSend(){
 }
 function ccSend(){
   const el=$('cc-in'); if(!el||!ccCanUse())return;
-  const v=(el.value||'').trim(); if(!v)return;
+  const v=ccClean((el.value||'').trim()); if(!v)return;
   if(v.length>2000){ alert('That message is too long. Keep it under 2000 characters.'); return; }
   if(ccSub==='threads'&&ccThread){ const t=CT[ccThread]; if(!t||t.closed){ alert('This thread is closed.'); return; } }
   if(!ccCanSend())return;
@@ -13757,7 +13765,7 @@ function ccPost(body){
 }
 function ccNewThread(){
   const el=$('cc-in'); if(!el||!ccCanUse())return;
-  const v=(el.value||'').trim(); if(!v)return;
+  const v=ccClean((el.value||'').trim()); if(!v)return;
   if(v.length>2000){ alert('Keep it under 2000 characters.'); return; }
   if(!ccCanSend())return;
   const tag=CC_TAGS.some(function(t){return t[0]===ccNewTag;})?ccNewTag:'general';
@@ -13890,7 +13898,7 @@ function ccThreadRowHTML(t){
   return '<button type="button" class="cc-trow'+(isNew?' new':'')+(t.closed?' closed':'')+'" data-cc="open" data-id="'+esc(t.id)+'" style="--cc:'+ccColor(t.by)+'">'+
     '<div class="cc-trow-top">'+ccTagChip(t.tag)+(isNew?'<span class="cc-newdot">new</span>':'')+(t.closed?'<span class="cc-closed">closed</span>':'')+
       '<span class="cc-time">'+esc(ccDayLabel(t.lastAt||t.at||0))+'</span></div>'+
-    '<div class="cc-trow-txt">'+(t.text?esc(String(t.text).slice(0,180)):'GIF')+'</div>'+
+    '<div class="cc-trow-txt">'+(t.text?esc(ccClean(t.text).slice(0,180)):'GIF')+'</div>'+
     '<div class="cc-trow-by">'+ccAvatar(t.by)+esc(ccFirst(t.by))+' · '+n+(n===1?' reply':' replies')+(n&&t.lastBy&&t.lastBy!==t.by?' · last from '+esc(ccFirst(t.lastBy)):'')+'</div></button>';
 }
 function ccThreadsHTML(){
@@ -14044,7 +14052,7 @@ function crewCardHTML(){
   if(!ccCanUse())return '';
   const l=ccChatList(), last=l[l.length-1], n=ccUnread(), th=ccThreadsNew(), mn=ccUnreadMentions();
   const line=last?'<span class="cc-card-av">'+ccAvatar(last.by)+'</span><b>'+esc(ccFirst(last.by))+'</b> '+
-      esc(last.text?String(last.text).slice(0,90):'sent a GIF'):(ccLoaded?'Nothing in the last two weeks. Say hi.':'Loading…');
+      esc(last.text?ccClean(last.text).slice(0,90):'sent a GIF'):(ccLoaded?'Nothing in the last two weeks. Say hi.':'Loading…');
   const bits=[]; if(n)bits.push('<b>'+n+' new</b>'); if(mn)bits.push('<b class="cc-card-at">@ you</b>'); if(th)bits.push(th+(th===1?' thread':' threads')+' with new replies');
   return '<button class="home-card home-card-wide cc-card" data-card="crew" onclick="go(\'crew\')">'+
     '<div class="glance-card-top"><div class="glance-card-head"><span class="hc-icon">'+hcIcon('crew','❝')+'</span><span class="hc-title">Crew Chat</span></div></div>'+
