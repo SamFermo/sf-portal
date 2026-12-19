@@ -665,10 +665,10 @@
   },
   {
    "name": "Cranberry Zabaglione",
-   "desc": "zabaglione cream, candied kumquat, toasted hazelnuts",
+   "desc": "zabaglione cream, candied kumquat, toasted almonds, fried rosemary, olive oil, sea salt",
    "price": "13",
    "pron": "zah-bahl-YOH-neh",
-   "story": "Zabaglione is egg yolks, sugar and wine whisked over heat until thick and airy. Ours is cooked with cranberry purée and amontillado sherry, chilled, then folded with whipped cream so it sets soft and spoonable. It's served in a glass with candied kumquat and toasted hazelnuts on top. The cranberry keeps it tart and the kumquat peel adds a bitter edge.",
+   "story": "Zabaglione is egg yolks, sugar and wine whisked over heat until thick and airy. Ours is cooked with cranberry purée and amontillado sherry, chilled, then folded with whipped cream so it sets soft and spoonable. It's served in a glass topped with candied kumquat, toasted crushed almonds, fried rosemary, a drizzle of extra virgin olive oil and a pinch of sea salt. The cranberry keeps it tart and the kumquat peel adds a bitter edge.",
    "ingredients": [
     {
      "term": "Zabaglione",
@@ -686,9 +686,19 @@
      "note": "Thin rings, seeded, poached in a light syrup until translucent. Eaten peel and all."
     },
     {
-     "term": "Hazelnuts",
+     "term": "Toasted almonds",
      "pronunciation": null,
-     "note": "Toasted, chopped and scattered on last."
+     "note": "Toasted and crushed, scattered on top. Tree nut."
+    },
+    {
+     "term": "Fried rosemary",
+     "pronunciation": null,
+     "note": "Rosemary leaves fried crisp."
+    },
+    {
+     "term": "Olive oil and sea salt",
+     "pronunciation": null,
+     "note": "A drizzle of extra virgin olive oil and a pinch of sea salt to finish."
     },
     {
      "term": "Gelatin",
@@ -704,9 +714,9 @@
    "canModify": [
     "nuts"
    ],
-   "allergenNote": "Egg: the yolks are the base. Dairy: the whipped cream. Nuts: the hazelnuts on top can be left off; for an allergy, tell the kitchen so they plate it clean. Gluten-free as built. Not vegetarian: it's set with gelatin.",
+   "allergenNote": "Egg: the yolks are the base. Dairy: the whipped cream. Nuts: almonds, toasted and crushed on top. They can be left off; for an allergy, tell the kitchen so they plate it clean. No hazelnuts. Gluten-free as built. Not vegetarian: it's set with gelatin.",
    "flags": [],
-   "added": "2026-12-18"
+   "added": "2026-12-19"
   },
   {
    "name": "Seasonal Gelato",
