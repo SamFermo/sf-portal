@@ -2221,6 +2221,84 @@ select.wb-in option{color:#241f15;}
 .wi-card-act{flex-wrap:wrap;}
 .wi-card .wi-btn2{background:var(--moon-lo); color:var(--wood); border:1.5px solid var(--moon-edge);}
 .wi-in input{width:76px;}
+/* CREW CHAT (2026-12-18) */
+.cc-top{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px;}
+.cc-pc{display:inline-block; min-width:0; font-size:10px; font-weight:800; color:#fff; background:var(--rust); border-radius:999px; padding:0 5px; margin-left:3px; vertical-align:1px;}
+.cc-pc:empty{display:none;}
+.cc-me{background:transparent; border:0; padding:0; cursor:pointer;}
+.cc-av{display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:50%; flex:0 0 auto;
+  background:var(--cc); color:#141826; font-size:12px; font-weight:800; letter-spacing:.02em; font-family:system-ui,sans-serif;}
+.cc-av-big{width:38px; height:38px; font-size:14px;}
+.cc-av-emo{background:rgba(8,12,26,.6); box-shadow:inset 0 0 0 2px var(--cc); font-size:17px;}
+.cc-av-big.cc-av-emo{font-size:21px;}
+.cc-avpick{border:1px solid rgba(205,216,244,.16); border-radius:12px; padding:10px; margin-bottom:10px; background:rgba(8,12,26,.6);}
+.cc-avpick-h{font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-mute); margin-bottom:6px;}
+.cc-avgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(42px,1fr)); gap:4px;}
+.cc-avgrid button{height:42px; border-radius:10px; border:1px solid transparent; background:transparent; font-size:22px; cursor:pointer; display:flex; align-items:center; justify-content:center;}
+.cc-avgrid button.on{border-color:var(--gold); background:rgba(230,200,120,.15);}
+.cc-list{max-height:58vh; overflow-y:auto; -webkit-overflow-scrolling:touch; display:flex; flex-direction:column; gap:2px; padding:2px;}
+.cc-list-th{max-height:none; gap:8px;}
+.cc-day{text-align:center; margin:10px 0 6px; font-size:10.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-mute);}
+.cc-day span{background:rgba(8,12,26,.7); padding:3px 10px; border-radius:999px; border:1px solid rgba(205,216,244,.12);}
+.cc-msg{display:flex; gap:8px; align-items:flex-start; margin-top:8px; touch-action:manipulation;}
+.cc-msg.cc-grouped{margin-top:2px;}
+.cc-avcol{width:30px; flex:0 0 30px;}
+.cc-bubble{position:relative; flex:1; min-width:0; max-width:calc(100% - 38px); background:rgba(8,12,26,.6); border:1px solid rgba(205,216,244,.12);
+  border-left:3px solid var(--cc); border-radius:12px; padding:7px 11px;}
+.cc-msg.mine .cc-bubble{background:rgba(230,200,120,.09);}
+.cc-msg.cc-mentioned .cc-bubble{box-shadow:0 0 0 1px rgba(230,120,90,.55);}
+.cc-meta{display:flex; align-items:center; gap:7px; font-size:11px; color:var(--ink-mute); margin-bottom:2px;}
+.cc-meta b{color:var(--cc); font-size:12.5px;}
+.cc-time{margin-left:auto; font-size:10.5px; color:var(--ink-mute);}
+.cc-body{font-size:14px; line-height:1.45; color:var(--ink); white-space:pre-wrap; word-break:break-word;}
+.cc-x-g{position:absolute; top:4px; right:6px; opacity:.6;}
+.cc-at{color:var(--gold); font-weight:700;}
+.cc-at.me{background:rgba(230,120,90,.22); color:#ffb59e; border-radius:4px; padding:0 2px;}
+.cc-typing{min-height:16px; font-size:11.5px; font-style:italic; color:var(--ink-mute); margin:6px 2px 0;}
+.cc-suggest{display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;}
+.cc-suggest:empty{display:none;}
+.cc-suggest button{display:inline-flex; align-items:center; gap:6px; background:rgba(8,12,26,.7); border:1px solid rgba(205,216,244,.2); color:var(--ink);
+  border-radius:999px; padding:3px 10px 3px 3px; font-size:13px; cursor:pointer;}
+.cc-suggest .cc-av{width:24px; height:24px; font-size:10px;}
+.cc-older{display:block; margin:6px auto; background:transparent; border:1px solid rgba(205,216,244,.2); color:var(--ink-soft); border-radius:999px; padding:6px 14px; font-size:12px; cursor:pointer;}
+.cc-tbar{display:flex; flex-direction:column; gap:8px; margin-bottom:8px;}
+.cc-newbtn{align-self:flex-start; height:40px; padding:0 16px; border-radius:10px; border:1px solid rgba(230,200,120,.4); background:rgba(230,200,120,.15); color:var(--ink); font-weight:700; font-size:14px; cursor:pointer;}
+.cc-tagf{display:flex; flex-wrap:wrap; gap:5px;}
+.cc-tagf button{background:transparent; border:1px solid rgba(205,216,244,.2); color:var(--ink-soft); border-radius:999px; padding:4px 11px; font-size:12px; cursor:pointer;}
+.cc-tagf button.on{background:rgba(230,200,120,.18); border-color:var(--gold); color:var(--ink);}
+.cc-trow{display:block; width:100%; text-align:left; background:rgba(8,12,26,.6); border:1px solid rgba(205,216,244,.13); border-left:3px solid var(--cc);
+  border-radius:12px; padding:10px 12px; color:var(--ink); cursor:pointer; font-family:inherit;}
+.cc-trow.new{border-color:rgba(230,200,120,.5); border-left-color:var(--cc);}
+.cc-trow.closed{opacity:.6;}
+.cc-trow-top{display:flex; align-items:center; gap:6px; margin-bottom:5px;}
+.cc-trow-txt{font-size:14px; line-height:1.4; white-space:pre-wrap; word-break:break-word;}
+.cc-trow-by{display:flex; align-items:center; gap:6px; margin-top:7px; font-size:11.5px; color:var(--ink-mute);}
+.cc-trow-by .cc-av{width:22px; height:22px; font-size:9.5px;}
+.cc-newdot{font-size:9.5px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:#141826; background:var(--gold); border-radius:999px; padding:1px 7px;}
+.cc-closed{font-size:9.5px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-mute); border:1px solid rgba(205,216,244,.25); border-radius:999px; padding:1px 7px;}
+.cc-post{background:rgba(8,12,26,.7); border:1px solid rgba(230,200,120,.3); border-left:3px solid var(--cc); border-radius:12px; padding:11px 13px; margin-bottom:6px; touch-action:manipulation;}
+.cc-post-by{display:flex; align-items:center; gap:8px; margin:4px 0 6px; font-size:13px;}
+.cc-post-by b{color:var(--cc);}
+.cc-linkbtn{background:transparent; border:0; color:var(--ink-mute); text-decoration:underline; font-size:12px; padding:8px 0 0; cursor:pointer;}
+.cc-back{background:transparent; border:0; color:var(--gold); font-size:14px; font-weight:600; padding:4px 0 10px; cursor:pointer;}
+.cc-newh{font-size:13px; color:var(--ink-soft); margin-bottom:8px;}
+.cc-tagpick{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:4px;}
+.cc-tagpick button{cursor:pointer; font-size:11px; padding:5px 11px; opacity:.55;}
+.cc-tagpick button.on{opacity:1; box-shadow:0 0 0 2px rgba(230,200,120,.6);}
+.crew-cat{font-size:9.5px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; border-radius:999px; padding:2px 8px; white-space:nowrap;}
+.cc-heads{background:rgba(176,74,26,.18); color:#eba887; border:1px solid rgba(176,74,26,.55);}
+.cc-event{background:rgba(230,200,120,.14); color:#ecd49b; border:1px solid rgba(230,200,120,.45);}
+.cc-shifts{background:rgba(96,140,76,.18); color:#bfe0a8; border:1px solid rgba(96,140,76,.55);}
+.cc-general{background:rgba(205,216,244,.08); color:var(--ink-soft); border:1px solid rgba(205,216,244,.25);}
+.cc-card-line{display:flex; align-items:center; gap:7px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.cc-card-line .cc-av{width:22px; height:22px; font-size:9.5px;}
+.cc-card-bits{margin-top:4px; opacity:.85;}
+.cc-card-at{color:var(--rust) !important;}
+.cc-card-line b{color:inherit;}
+#crewBody .chat-in{font-size:16px;}
+.cc-failed{font-size:12px; color:#ffb59e; margin-top:6px; display:flex; gap:8px; align-items:center;}
+.cc-failed button{background:transparent; border:1px solid rgba(255,181,158,.5); color:#ffb59e; border-radius:999px; padding:2px 10px; font-size:12px; cursor:pointer;}
+
 </style>
 </head>
 <body class="not-home">
@@ -2361,6 +2439,12 @@ select.wb-in option{color:#241f15;}
   <div id="boardBody"></div>
 </section>
 
+<section class="view" id="crew">
+  <div class="view-head"><p class="view-eyebrow">The whole crew</p><h2 class="view-title">Crew Chat</h2>
+    <p class="view-sub">Floor, kitchen and managers. Chat keeps two weeks; threads stay up until they are closed.</p></div>
+  <div id="crewBody"></div>
+</section>
+
 <section class="view" id="access">
   <div class="view-head"><p class="view-eyebrow">Admin</p><h2 class="view-title">Staff Access</h2>
     <p class="view-sub">Add people, set or reset PINs, and lock out anyone who leaves.</p></div>
@@ -2437,7 +2521,7 @@ select.wb-in option{color:#241f15;}
 </div>
 
 <script>
-const BUILD='1797639894';   // stamped by build-data.py at every deploy
+const BUILD='1797657058';   // stamped by build-data.py at every deploy
 let SF; const $=id=>document.getElementById(id);
 function staleCheck(){
   // iOS home-screen apps cache index.html hard but data.js always loads fresh.
@@ -2501,7 +2585,7 @@ function navTabs(){
   // a chip they will never open, so BOH does not get it.
   // ATTIC-BOH-2026-12-13 (Sam): BOH sees the Attic too. attic:true on the staff doc = full use (Jose, Chris Hoey);
   // every other BOH login gets it view-only (atViewOnly), no chat, no taps that write.
-  const base=TABS;
+  const base=TABS.reduce(function(a,x){ a.push(x); if(x[0]==='board'&&typeof ccCanUse==='function'&&ccCanUse())a.push(['crew','Crew Chat']); return a; },[]);   // CREW-CHAT-2026-12-18
   let t=isMgr()?head.concat(base,[['frontdesk','Front Desk']]):head.concat(base);
   if(typeof wiCanTab==='function'&&wiCanTab())t=t.concat([['wineinv','Wine']]);   // managers + wine team
   if(isMgr())t=t.concat([['orders','Farm Order']]);
@@ -2531,7 +2615,9 @@ function buildNav(){
   $('navChips').innerHTML=html;
   $('navChips').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{ if(c.dataset.go==='mgr'){ navMgrOpen=!navMgrOpen; navMgrApply(); if(navMgrOpen){ const f=$('navChips').querySelector('.chip.chip-grp'); if(f&&f.scrollIntoView)f.scrollIntoView({inline:'nearest',block:'nearest',behavior:'smooth'}); } } else go(c.dataset.go); });
   navMgrApply();
-  if(typeof updatePendingBadge==='function')updatePendingBadge();}
+  if(typeof updatePendingBadge==='function')updatePendingBadge();
+  if(typeof ccSyncGate==='function')ccSyncGate();   // CREW-CHAT-2026-12-18
+}
 /* ===== NUMBERS group (2026-09-29) =========================================
    One nav chip + one home card for the money views. Same gates as before, in the same
    order navTabs used: Recap if rcCanTab, Servers if srvCanTab, Service Charge if
@@ -2583,6 +2669,7 @@ function go(id){
   // 'orders' is a normal view like every other tab (2026-07-01) — Farm Order/Remy renders INSIDE
   // #orders via renderOrders(), so the sticky header, nav chips, and page background stay put
   // exactly like Fresh Talk/Schedule/etc. No full-screen overlay, no second header.
+  if(id!=='crew'&&$('crew')&&$('crew').classList.contains('active')&&typeof ccOnLeave==='function')ccOnLeave();   // CREW-CHAT-2026-12-18
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));
   document.body.classList.toggle('not-home',id!=='home');
   navMgrReveal(id);
@@ -2593,6 +2680,8 @@ function go(id){
   if(id==='fresh')markFreshSeen();
   if(id==='board'&&atSub==='chat'&&!atSplit())chatMarkSeen();   // BATCH-A: opening the Attic on the iPad is not reading chat
   if(id==='orders')markOrdersSeen();
+  if(id==='crew'&&typeof ccOnOpen==='function')ccOnOpen();   // CREW-CHAT-2026-12-18
+  if(id==='home'&&typeof ccRefreshCard==='function')ccRefreshCard();   // the card can go stale while another tab is open
   if(id==='today'&&dsDate()===todayISO())markCalloffSeen();
   updateAttn();
   window.scrollTo(0,0); requestAnimationFrame(replaceAllPills); setTimeout(replaceAllPills,80);}
@@ -2756,6 +2845,7 @@ function renderHome(){
   let moreRow='';
   if(!isInvestor()){
     std.filter(function(c){return c[0]==='board';}).forEach(function(c){ html+=wideCardHTML(c[0],c[1],c[2],c[3]); });
+    if(typeof crewCardHTML==='function')html+=crewCardHTML();   // CREW-CHAT-2026-12-18
     const more=std.filter(function(c){return c[0]!=='board';});
     if(more.length)moreRow='<div class="home-more"><div class="home-more-lab">More</div><div class="home-more-grid">'+more.map(function(c){
       return '<button class="home-card hm-btn" data-card="'+c[0]+'" onclick="go(\''+c[0]+'\')"><span class="hc-icon">'+hcIcon(c[0],c[1])+'</span><span class="hc-title">'+c[2]+'</span></button>'; }).join('')+'</div></div>';
@@ -3021,7 +3111,7 @@ function renderAccountBar(){
 
 /* login (blocking gate when signed out) */
 let loginName=null;
-function openLogin(){DEMO=false;nnDrop();if(typeof slClose==='function')slClose();loginName=null;renderLogin();$('loginGate').classList.add('open');}
+function openLogin(){DEMO=false;nnDrop();if(typeof ccSignOut==='function')ccSignOut();if(typeof slClose==='function')slClose();loginName=null;renderLogin();$('loginGate').classList.add('open');}
 function renderLogin(){
   if(!loginName){
     $('loginBody').innerHTML=`<input class="who-search" id="loginSearch" placeholder="Find your name…"><div class="who-list" id="loginList"></div><div class="login-demo"><button class="login-demo-btn" onclick="investorLogin()">Investor sign-in</button><button class="login-demo-btn" onclick="enterDemo()">View as guest (demo)</button></div>`;
@@ -3090,6 +3180,7 @@ async function submitNewPin(){
 }
 function logout(){ try{ var rf=document.getElementById('remyFrame'); if(rf)rf.remove(); document.querySelectorAll('[id$="Modal"]').forEach(function(m){ m.classList.remove('open'); if(m.style&&m.style.display&&m.style.display!=='none')m.style.display='none'; }); }catch(e){}   // BATCH-B: next person never inherits Farm Order or an open editor
   crClosedSession=false;   // CARDREVIEW-ODO
+  if(typeof ccSignOut==='function')ccSignOut();   // CREW-CHAT-2026-12-18
   clearSession();me=null;if(typeof slClose==='function')slClose();document.body.classList.add('locked');try{if('clearAppBadge' in navigator)navigator.clearAppBadge();}catch(e){}openLogin();}
 
 /* contact-consent wall */
@@ -10361,6 +10452,7 @@ function updateAttn(){
     setCardAttn('compliance', complianceGlow());
     if(isMgr())setCardAttn('orders', ordGlow()||!!ordWeekDue());
     setCardAttnRed('today', calloffGlow());
+    if(typeof ccAttn==='function')ccAttn();   // CREW-CHAT-2026-12-18
     updateStdBadges();
     if(typeof navMgrApply==='function')navMgrApply();
   }catch(e){}
@@ -12478,6 +12570,7 @@ function startBoardSync(){
   }else{ boardState=lsGetBoard(); }
   startTablesSync();
   startChatSync();
+  if(typeof ccSyncGate==='function')ccSyncGate();   // CREW-CHAT-2026-12-18
 }
 function persistBoard(b){
   boardState=b;
@@ -13360,6 +13453,610 @@ function chatPaneHTML(){
     (msgs.length&&currentUserName()?'<div class="chat-hint">Double-tap a message to react</div>':'');
   return h;
 }
+
+/* ===== CREW CHAT (2026-12-18, Sam) =========================================================
+   One room for the whole staff (floor, kitchen, managers) plus a Threads page for posts that
+   should stay up. The Attic chat stays the upstairs service channel; nothing here touches it.
+   Spec: specs/2026-12-18-staff-chat-spec.md
+   Collections (each its own rule block, auth != null):
+     crewchat/{id}    {by,text,gif?,at,mentions[],reacts{}}           rolling 2 weeks, newest 100 first
+     crewthreads/{id} {by,tag,text,gif?,at,lastAt,lastBy,replies,closed}
+     crewreplies/{id} {thread,by,text,gif?,at,mentions[],reacts{}}    listened to only while a thread is open
+     crewpeople/{n}   {color,emoji}                                    one doc per person
+     crewtyping/{n}   {at,where}                                       throttled to one write per 4s
+   Rendering rule: a snapshot repaints the LIST only. The input row is built once per screen, so a
+   half-typed message, the keyboard and focus survive everyone else's traffic. A repaint that
+   arrives while a finger is down waits for the finger to lift (iOS drops a tap whose target is
+   replaced mid-gesture, the 11/01 Attic bug). All buttons route through one delegated listener
+   on #crewBody with data-cc actions, so no name is ever pasted into inline JS. */
+const CC_DAYS=14, CC_PAGE=100, CC_TYPING_MS=6000, CC_TYPING_EVERY=4000, CC_QUIET_DAYS=30;
+const CC_TAGS=[['heads','Heads up'],['event','Event'],['shifts','Shifts wanted'],['general','General']];
+const CC_COLORS=['#e6b85c','#6fb7e8','#e57f6a','#8fd17a','#c79bf2','#f29bc4','#5fd0c0','#f0d35a',
+  '#9fb0ff','#ffa25c','#b7d66b','#e88fa0','#7ad3f0','#d9a37a','#a8e6cf','#ff8fd0'];
+const CC_AVATARS=['😀','😎','🤓','🥳','😇','🤠','👻','🤖','👽','😺','🐶','🦊','🐻','🐼','🐨','🐸','🐙','🦉','🐝','🦄',
+  '🍕','🍝','🍷','🍸','🍋','🍅','🧄','🌶️','🧀','🥖','🍰','☕','🔪','🔥','🌙','⭐','🌵','🍄','🎸','⚽'];
+let CC={}, ccLoaded=false, ccUnsub=null, ccLimit=CC_PAGE, ccFull=false, ccOn=false;
+let CT={}, CTo={}, CTc={}, ctLoaded=false, ctUnsub=null, ctcUnsub=null;
+let CR={}, crUnsub=null, crFor='', crLoadedFor='';
+let ccErrs={chat:false,threads:false,replies:false,write:false}, ccFailed={};
+let CP={}, cpLoaded=false, cpUnsub=null;
+let CTY={}, ctyUnsub=null;
+let ccSub='chat', ccThread='', ccTagF='', ccNewOpen=false, ccNewTag='general', ccShowOld=false;
+let ccGif={open:false,q:'',res:[],busy:false,err:'',seq:0,shown:null};
+let ccPickFor='', ccTapId='', ccTapAt=0, ccAvOpen=false, ccDown=false, ccPending=false, ccLastType=0, ccTypingOn=false;
+/* TEST GATE (Sam 2026-12-18 21:02): live for these names only until Sam okays it. Empty list = everyone on staff. */
+const CC_TESTERS=['Sam West'];
+function ccCanUse(){ return !!me && !(typeof isInvestor==='function'&&isInvestor()) && !(typeof isHost==='function'&&isHost())
+  && (!CC_TESTERS.length||CC_TESTERS.indexOf(me.name)>=0); }
+function ccMe(){ return currentUserName()||''; }
+function ccWrite(){ return !DEMO&&fbReady&&fbDb&&ccCanUse(); }
+function ccId(p){ return p+Date.now()+'-'+Math.random().toString(36).slice(2,7); }
+function ccFirst(n){ return String(n||'?').split(' ')[0]; }
+function ccActive(){ return document.visibilityState==='visible'&&!!$('crew')&&$('crew').classList.contains('active'); }
+
+/* ---------- sync ---------- */
+/* Listeners run only for a signed-in staff login (never investors or the Host Stand). Typing and the
+   open thread's replies are listened to only while Crew Chat is on screen (Odo 12/18 #6). */
+function ccSyncGate(){
+  const want=ccCanUse()&&!DEMO&&fbReady&&fbDb;
+  if(want&&!ccOn)startCrewSync(); else if(!want&&ccOn)ccStopAll();
+}
+function startCrewSync(){
+  if(!(fbReady&&fbDb)||!ccCanUse())return;
+  ccOn=true;
+  ccListenChat();
+  // Open threads: all of them, however quiet (Odo #5). Closed threads: their own listener, merged.
+  if(ctUnsub)ctUnsub();
+  ctUnsub=fbDb.collection('crewthreads').where('closed','==',false).onSnapshot(function(s){
+    CTo={}; s.docs.forEach(function(d){CTo[d.id]=d.data();}); ctLoaded=true; ccErrs.threads=false; ccMergeThreads(); ccSnap();
+  },function(){ ccErrs.threads=true; ccSnap(); });
+  if(ctcUnsub)ctcUnsub();
+  ctcUnsub=fbDb.collection('crewthreads').where('closed','==',true).onSnapshot(function(s){
+    CTc={}; s.docs.forEach(function(d){CTc[d.id]=d.data();}); ccMergeThreads(); ccSnap();
+  },function(){ ccErrs.threads=true; ccSnap(); });
+  if(cpUnsub)cpUnsub();
+  cpUnsub=fbDb.collection('crewpeople').onSnapshot(function(s){
+    CP={}; s.docs.forEach(function(d){CP[d.id]=d.data();}); cpLoaded=true; if(ccActive())ccEnsureMe(); ccSnap();
+  },function(){ ccSnap(); });
+  if(ccActive())ccViewListeners(true);
+}
+function ccMergeThreads(){ CT=Object.assign({},CTc,CTo); }
+function ccViewListeners(on){
+  if(on&&ccOn&&fbReady&&fbDb){
+    if(!ctyUnsub)ctyUnsub=fbDb.collection('crewtyping').onSnapshot(function(s){
+      CTY={}; s.docs.forEach(function(d){CTY[d.id]=d.data();}); ccPaintTyping(); },function(){});
+    if(ccThread&&crFor!==ccThread)ccListenReplies(ccThread);
+  }else{
+    if(ctyUnsub){ ctyUnsub(); ctyUnsub=null; } CTY={};
+    if(crUnsub){ crUnsub(); crUnsub=null; } crFor=''; crLoadedFor='';
+  }
+}
+function ccStopAll(){
+  [ccUnsub,ctUnsub,ctcUnsub,cpUnsub].forEach(function(u){ if(u)u(); });
+  ccUnsub=ctUnsub=ctcUnsub=cpUnsub=null; ccViewListeners(false);
+  CC={}; CT={}; CTo={}; CTc={}; CR={}; CP={}; ccFailed={}; ccOn=false; ccLoaded=ctLoaded=cpLoaded=false;
+}
+/* Sign-out on a shared device: stop typing, drop the screen state and any unsent draft (Odo #9). */
+function ccSignOut(){
+  try{ ccTypingStop(); }catch(e){}
+  ccStopAll(); ccSub='chat'; ccThread=''; ccNewOpen=false; ccAvOpen=false; ccPickFor=''; ccGif.open=false;
+  const b=$('crewBody'); if(b){ b.innerHTML=''; b.removeAttribute('data-w'); }
+}
+function ccListenChat(){
+  if(!(fbReady&&fbDb)||!ccCanUse()||!ccOn)return;
+  if(ccUnsub)ccUnsub();
+  // Single-field range + orderBy on the same field: served by the automatic index, no console work.
+  ccUnsub=fbDb.collection('crewchat').where('at','>=',Date.now()-CC_DAYS*864e5).orderBy('at','desc').limit(ccLimit)
+    .onSnapshot(function(s){
+      CC={}; s.docs.forEach(function(d){CC[d.id]=d.data();});
+      ccLoaded=true; ccErrs.chat=false; ccFull=s.docs.length>=ccLimit; ccSnap();
+    },function(){ ccErrs.chat=true; ccSnap(); });
+}
+function ccLoadOlder(){ ccLimit+=CC_PAGE; ccListenChat(); }
+function ccListenReplies(id){
+  if(crUnsub){ crUnsub(); crUnsub=null; }
+  CR={}; crFor=id||''; crLoadedFor='';
+  if(!id||!(fbReady&&fbDb)||!ccOn)return;
+  crUnsub=fbDb.collection('crewreplies').where('thread','==',id).onSnapshot(function(s){
+    if(crFor!==id)return;
+    CR={}; s.docs.forEach(function(d){CR[d.id]=d.data();}); crLoadedFor=id; ccErrs.replies=false; ccSnap();
+  },function(){ ccErrs.replies=true; ccSnap(); });
+}
+/* A snapshot never repaints under a finger. */
+function ccSnap(){
+  if(!ccCanUse()){ if(ccOn)ccStopAll(); return; }   // signed out or session expired: stop loading (Odo 12/18 gate #1)
+  if(ccDown){ ccPending=true; return; }
+  ccPending=false;
+  if(ccActive()){ ccPaintList(); ccMarkSeen(); ccPaintWarn(); }
+  ccRefreshCard(); if(typeof updateAttn==='function')updateAttn();
+}
+document.addEventListener('pointerdown',function(e){ if(e&&e.target&&e.target.closest&&e.target.closest('#crew, .home-card[data-card="crew"]'))ccDown=true; },{passive:true,capture:true});
+['pointerup','pointercancel'].forEach(function(ev){ document.addEventListener(ev,function(){
+  if(!ccDown)return; ccDown=false; if(ccPending)setTimeout(ccSnap,60); },{passive:true,capture:true}); });
+
+/* ---------- people: color + avatar ---------- */
+function ccHash(s){ let h=0; s=String(s||''); for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0; return Math.abs(h); }
+function ccColor(n){ const p=CP[n]; const i=(p&&p.color!=null&&CC_COLORS[p.color])?p.color:(ccHash(n)%CC_COLORS.length); return CC_COLORS[i]; }
+function ccInitials(n){ const w=String(n||'?').trim().split(/\s+/); return ((w[0]||'?')[0]+(w.length>1?w[w.length-1][0]:'')).toUpperCase(); }
+function ccAvatar(n,big){
+  const p=CP[n]||{}, emo=(p.emoji&&CC_AVATARS.indexOf(p.emoji)>=0)?p.emoji:'';
+  return '<span class="cc-av'+(big?' cc-av-big':'')+(emo?' cc-av-emo':'')+'" style="--cc:'+ccColor(n)+'">'+(emo||esc(ccInitials(n)))+'</span>';
+}
+/* First visit: take the least-used color so no two people share one until there are more people than colors. */
+function ccEnsureMe(){
+  const n=ccMe(); if(!n||!cpLoaded||!ccWrite())return;
+  if(CP[n]&&CP[n].color!=null)return;
+  const used={}; Object.keys(CP).forEach(function(k){ const c=CP[k]&&CP[k].color; if(c!=null)used[c]=(used[c]||0)+1; });
+  let best=0; for(let i=0;i<CC_COLORS.length;i++){ if((used[i]||0)<(used[best]||0))best=i; }
+  CP[n]=Object.assign({},CP[n]||{},{color:best});
+  fbDb.collection('crewpeople').doc(n).set({color:best},{merge:true}).catch(function(){});
+}
+function ccSetAvatar(emo){
+  const n=ccMe(); if(!n)return;
+  if(emo&&CC_AVATARS.indexOf(emo)<0)return;
+  CP[n]=Object.assign({},CP[n]||{},{emoji:emo||''}); ccAvOpen=false; ccPaintAll();
+  if(ccWrite())fbDb.collection('crewpeople').doc(n).set({emoji:emo||''},{merge:true}).catch(function(){ ccErrs.write=true; ccPaintWarn(); });
+}
+
+/* ---------- lists ---------- */
+function ccList(obj){ return Object.keys(obj).map(function(k){return Object.assign({id:k},obj[k]);}).sort(function(a,b){return (a.at||0)-(b.at||0);}); }
+function ccFailedIn(where){ const o={}; Object.keys(ccFailed).forEach(function(k){ const f=ccFailed[k]; if(f.where===where)o[k]=Object.assign({_failed:true},f.doc); }); return o; }
+function ccChatList(){ const cut=Date.now()-CC_DAYS*864e5; return ccList(Object.assign({},CC,ccFailedIn('chat'))).filter(function(m){return (m.at||0)>=cut;}); }
+function ccThreads(){
+  return Object.keys(CT).map(function(k){return Object.assign({id:k},CT[k]);})
+    .sort(function(a,b){return (b.lastAt||b.at||0)-(a.lastAt||a.at||0);});
+}
+function ccQuiet(t){ return Date.now()-(t.lastAt||t.at||0)>CC_QUIET_DAYS*864e5; }
+
+/* ---------- seen / unread (per device; this is only your own badge, nobody sees it) ---------- */
+function ccBase(){ let b=attnGet('crewbase'); if(b==null){ b=Date.now(); attnSet('crewbase',b); } return b; }
+function ccSeenChat(){ const s=attnGet('crewchat'); return s==null?ccBase():s; }
+function ccSeenThread(id){ const s=attnGet('crewth-'+id); return s==null?ccBase():s; }
+function ccUnread(){ if(!ccCanUse())return 0; const meN=ccMe(), s=ccSeenChat();
+  return ccChatList().filter(function(m){return m.by!==meN&&(m.at||0)>s;}).length; }
+function ccMentionsMe(m){ return (m.mentions||[]).indexOf(ccMe())>=0; }
+function ccUnreadMentions(){ if(!ccCanUse())return 0; const s=ccSeenChat();
+  return ccChatList().filter(function(m){return m.by!==ccMe()&&(m.at||0)>s&&ccMentionsMe(m);}).length; }
+function ccThreadNew(t){ return !t.closed&&(t.lastBy||t.by)!==ccMe()&&(t.lastAt||t.at||0)>ccSeenThread(t.id); }
+function ccThreadsNew(){ return ccCanUse()?ccThreads().filter(ccThreadNew).length:0; }
+function ccMarkSeen(){
+  if(!ccActive()||!ccCanUse())return;
+  if(ccSub==='chat'&&ccLoaded){ const l=ccChatList(); const mx=l.length?l[l.length-1].at:0; if(mx>ccSeenChat())attnSet('crewchat',mx); }
+  if(ccSub==='threads'&&ccThread&&CT[ccThread]&&crLoadedFor===ccThread){
+    let mx=CT[ccThread].at||0; Object.keys(CR).forEach(function(k){ const r=CR[k]; if(r&&r.thread===ccThread&&(r.at||0)>mx)mx=r.at; });
+    if(mx>ccSeenThread(ccThread))attnSet('crewth-'+ccThread,mx); }
+}
+function ccAttn(){
+  if(!ccCanUse())return;
+  const n=ccUnread(), th=ccThreadsNew(), mn=ccUnreadMentions();
+  setCardAttn('crew', n+th>0);
+  setCardAttnRed('crew', mn>0);
+  const chip=document.querySelector('#navChips .chip[data-go="crew"]');
+  if(chip){ let b=chip.querySelector('.chip-count'); const tot=n+th;
+    if(tot>0){ if(!b){ b=document.createElement('span'); b.className='chip-count'; chip.appendChild(b); } b.textContent=tot; }
+    else if(b)b.remove(); }
+  const pc=$('ccPillChat'), pt=$('ccPillThreads');
+  if(pc)pc.textContent=n?String(n):''; if(pt)pt.textContent=th?String(th):'';
+}
+
+/* ---------- mentions ---------- */
+function ccPeople(){ return (typeof activeProfiles==='function'?activeProfiles():[]).map(function(p){return p.name;}).filter(Boolean); }
+function ccHandle(n){ const all=ccPeople(), f=ccFirst(n);
+  return all.filter(function(x){return ccFirst(x).toLowerCase()===f.toLowerCase();}).length>1?n:f; }
+function ccFindMentions(txt){
+  const t=' '+String(txt||'').toLowerCase()+' ', out=[];
+  ccPeople().forEach(function(n){
+    const full='@'+n.toLowerCase(), h='@'+ccHandle(n).toLowerCase();
+    [full,h].some(function(k){ const i=t.indexOf(k); if(i<0)return false;
+      const nx=t.charAt(i+k.length); if(/[a-z0-9]/.test(nx))return false; if(out.indexOf(n)<0)out.push(n); return true; });
+  });
+  return out.slice(0,10);
+}
+function ccTextHTML(m){
+  let h=esc(m.text||'');
+  (m.mentions||[]).forEach(function(n){
+    [n,ccHandle(n)].forEach(function(k){
+      const e=esc('@'+k); if(!e)return;
+      h=h.split(e).join('<span class="cc-at'+(n===ccMe()?' me':'')+'">'+e+'</span>'); });
+  });
+  return h;
+}
+function ccMentionSuggest(el){
+  const box=$('ccSuggest'); if(!box||!el)return;
+  const v=el.value.slice(0,el.selectionStart||el.value.length), mt=v.match(/(^|\s)@([^\s@]{0,20})$/);
+  if(!mt){ box.innerHTML=''; return; }
+  const q=mt[2].toLowerCase(), meN=ccMe();
+  const hits=ccPeople().filter(function(n){return n!==meN&&(!q||n.toLowerCase().indexOf(q)===0||n.toLowerCase().indexOf(' '+q)>0);}).slice(0,6);
+  box.innerHTML=hits.map(function(n){return '<button type="button" data-cc="mention" data-name="'+esc(n)+'">'+ccAvatar(n)+esc(n)+'</button>';}).join('');
+}
+function ccInsertMention(n){
+  const el=$('cc-in'); if(!el)return;
+  const pos=el.selectionStart||el.value.length, before=el.value.slice(0,pos).replace(/@([^\s@]{0,20})$/,'@'+ccHandle(n)+' ');
+  el.value=before+el.value.slice(pos); el.focus(); try{ el.setSelectionRange(before.length,before.length); }catch(e){}
+  const b=$('ccSuggest'); if(b)b.innerHTML='';
+}
+
+/* ---------- typing ---------- */
+function ccWhere(){ return ccSub==='threads'&&ccThread?('t:'+ccThread):(ccSub==='threads'&&ccNewOpen?'new':'chat'); }
+function ccTyping(){
+  const n=ccMe(), now=Date.now(); if(!n||!ccWrite())return;
+  if(now-ccLastType<CC_TYPING_EVERY)return;   // the throttle never resets, so sends cannot burst past it
+  ccLastType=now; ccTypingOn=true;
+  fbDb.collection('crewtyping').doc(n).set({at:now,where:ccWhere()}).catch(function(){});
+}
+function ccTypingStop(){
+  const n=ccMe(); if(!n||!ccWrite()||!ccTypingOn)return;   // at most one stop per start
+  ccTypingOn=false;
+  fbDb.collection('crewtyping').doc(n).set({at:0,where:''}).catch(function(){});
+}
+function ccTypingNames(){
+  const now=Date.now(), w=ccWhere(), meN=ccMe();
+  return Object.keys(CTY).filter(function(n){ const t=CTY[n]; return n!==meN&&t&&t.where===w&&now-(t.at||0)<CC_TYPING_MS; });
+}
+function ccPaintTyping(){
+  const el=$('ccTyping'); if(!el)return;
+  const ns=ccTypingNames().map(ccFirst);
+  el.textContent=!ns.length?'':ns.length===1?ns[0]+' is typing…':ns.length===2?ns[0]+' and '+ns[1]+' are typing…':'Several people are typing…';
+}
+setInterval(function(){ if(ccActive())ccPaintTyping(); },2000);
+document.addEventListener('visibilitychange',function(){ if(document.hidden)ccTypingStop(); });
+
+/* ---------- writes ---------- */
+/* A send that cannot reach anyone keeps the draft and says so (Odo #2). A write that fails after
+   the fact stays on screen marked "Not sent" with Retry until it goes through or is discarded. */
+function ccCanSend(){
+  if(DEMO)return true;
+  if(!(fbReady&&fbDb)||!ccOn){ alert('Crew Chat is offline, so this was not sent. Your message is still in the box.'); return false; }
+  return true;
+}
+function ccSend(){
+  const el=$('cc-in'); if(!el||!ccCanUse())return;
+  const v=(el.value||'').trim(); if(!v)return;
+  if(v.length>2000){ alert('That message is too long. Keep it under 2000 characters.'); return; }
+  if(ccSub==='threads'&&ccThread){ const t=CT[ccThread]; if(!t||t.closed){ alert('This thread is closed.'); return; } }
+  if(!ccCanSend())return;
+  el.value=''; ccTypingStop(); const sg=$('ccSuggest'); if(sg)sg.innerHTML='';
+  ccPost({text:v});
+}
+function ccFail(id,where,doc,why){ ccFailed[id]={where:where,doc:doc}; ccErrs.write=true; ccPaintList(); ccPaintWarn();
+  if(why==='closed')alert('That thread was closed before your reply landed. Your reply was not posted.'); }
+function ccRetry(id){
+  const f=ccFailed[id]; if(!f||!ccCanSend())return;
+  delete ccFailed[id]; ccErrs.write=Object.keys(ccFailed).length>0;
+  if(f.where==='chat')ccWriteChat(id,f.doc); else ccWriteReply(id,f.doc);
+  ccPaintList(); ccPaintWarn();
+}
+function ccWriteChat(id,doc){
+  CC[id]=doc; ccPaintList(); ccRefreshCard();
+  if(ccWrite())fbDb.collection('crewchat').doc(id).set(doc).catch(function(){ delete CC[id]; ccFail(id,'chat',doc); });
+}
+/* Reply + parent counters in one transaction: refuses a closed thread and never moves lastAt backwards (Odo #4). */
+function ccWriteReply(id,doc){
+  const tid=doc.thread; CR[id]=doc; ccPaintList();
+  if(!ccWrite())return;
+  const tref=fbDb.collection('crewthreads').doc(tid), rref=fbDb.collection('crewreplies').doc(id);
+  fbDb.runTransaction(function(tx){
+    return tx.get(tref).then(function(ts){
+      if(!ts.exists||ts.data().closed)throw new Error('closed');
+      const cur=ts.data(), up={replies:firebase.firestore.FieldValue.increment(1)};
+      if((cur.lastAt||0)<=doc.at){ up.lastAt=doc.at; up.lastBy=doc.by; }
+      tx.set(rref,doc); tx.update(tref,up);
+    });
+  }).catch(function(e){ delete CR[id]; ccFail(id,'t:'+tid,doc,(e&&e.message==='closed')?'closed':''); });
+}
+function ccPost(body){
+  const by=ccMe(), at=Date.now(), mentions=body.text?ccFindMentions(body.text):[];
+  if(ccSub==='threads'&&ccThread){
+    const t=CT[ccThread]; if(!t||t.closed)return;
+    const id=ccId('r'), doc=Object.assign({thread:ccThread,by:by,at:at,text:'',mentions:mentions},body);
+    attnSet('crewth-'+ccThread,at); ccWriteReply(id,doc);
+    return;
+  }
+  const id=ccId('m'), doc=Object.assign({by:by,at:at,text:'',mentions:mentions},body);
+  attnSet('crewchat',at); ccWriteChat(id,doc);
+}
+function ccNewThread(){
+  const el=$('cc-in'); if(!el||!ccCanUse())return;
+  const v=(el.value||'').trim(); if(!v)return;
+  if(v.length>2000){ alert('Keep it under 2000 characters.'); return; }
+  if(!ccCanSend())return;
+  const tag=CC_TAGS.some(function(t){return t[0]===ccNewTag;})?ccNewTag:'general';
+  const id=ccId('t'), at=Date.now(), doc={by:ccMe(),tag:tag,text:v,at:at,lastAt:at,lastBy:ccMe(),replies:0,closed:false,mentions:ccFindMentions(v)};
+  CTo[id]=doc; ccMergeThreads(); attnSet('crewth-'+id,at); el.value=''; ccTypingStop();
+  ccNewOpen=false; ccOpenThread(id);
+  if(ccWrite())fbDb.collection('crewthreads').doc(id).set(doc).catch(function(){
+    delete CTo[id]; ccMergeThreads(); ccErrs.write=true; ccNewOpen=true; ccThread=''; ccPaintAll();
+    const i=$('cc-in'); if(i)i.value=v;
+    alert('That thread did not post. Your text is back in the box; try again.'); });
+}
+function ccCanDel(m){ const n=ccMe(); return !!n&&!!m&&(m.by===n||isMgr()); }
+function ccDelete(id){
+  const inT=ccSub==='threads'&&ccThread, store=inT?CR:CC, coll=inT?'crewreplies':'crewchat', m=store[id];
+  if(!ccCanDel(m))return;
+  if(!confirm('Delete this message?'))return;
+  delete store[id]; ccPaintList(); ccRefreshCard();
+  if(ccWrite()){
+    if(!inT){ fbDb.collection(coll).doc(id).delete().catch(function(){ ccErrs.write=true; ccPaintWarn(); }); }
+    else{ const tref=fbDb.collection('crewthreads').doc(ccThread), rref=fbDb.collection(coll).doc(id);
+      fbDb.runTransaction(function(tx){ return tx.get(tref).then(function(ts){
+        tx.delete(rref); if(ts.exists)tx.update(tref,{replies:Math.max(0,(+ts.data().replies||0)-1)}); }); })
+        .catch(function(){ ccErrs.write=true; ccPaintWarn(); }); }
+  }
+}
+function ccSetClosed(id,closed){
+  const t=CT[id]; if(!t||!ccCanDel(t))return;
+  if(closed&&!confirm('Close this thread? It moves to Closed, and nobody can reply.'))return;
+  t.closed=!!closed; ccPaintAll();
+  if(ccWrite())fbDb.collection('crewthreads').doc(id).update({closed:!!closed}).catch(function(){ ccErrs.write=true; ccPaintWarn(); });
+}
+const CC_EMOJI=['👍','✅','👀','🙏','❤️','😂','🔥','😬','🏃','❌'];
+function ccReact(id,emo){
+  const inT=ccSub==='threads'&&ccThread, isPost=inT&&id===ccThread;
+  const store=isPost?CT:(inT?CR:CC), coll=isPost?'crewthreads':(inT?'crewreplies':'crewchat');
+  const meN=ccMe(), m=store[id]; ccPickFor='';
+  if(!meN||!m||CC_EMOJI.indexOf(emo)<0){ ccPaintList(); return; }
+  const r=Object.assign({},m.reacts||{}), off=r[meN]===emo;
+  if(off)delete r[meN]; else r[meN]=emo;
+  m.reacts=r; ccPaintList();
+  if(ccWrite()){ const fp=new firebase.firestore.FieldPath('reacts',meN);
+    fbDb.collection(coll).doc(id).update(fp,off?firebase.firestore.FieldValue.delete():emo).catch(function(){ ccErrs.write=true; ccPaintWarn(); }); }
+}
+
+/* ---------- GIFs (same GIPHY key and URL guard as the Attic) ---------- */
+async function ccGifSearch(q){
+  q=String(q==null?ccGif.q:q).trim(); ccGif.q=q;
+  if(!GIPHY_KEY){ ccGif.err='GIF search isn\'t set up yet.'; ccGif.shown=q; ccPaintGif(); return; }
+  const seq=++ccGif.seq; ccGif.busy=true; ccGif.err=''; ccPaintGif();
+  try{
+    const u='https://api.giphy.com/v1/gifs/'+(q?'search':'trending')+'?api_key='+encodeURIComponent(GIPHY_KEY)+
+      '&limit=24&rating=pg&bundle=messaging_non_clips'+(q?'&q='+encodeURIComponent(q):'');
+    const r=await fetch(u); if(!r.ok)throw new Error('http '+r.status);
+    const j=await r.json(); if(seq!==ccGif.seq)return;
+    ccGif.res=(j.data||[]).map(function(g){
+      const im=g.images||{}, t=im.fixed_width_small||im.fixed_width||{}, f=im.fixed_width||im.downsized||{};
+      return {id:String(g.id||''), thumb:t.url, url:f.url, w:+f.width||200, h:+f.height||150, title:String(g.title||'GIF')};
+    }).filter(function(g){ return gifSafe(g.thumb)&&gifSafe(g.url); });
+    ccGif.shown=q;
+  }catch(e){ if(seq===ccGif.seq)ccGif.err='Couldn\'t load GIFs. Check the connection and try again.'; }
+  if(seq===ccGif.seq){ ccGif.busy=false; ccPaintGif(); }
+}
+function ccGifToggle(){ ccGif.open=!ccGif.open; if(ccGif.open&&ccGif.shown===null)ccGifSearch(''); else ccPaintGif(); }
+function ccGifSend(i){
+  const g=ccGif.res[i]; if(!g||!gifSafe(g.url))return;
+  ccGif.open=false; ccPaintGif();
+  ccPost({text:'',gif:{id:g.id,url:g.url,w:g.w,h:g.h}});
+}
+function ccPaintGif(){
+  const el=$('ccGif'); if(!el)return;
+  const b=$('ccGifBtn'); if(b)b.classList.toggle('on',ccGif.open);
+  if(!ccGif.open){ el.innerHTML=''; return; }
+  let h='<div class="gif-panel"><div class="gif-row"><input id="cc-gif-q" type="search" enterkeyhint="search" placeholder="Search GIFs" value="'+esc(ccGif.q)+'">'+
+    '<button type="button" data-cc="gifsearch">Search</button></div>';
+  if(ccGif.busy)h+='<div class="gif-msg">Loading…</div>';
+  else if(ccGif.err)h+='<div class="gif-msg">'+esc(ccGif.err)+'</div>';
+  else if(!ccGif.res.length)h+='<div class="gif-msg">No GIFs found.</div>';
+  else h+='<div class="gif-grid">'+ccGif.res.map(function(g,i){
+    return '<button type="button" data-cc="gifsend" data-i="'+i+'" aria-label="Send '+esc(g.title)+'"><img src="'+esc(g.thumb)+'" alt="'+esc(g.title)+'" loading="lazy"></button>';}).join('')+'</div>';
+  el.innerHTML=h+'<div class="gif-attr">Powered by GIPHY</div></div>';
+}
+
+/* ---------- rendering ---------- */
+function ccDayLabel(ms){
+  const d=new Date(ms), t=new Date(); t.setHours(0,0,0,0);
+  const d0=new Date(d); d0.setHours(0,0,0,0); const diff=Math.round((t-d0)/864e5);
+  if(diff===0)return 'Today'; if(diff===1)return 'Yesterday';
+  return d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+}
+function ccClock(ms){ const d=new Date(ms); return (d.getHours()%12||12)+':'+String(d.getMinutes()).padStart(2,'0')+(d.getHours()<12?'am':'pm'); }
+function ccBodyHTML(m){
+  const g=m.gif, t=m.text?'<div class="cc-body">'+ccTextHTML(m)+'</div>':'';
+  if(g&&gifSafe(g.url))return t+'<img class="chat-gif" src="'+esc(g.url)+'" alt="GIF" loading="lazy"'+((+g.w&&+g.h)?' width="'+(+g.w)+'" height="'+(+g.h)+'"':'')+'>';
+  return t||'<div class="cc-body"></div>';
+}
+function ccReactsHTML(m){
+  const meN=ccMe(), r=m.reacts||{}, by={};
+  Object.keys(r).forEach(function(n){ const e=r[n]; if(CC_EMOJI.indexOf(e)<0)return; (by[e]=by[e]||[]).push(n); });
+  const keys=CC_EMOJI.filter(function(e){return by[e];});
+  let h='';
+  if(keys.length)h+='<div class="chat-reacts">'+keys.map(function(e){
+    const names=by[e];
+    return '<button type="button" class="chat-rx'+(names.indexOf(meN)>=0?' on':'')+'" data-cc="react" data-id="'+esc(m.id)+'" data-emo="'+esc(e)+'"><span class="chat-rx-e">'+e+'</span>'+esc(names.map(ccFirst).join(', '))+'</button>';
+  }).join('')+'</div>';
+  if(ccPickFor===m.id){ const cur=r[meN]||'';
+    h+='<div class="chat-rpick">'+CC_EMOJI.map(function(e){
+      return '<button type="button" class="'+(cur===e?'on':'')+'" data-cc="react" data-id="'+esc(m.id)+'" data-emo="'+esc(e)+'" aria-label="React '+esc(e)+'">'+e+'</button>';}).join('')+'</div>'; }
+  return h;
+}
+function ccMsgHTML(m,prev){
+  const mine=m.by===ccMe(), grouped=prev&&prev.by===m.by&&(m.at-prev.at)<5*60000&&ccDayLabel(prev.at)===ccDayLabel(m.at);
+  return '<div class="cc-msg'+(mine?' mine':'')+(grouped?' cc-grouped':'')+(ccMentionsMe(m)&&!mine?' cc-mentioned':'')+'" data-mid="'+esc(m.id)+'" style="--cc:'+ccColor(m.by)+'">'+
+    '<div class="cc-avcol">'+(grouped?'':ccAvatar(m.by))+'</div><div class="cc-bubble">'+
+    (grouped?'':'<div class="cc-meta"><b>'+esc(m.by||'?')+'</b><span class="cc-time">'+esc(ccClock(m.at||0))+'</span>'+
+      ((ccCanDel(m)&&!m._failed)?'<button type="button" class="chat-x" data-cc="del" data-id="'+esc(m.id)+'" aria-label="Delete">✕</button>':'')+'</div>')+
+    ccBodyHTML(m)+(m._failed?'<div class="cc-failed">Not sent. <button type="button" data-cc="retry" data-id="'+esc(m.id)+'">Retry</button> <button type="button" data-cc="discard" data-id="'+esc(m.id)+'">Discard</button></div>':ccReactsHTML(m))+
+    (grouped&&ccCanDel(m)&&!m._failed?'<button type="button" class="chat-x cc-x-g" data-cc="del" data-id="'+esc(m.id)+'" aria-label="Delete">✕</button>':'')+
+    '</div></div>';
+}
+function ccMsgsHTML(list,empty){
+  if(!list.length)return '<div class="board-empty">'+empty+'</div>';
+  let h='', day='';
+  list.forEach(function(m,i){ const d=ccDayLabel(m.at||0); if(d!==day){ day=d; h+='<div class="cc-day"><span>'+esc(d)+'</span></div>'; }
+    h+=ccMsgHTML(m,i?list[i-1]:null); });
+  return h;
+}
+function ccTagChip(t){ const f=CC_TAGS.find(function(x){return x[0]===t;}); return '<span class="crew-cat cc-'+esc(f?t:'general')+'">'+esc(f?f[1]:'General')+'</span>'; }
+function ccThreadRowHTML(t){
+  const isNew=ccThreadNew(t), n=Math.max(0,Math.floor(+t.replies||0))||0;
+  return '<button type="button" class="cc-trow'+(isNew?' new':'')+(t.closed?' closed':'')+'" data-cc="open" data-id="'+esc(t.id)+'" style="--cc:'+ccColor(t.by)+'">'+
+    '<div class="cc-trow-top">'+ccTagChip(t.tag)+(isNew?'<span class="cc-newdot">new</span>':'')+(t.closed?'<span class="cc-closed">closed</span>':'')+
+      '<span class="cc-time">'+esc(ccDayLabel(t.lastAt||t.at||0))+'</span></div>'+
+    '<div class="cc-trow-txt">'+(t.text?esc(String(t.text).slice(0,180)):'GIF')+'</div>'+
+    '<div class="cc-trow-by">'+ccAvatar(t.by)+esc(ccFirst(t.by))+' · '+n+(n===1?' reply':' replies')+(n&&t.lastBy&&t.lastBy!==t.by?' · last from '+esc(ccFirst(t.lastBy)):'')+'</div></button>';
+}
+function ccThreadsHTML(){
+  if(!ctLoaded)return '<div class="board-empty">'+(ccErrs.threads?'Threads could not load.':'Loading threads…')+'</div>';
+  let all=ccThreads().filter(function(t){return !ccTagF||t.tag===ccTagF;});
+  const live=all.filter(function(t){return !t.closed&&!ccQuiet(t);}), older=all.filter(function(t){return t.closed||ccQuiet(t);});
+  let h='';
+  h+=live.length?live.map(ccThreadRowHTML).join(''):'<div class="board-empty">'+(ccTagF?'No open threads with this tag.':'No threads yet. Start one for anything that should stay up.')+'</div>';
+  if(older.length){
+    h+='<button type="button" class="cc-older" data-cc="older">'+(ccShowOld?'Hide':'Show')+' older and closed ('+older.length+')</button>';
+    if(ccShowOld)h+=older.map(ccThreadRowHTML).join('');
+  }
+  return h;
+}
+function ccOpenThreadHTML(){
+  const t=CT[ccThread]; if(!t)return '<div class="board-empty">This thread is gone.</div>';
+  const post=Object.assign({id:ccThread},t);
+  let h='<div class="cc-post" data-mid="'+esc(ccThread)+'" style="--cc:'+ccColor(t.by)+'"><div class="cc-trow-top">'+ccTagChip(t.tag)+(t.closed?'<span class="cc-closed">closed</span>':'')+'<span class="cc-time">'+esc(ccDayLabel(t.at||0))+' '+esc(ccClock(t.at||0))+'</span></div>'+
+    '<div class="cc-post-by">'+ccAvatar(t.by,true)+'<b>'+esc(t.by||'?')+'</b></div>'+ccBodyHTML(post)+ccReactsHTML(post)+
+    (ccCanDel(t)?'<button type="button" class="cc-linkbtn" data-cc="'+(t.closed?'reopen':'close')+'" data-id="'+esc(ccThread)+'">'+(t.closed?'Reopen thread':'Close thread')+'</button>':'')+'</div>';
+  if(crLoadedFor!==ccThread&&!ccErrs.replies)h+='<div class="board-empty">Loading replies…</div>';
+  else h+=ccMsgsHTML(ccList(Object.assign({},CR,ccFailedIn('t:'+ccThread))).filter(function(r){return r.thread===ccThread;}),ccErrs.replies?'Replies could not load.':'No replies yet.');
+  return h;
+}
+/* Shell: built once per screen (sub, thread, new-thread form). Holds the input row. */
+function ccPaintAll(){
+  const body=$('crewBody'); if(!body)return;
+  if(!ccCanUse()){ body.innerHTML='<div class="board-empty">Sign in to use Crew Chat.</div>'; return; }
+  const wkey=ccMe()+'|'+ccWhere(), draft=($('cc-in')&&body.getAttribute('data-w')===wkey)?$('cc-in').value:'';
+  body.setAttribute('data-w',wkey);
+  const meN=ccMe();
+  let h='<div class="cc-top"><div class="subtabs" id="ccTabs"><span class="subpill"></span>'+
+    '<button type="button" class="subtab'+(ccSub==='chat'?' active':'')+'" data-cc="sub" data-v="chat">Chat <span class="cc-pc" id="ccPillChat"></span></button>'+
+    '<button type="button" class="subtab'+(ccSub==='threads'?' active':'')+'" data-cc="sub" data-v="threads">Threads <span class="cc-pc" id="ccPillThreads"></span></button></div>'+
+    '<button type="button" class="cc-me" data-cc="av" aria-label="Change your avatar">'+ccAvatar(meN,true)+'</button></div>';
+  if(ccAvOpen)h+='<div class="cc-avpick"><div class="cc-avpick-h">Your avatar</div><div class="cc-avgrid">'+
+    '<button type="button" data-cc="setav" data-emo="" class="'+(!(CP[meN]&&CP[meN].emoji)?'on':'')+'"><span class="cc-av" style="--cc:'+ccColor(meN)+'">'+esc(ccInitials(meN))+'</span></button>'+
+    CC_AVATARS.map(function(e){return '<button type="button" data-cc="setav" data-emo="'+e+'" class="'+((CP[meN]||{}).emoji===e?'on':'')+'">'+e+'</button>';}).join('')+'</div></div>';
+  h+='<div id="ccWarn"></div>';
+  let place='', canType=true, ph='Message the crew…', btn='Send', act='send';
+  if(ccSub==='threads'){
+    if(ccThread){ const t=CT[ccThread];
+      h+='<button type="button" class="cc-back" data-cc="back">‹ All threads</button>';
+      canType=!!t&&!t.closed; ph='Reply to this thread…'; place='Thread';
+    }else if(ccNewOpen){
+      h+='<button type="button" class="cc-back" data-cc="cancelnew">‹ Cancel</button><div class="cc-newh">New thread. It stays up until you or a manager closes it.</div>'+
+        '<div class="cc-tagpick">'+CC_TAGS.map(function(t){return '<button type="button" data-cc="newtag" data-v="'+t[0]+'" class="'+(ccNewTag===t[0]?'on ':'')+'crew-cat cc-'+t[0]+'">'+t[1]+'</button>';}).join('')+'</div>';
+      ph='What should stay up for everyone?'; btn='Post'; act='postthread';
+    }else{
+      h+='<div class="cc-tbar"><button type="button" class="cc-newbtn" data-cc="new">+ New thread</button><div class="cc-tagf">'+
+        '<button type="button" data-cc="tagf" data-v="" class="'+(!ccTagF?'on':'')+'">All</button>'+
+        CC_TAGS.map(function(t){return '<button type="button" data-cc="tagf" data-v="'+t[0]+'" class="'+(ccTagF===t[0]?'on':'')+'">'+t[1]+'</button>';}).join('')+'</div></div>';
+      canType=false;
+    }
+  }
+  h+='<div class="cc-list'+(ccSub==='threads'&&!ccThread?' cc-list-th':'')+'" id="ccList"></div><div class="cc-typing" id="ccTyping"></div>';
+  if(canType){
+    h+='<div class="cc-suggest" id="ccSuggest"></div><div class="chat-input-row"><textarea class="chat-in" id="cc-in" rows="1" maxlength="2000" placeholder="'+esc(ph)+'"></textarea>'+
+      (act==='send'?'<button type="button" class="chat-gifbtn" id="ccGifBtn" data-cc="gif" aria-label="GIFs">GIF</button>':'')+
+      '<button type="button" class="chat-send" data-cc="'+act+'">'+btn+'</button></div><div id="ccGif"></div>'+
+      (act==='send'?'<div class="chat-hint">Double-tap a message to react. Type @ to mention someone.</div>':'');
+  }else if(place==='Thread'){ h+='<div class="chat-hint">This thread is closed.</div>'; }
+  body.innerHTML=h;
+  const inp=$('cc-in'); if(inp&&draft)inp.value=draft;
+  ccPaintList(); ccPaintGif(); ccPaintTyping(); ccPaintWarn(); ccAttn();
+  requestAnimationFrame(function(){ const tb=$('ccTabs'); if(tb){ const a=tb.querySelector('.subtab.active'),p=tb.querySelector('.subpill'); if(a&&p){p.style.width=a.offsetWidth+'px';p.style.transform='translateX('+(a.offsetLeft-4)+'px)';} } });
+}
+function ccPaintWarn(){
+  const el=$('ccWarn'); if(!el)return;
+  const off=!DEMO&&(!(fbReady&&fbDb)||ccErrs.chat||ccErrs.threads||(ccErrs.replies&&!!ccThread));
+  let t=off?'Crew Chat is offline or not syncing. New messages may be missing, and what you send may not go through.':'';
+  if(!t&&ccErrs.write)t=Object.keys(ccFailed).length?'Something you sent did not go through. It is marked below.':'A change did not save. Check the connection.';
+  el.innerHTML=t?'<div class="at-warn">'+esc(t)+'</div>':'';
+}
+function ccPaintList(){
+  const el=$('ccList'); if(!el)return;
+  const nearBottom=el.scrollHeight-el.scrollTop-el.clientHeight<80, prevH=el.scrollHeight, prevTop=el.scrollTop;
+  let h='';
+  if(ccSub==='chat'){
+    if(!ccLoaded&&!ccErrs.chat)h='<div class="board-empty">Loading…</div>';
+    else if(!ccLoaded)h='<div class="board-empty">Chat could not load.</div>';
+    else{ if(ccFull)h+='<button type="button" class="cc-older" data-cc="loadolder">Load older messages</button>';
+      h+=ccMsgsHTML(ccChatList(),'Nothing in the last two weeks. Say hi.'); }
+  }else if(ccThread)h=ccOpenThreadHTML();
+  else if(!ccNewOpen)h=ccThreadsHTML();
+  el.innerHTML=h;
+  const chatty=ccSub==='chat'||!!ccThread;
+  if(chatty){ if(nearBottom||!el._ccInit){ el.scrollTop=el.scrollHeight; el._ccInit=true; } else el.scrollTop=prevTop+(el.scrollHeight-prevH>0&&prevTop<40?el.scrollHeight-prevH:0); }
+  ccAttn();
+}
+function ccOpenThread(id){
+  ccSub='threads'; ccThread=id||''; ccPickFor=''; ccListenReplies(ccActive()?ccThread:'');
+  ccPaintAll(); ccMarkSeen(); ccRefreshCard(); updateAttn();
+}
+function ccOnLeave(){ ccTypingStop(); ccViewListeners(false); }
+function ccOnOpen(){ ccSyncGate(); ccViewListeners(true); ccEnsureMe(); ccPaintAll(); const l=$('ccList'); if(l)l._ccInit=false; ccPaintList(); ccMarkSeen(); ccAttn(); }
+
+/* ---------- one delegated listener ---------- */
+document.addEventListener('click',function(e){
+  const root=e&&e.target&&e.target.closest?e.target.closest('#crewBody'):null; if(!root)return;
+  const b=e.target.closest('[data-cc]');
+  if(!b){
+    // double-tap a message (not a button) opens the reaction picker
+    const msg=e.target.closest('[data-mid]');
+    if(!msg){ if(ccPickFor){ ccPickFor=''; ccPaintList(); } return; }
+    const id=msg.getAttribute('data-mid'), now=Date.now();
+    if(ccTapId===id&&now-ccTapAt<400){ ccTapId=''; ccPickFor=(ccPickFor===id)?'':id;
+      try{ const s=window.getSelection&&window.getSelection(); if(s)s.removeAllRanges(); }catch(x){}
+      ccPaintList(); }
+    else{ ccTapId=id; ccTapAt=now; if(ccPickFor&&ccPickFor!==id){ ccPickFor=''; ccPaintList(); } }
+    return;
+  }
+  const a=b.getAttribute('data-cc'), id=b.getAttribute('data-id')||'', v=b.getAttribute('data-v');
+  e.preventDefault();
+  if(a==='sub'){ ccSub=v==='threads'?'threads':'chat'; ccThread=''; ccNewOpen=false; ccPickFor=''; ccListenReplies(''); ccGif.open=false; ccPaintAll(); const l=$('ccList'); if(l){ l._ccInit=false; ccPaintList(); } ccMarkSeen(); ccRefreshCard(); updateAttn(); }
+  else if(a==='send')ccSend();
+  else if(a==='postthread')ccNewThread();
+  else if(a==='gif')ccGifToggle();
+  else if(a==='gifsearch'){ const q=$('cc-gif-q'); ccGifSearch(q?q.value:''); }
+  else if(a==='gifsend')ccGifSend(+b.getAttribute('data-i'));
+  else if(a==='react')ccReact(id,b.getAttribute('data-emo'));
+  else if(a==='del')ccDelete(id);
+  else if(a==='open')ccOpenThread(id);
+  else if(a==='back'){ ccOpenThread(''); }
+  else if(a==='new'){ ccNewOpen=true; ccPaintAll(); const i=$('cc-in'); if(i)i.focus(); }
+  else if(a==='cancelnew'){ ccNewOpen=false; ccPaintAll(); }
+  else if(a==='newtag'){ ccNewTag=v; b.parentNode.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b);}); }
+  else if(a==='tagf'){ ccTagF=v||''; ccPaintAll(); }
+  else if(a==='older'){ ccShowOld=!ccShowOld; ccPaintList(); }
+  else if(a==='loadolder')ccLoadOlder();
+  else if(a==='close')ccSetClosed(id,true);
+  else if(a==='reopen')ccSetClosed(id,false);
+  else if(a==='av'){ ccAvOpen=!ccAvOpen; ccPaintAll(); }
+  else if(a==='setav')ccSetAvatar(b.getAttribute('data-emo')||'');
+  else if(a==='mention')ccInsertMention(b.getAttribute('data-name'));
+  else if(a==='retry')ccRetry(id);
+  else if(a==='discard'){ delete ccFailed[id]; ccErrs.write=Object.keys(ccFailed).length>0; ccPaintList(); ccPaintWarn(); }
+},false);
+document.addEventListener('input',function(e){
+  if(!e.target||e.target.id!=='cc-in')return;
+  ccTyping(); ccMentionSuggest(e.target);
+});
+document.addEventListener('keydown',function(e){
+  if(!e.target)return;
+  if(e.target.id==='cc-gif-q'&&e.key==='Enter'){ e.preventDefault(); ccGifSearch(e.target.value); }
+},false);
+document.addEventListener('focusout',function(e){ if(e.target&&e.target.id==='cc-in')setTimeout(ccTypingStop,300); });
+
+/* ---------- home card ---------- */
+function crewCardHTML(){
+  if(!ccCanUse())return '';
+  const l=ccChatList(), last=l[l.length-1], n=ccUnread(), th=ccThreadsNew(), mn=ccUnreadMentions();
+  const line=last?'<span class="cc-card-av">'+ccAvatar(last.by)+'</span><b>'+esc(ccFirst(last.by))+'</b> '+
+      esc(last.text?String(last.text).slice(0,90):'sent a GIF'):(ccLoaded?'Nothing in the last two weeks. Say hi.':'Loading…');
+  const bits=[]; if(n)bits.push('<b>'+n+' new</b>'); if(mn)bits.push('<b class="cc-card-at">@ you</b>'); if(th)bits.push(th+(th===1?' thread':' threads')+' with new replies');
+  return '<button class="home-card home-card-wide cc-card" data-card="crew" onclick="go(\'crew\')">'+
+    '<div class="glance-card-top"><div class="glance-card-head"><span class="hc-icon">'+hcIcon('crew','❝')+'</span><span class="hc-title">Crew Chat</span></div></div>'+
+    '<div class="hc-sub hc-sub-wide cc-card-line">'+line+'</div>'+
+    '<div class="hc-sub hc-sub-wide cc-card-bits">'+(bits.length?bits.join(' · '):'The whole crew, floor and kitchen')+'</div></button>';
+}
+function ccRefreshCard(){
+  const c=document.querySelector('.home-card[data-card="crew"]');
+  if(ccDown){ ccPending=true; return; }
+  if(c&&$('home')&&$('home').classList.contains('active')){ c.outerHTML=crewCardHTML(); updateAttn(); }
+}
+
 
 /* MENU-LIVE OVERLAY — manager-posted items that show instantly, baked into the
    canonical JSONs by the 6am run (full Fresh Talk treatment) and cleared. */
