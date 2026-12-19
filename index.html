@@ -2298,6 +2298,8 @@ select.wb-in option{color:#241f15;}
 #crewBody .chat-in{font-size:16px;}
 .cc-failed{font-size:12px; color:#ffb59e; margin-top:6px; display:flex; gap:8px; align-items:center;}
 .cc-failed button{background:transparent; border:1px solid rgba(255,181,158,.5); color:#ffb59e; border-radius:999px; padding:2px 10px; font-size:12px; cursor:pointer;}
+.cc-av-img{overflow:hidden; padding:0; background:#000; box-shadow:0 0 0 2px var(--cc);}
+.cc-av-img img{width:100%; height:100%; object-fit:cover; border-radius:50%; display:block;}
 
 </style>
 </head>
@@ -2521,7 +2523,7 @@ select.wb-in option{color:#241f15;}
 </div>
 
 <script>
-const BUILD='1797657705';   // stamped by build-data.py at every deploy
+const BUILD='1797658397';   // stamped by build-data.py at every deploy
 let SF; const $=id=>document.getElementById(id);
 function staleCheck(){
   // iOS home-screen apps cache index.html hard but data.js always loads fresh.
@@ -3385,6 +3387,7 @@ function dlApply(force){
     go('schedule'); setTimeout(()=>{ try{ setSchedSide(sd); }catch(e){} },60); return; }
   else if(kind==='standards'){ const p=['docs','seating','duties','service'].indexOf(key)>=0?key:'docs';
     go('standards'); const b=$('stdTabs')&&$('stdTabs').querySelector('[data-std="'+p+'"]'); if(b)b.click(); return; }
+  else if(kind==='crew'){ go('crew'); return; }   // CREW-CHAT-2026-12-18
   else return;
   if(id)setTimeout(()=>jumpToCard(id),180);
 }
@@ -3416,6 +3419,20 @@ function afterLogin(){
    everything downstream still reads one object. Acks accumulate in staff.noticeAcks
    (arrayUnion); the legacy single noticeAck field is still honored. */
 const ANNOUNCES=[
+  /* Crew Chat launch, 2026-12-18 (Sam). Everyone. Info only, Got it closes. */
+  {
+  kind:'info',
+  aud:'all',
+  id:'crew-chat-2026-12',
+  showUntil:'2027-01-08',
+  emoji:'\uD83D\uDCAC',
+  title:'Crew Chat is up',
+  lines:[
+    "There's a new Crew Chat card under the Attic on the home screen, for the whole crew, floor and kitchen. Chat is for the day to day, GIFs welcome. Threads are for things that need to stick around, like shift swaps and events.",
+    "Tap your initials at the top to pick an emoji, unless you're Jackie. Keep it kind, and don't make me regret this."
+  ],
+  go:{hash:'crew',label:'Open Crew Chat'}
+  },
   {
   /* LCB class recap (2026-11-03). Opens Standards → Documents; Got it stays locked until the
      recap page writes policyAcks['recap-2026-11']. */
@@ -13475,6 +13492,9 @@ const CC_COLORS=['#e6b85c','#6fb7e8','#e57f6a','#8fd17a','#c79bf2','#f29bc4','#5
   '#9fb0ff','#ffa25c','#b7d66b','#e88fa0','#7ad3f0','#d9a37a','#a8e6cf','#ff8fd0'];
 const CC_AVATARS=['😀','😎','🤓','🥳','😇','🤠','👻','🤖','👽','😺','🐶','🦊','🐻','🐼','🐨','🐸','🐙','🦉','🐝','🦄',
   '🍕','🍝','🍷','🍸','🍋','🍅','🧄','🌶️','🧀','🥖','🍰','☕','🔪','🔥','🌙','⭐','🌵','🍄','🎸','⚽'];
+/* LOCKED AVATARS (Sam 2026-12-18, Jackie's in on the joke): these people get this picture, everywhere,
+   and no avatar picker. Same-origin files only (data/*.webp ships with every deploy). */
+const CC_FIXED_AV={'Jackie Hanley':'data/crew-jackie.webp'};
 let CC={}, ccLoaded=false, ccUnsub=null, ccLimit=CC_PAGE, ccFull=false, ccOn=false;
 let CT={}, CTo={}, CTc={}, ctLoaded=false, ctUnsub=null, ctcUnsub=null;
 let CR={}, crUnsub=null, crFor='', crLoadedFor='';
@@ -13587,6 +13607,8 @@ function ccHash(s){ let h=0; s=String(s||''); for(let i=0;i<s.length;i++)h=(h*31
 function ccColor(n){ const p=CP[n]; const i=(p&&p.color!=null&&CC_COLORS[p.color])?p.color:(ccHash(n)%CC_COLORS.length); return CC_COLORS[i]; }
 function ccInitials(n){ const w=String(n||'?').trim().split(/\s+/); return ((w[0]||'?')[0]+(w.length>1?w[w.length-1][0]:'')).toUpperCase(); }
 function ccAvatar(n,big){
+  const fx=CC_FIXED_AV[n];
+  if(fx)return '<span class="cc-av cc-av-img'+(big?' cc-av-big':'')+'" style="--cc:'+ccColor(n)+'"><img src="'+esc(fx)+'" alt=""></span>';
   const p=CP[n]||{}, emo=(p.emoji&&CC_AVATARS.indexOf(p.emoji)>=0)?p.emoji:'';
   return '<span class="cc-av'+(big?' cc-av-big':'')+(emo?' cc-av-emo':'')+'" style="--cc:'+ccColor(n)+'">'+(emo||esc(ccInitials(n)))+'</span>';
 }
@@ -13600,7 +13622,7 @@ function ccEnsureMe(){
   fbDb.collection('crewpeople').doc(n).set({color:best},{merge:true}).catch(function(){});
 }
 function ccSetAvatar(emo){
-  const n=ccMe(); if(!n)return;
+  const n=ccMe(); if(!n||CC_FIXED_AV[n])return;
   if(emo&&CC_AVATARS.indexOf(emo)<0)return;
   CP[n]=Object.assign({},CP[n]||{},{emoji:emo||''}); ccAvOpen=false; ccPaintAll();
   if(ccWrite())fbDb.collection('crewpeople').doc(n).set({emoji:emo||''},{merge:true}).catch(function(){ ccErrs.write=true; ccPaintWarn(); });
@@ -13933,8 +13955,8 @@ function ccPaintAll(){
   let h='<div class="cc-top"><div class="subtabs" id="ccTabs"><span class="subpill"></span>'+
     '<button type="button" class="subtab'+(ccSub==='chat'?' active':'')+'" data-cc="sub" data-v="chat">Chat <span class="cc-pc" id="ccPillChat"></span></button>'+
     '<button type="button" class="subtab'+(ccSub==='threads'?' active':'')+'" data-cc="sub" data-v="threads">Threads <span class="cc-pc" id="ccPillThreads"></span></button></div>'+
-    '<button type="button" class="cc-me" data-cc="av" aria-label="Change your avatar">'+ccAvatar(meN,true)+'</button></div>';
-  if(ccAvOpen)h+='<div class="cc-avpick"><div class="cc-avpick-h">Your avatar</div><div class="cc-avgrid">'+
+    (CC_FIXED_AV[meN]?'<span class="cc-me">'+ccAvatar(meN,true)+'</span>':'<button type="button" class="cc-me" data-cc="av" aria-label="Change your avatar">'+ccAvatar(meN,true)+'</button>')+'</div>';
+  if(ccAvOpen&&!CC_FIXED_AV[meN])h+='<div class="cc-avpick"><div class="cc-avpick-h">Your avatar</div><div class="cc-avgrid">'+
     '<button type="button" data-cc="setav" data-emo="" class="'+(!(CP[meN]&&CP[meN].emoji)?'on':'')+'"><span class="cc-av" style="--cc:'+ccColor(meN)+'">'+esc(ccInitials(meN))+'</span></button>'+
     CC_AVATARS.map(function(e){return '<button type="button" data-cc="setav" data-emo="'+e+'" class="'+((CP[meN]||{}).emoji===e?'on':'')+'">'+e+'</button>';}).join('')+'</div></div>';
   h+='<div id="ccWarn"></div>';
@@ -14031,7 +14053,7 @@ document.addEventListener('click',function(e){
   else if(a==='loadolder')ccLoadOlder();
   else if(a==='close')ccSetClosed(id,true);
   else if(a==='reopen')ccSetClosed(id,false);
-  else if(a==='av'){ ccAvOpen=!ccAvOpen; ccPaintAll(); }
+  else if(a==='av'){ if(CC_FIXED_AV[ccMe()])return; ccAvOpen=!ccAvOpen; ccPaintAll(); }
   else if(a==='setav')ccSetAvatar(b.getAttribute('data-emo')||'');
   else if(a==='mention')ccInsertMention(b.getAttribute('data-name'));
   else if(a==='retry')ccRetry(id);
