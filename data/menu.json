@@ -400,11 +400,11 @@
     },
     {
      "name": "Potato Gnocchi",
-     "desc": "short rib ragù, mushroom powder",
+     "desc": "short rib ragù, porcini powder",
      "price": "34",
      "raw": false,
      "pron": "NYOH-kee",
-     "story": "Potato gnocchi made in house from potato, egg, 00 flour, olive oil and salt, about five ounces to an order. They're served in a short rib ragù slow cooked with carrot, onion, fennel, squash, garlic, rosemary, chili flake, tomato paste, wine and chicken stock, and finished with mushroom powder.",
+     "story": "Potato gnocchi made in house from potato, egg, 00 flour, olive oil and salt, about five ounces to an order. They're served in a short rib ragù slow cooked with carrot, onion, fennel, squash, garlic, rosemary, chili flake, tomato paste, wine and chicken stock, and finished with porcini powder.",
      "ingredients": [
       {
        "term": "Gnocchi",
@@ -417,28 +417,22 @@
        "note": "Beef short rib braised with carrot, onion, fennel, squash, garlic, rosemary, chili flake, tomato paste, wine and chicken stock. Beef neck will replace the short rib later."
       },
       {
-       "term": "Mushroom powder",
-       "pronunciation": null,
-       "note": "Dried mushrooms ground fine, stirred into the ragù to finish."
+       "term": "Porcini powder",
+       "pronunciation": "por-CHEE-nee",
+       "note": "Dried porcini mushrooms ground fine, stirred into the ragù to finish."
       }
      ],
      "allergens": [
       "gluten",
       "egg",
+      "dairy",
       "allium"
      ],
-     "canModify": [],
-     "allergenNote": "Gluten and egg: both are in the gnocchi dough, built in. Onion/garlic: onion and garlic in the ragù, built in. Chicken stock is in the ragù, so it isn't vegetarian. The finish at pick-up isn't written down yet, so check with the kitchen before clearing dairy.",
-     "flags": [
-      {
-       "component": "Gnocchi finish at pick-up",
-       "riskAllergens": [
-        "dairy"
-       ],
-       "proposedStandard": "",
-       "label": "Finish not specified: check for butter or cheese"
-      }
+     "canModify": [
+      "dairy"
      ],
+     "allergenNote": "Gluten and egg: both are in the gnocchi dough, built in. Onion/garlic: onion and garlic in the ragù, built in. Dairy: butter goes in at pick-up only, not in the ragù or the gnocchi, so the kitchen can leave it off. Chicken stock is in the ragù, so it isn't vegetarian.",
+     "flags": [],
      "added": "2026-12-18"
     },
     {
@@ -577,11 +571,11 @@
     },
     {
      "name": "Swan House Pork Chop",
-     "desc": "parsley root velouté, golden chanterelle, rosa del veneto radicchio, mushroom powder, jus",
+     "desc": "parsley root velouté, golden chanterelle, rosa del veneto radicchio, porcini powder, jus",
      "price": "50",
      "raw": false,
      "pron": null,
-     "story": "A bone-in Swan House Farm pork chop, seasoned with a powder made from dried mushrooms. It sits on a parsley root velouté with jus spooned over. On top go golden chanterelles sautéed in butter with shallot and thyme, over raw Rosa del Veneto leaves dressed with lemon and olive oil, so the leaves just wilt under the hot mushrooms. Finished with parsley. The bitter radicchio cuts the richness of the chop.",
+     "story": "A bone-in Swan House Farm pork chop, seasoned with a powder made from dried porcini. It sits on a parsley root velouté with jus spooned over. On top go golden chanterelles sautéed in butter with shallot and thyme, over raw Rosa del Veneto leaves dressed with lemon and olive oil, so the leaves just wilt under the hot mushrooms. Finished with parsley. The bitter radicchio cuts the richness of the chop.",
      "ingredients": [
       {
        "term": "Parsley root velouté",
@@ -594,9 +588,9 @@
        "note": "A wild golden mushroom, firm, with a mild apricot-and-pepper note. Sautéed at pick-up in butter with shallot and thyme."
       },
       {
-       "term": "Mushroom powder",
-       "pronunciation": null,
-       "note": "A mix of dried mushrooms, ground fine. The chop is seasoned with it."
+       "term": "Porcini powder",
+       "pronunciation": "por-CHEE-nee",
+       "note": "Dried porcini mushrooms ground fine. The chop is seasoned with it."
       },
       {
        "term": "Rosa del Veneto",
