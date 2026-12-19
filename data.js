@@ -401,6 +401,49 @@ window.SF = {
       "added": "2026-12-18"
      },
      {
+      "name": "Potato Gnocchi",
+      "desc": "short rib ragù, mushroom powder",
+      "price": "34",
+      "raw": false,
+      "pron": "NYOH-kee",
+      "story": "Potato gnocchi made in house from potato, egg, 00 flour, olive oil and salt, about five ounces to an order. They're served in a short rib ragù slow cooked with carrot, onion, fennel, squash, garlic, rosemary, chili flake, tomato paste, wine and chicken stock, and finished with mushroom powder.",
+      "ingredients": [
+       {
+        "term": "Gnocchi",
+        "pronunciation": "NYOH-kee",
+        "note": "Soft dumplings of potato bound with egg and 00 flour, with a little olive oil and salt."
+       },
+       {
+        "term": "Short rib ragù",
+        "pronunciation": "rah-GOO",
+        "note": "Beef short rib braised with carrot, onion, fennel, squash, garlic, rosemary, chili flake, tomato paste, wine and chicken stock. Beef neck will replace the short rib later."
+       },
+       {
+        "term": "Mushroom powder",
+        "pronunciation": null,
+        "note": "Dried mushrooms ground fine, stirred into the ragù to finish."
+       }
+      ],
+      "allergens": [
+       "gluten",
+       "egg",
+       "allium"
+      ],
+      "canModify": [],
+      "allergenNote": "Gluten and egg: both are in the gnocchi dough, built in. Onion/garlic: onion and garlic in the ragù, built in. Chicken stock is in the ragù, so it isn't vegetarian. The finish at pick-up isn't written down yet, so check with the kitchen before clearing dairy.",
+      "flags": [
+       {
+        "component": "Gnocchi finish at pick-up",
+        "riskAllergens": [
+         "dairy"
+        ],
+        "proposedStandard": "",
+        "label": "Finish not specified: check for butter or cheese"
+       }
+      ],
+      "added": "2026-12-18"
+     },
+     {
       "name": "Chitarra",
       "desc": "manila clams, white wine, garlic, shallot butter, lemon, parsley",
       "price": "30",
@@ -545,7 +588,7 @@ window.SF = {
        {
         "term": "Parsley root velouté",
         "pronunciation": "veh-loo-TAY",
-        "note": "Parsley root and golden potato cooked in cream and stock, then blended smooth. Dairy from the cream. The composition of the stock has not been specified for this prep, so confirm with the kitchen before clearing it for any allergy, allium especially."
+        "note": "Parsley root and Yukon potato sweated without color with garlic, bay and a sachet of thyme and white pepper, deglazed with white wine, then simmered in milk and vegetable stock and blended smooth. Dairy from the milk. Garlic in it."
        },
        {
         "term": "Golden chanterelles",
@@ -573,16 +616,8 @@ window.SF = {
        "allium"
       ],
       "canModify": [],
-      "allergenNote": "Dairy: butter in the chanterelles and cream in the velouté, built in. Onion/garlic: shallot in the chanterelles, built in. The stock and the jus aren't specified yet, so check with the kitchen before clearing any other allergy.",
+      "allergenNote": "Dairy: butter in the chanterelles and milk in the velouté, built in. Onion/garlic: shallot in the chanterelles and garlic in the velouté, built in. The jus isn't specified yet, so check with the kitchen before clearing any other allergy.",
       "flags": [
-       {
-        "component": "Stock in the parsley root velouté",
-        "riskAllergens": [
-         "allium"
-        ],
-        "proposedStandard": "",
-        "label": "Stock in the velouté: composition not specified"
-       },
        {
         "component": "Jus",
         "riskAllergens": [
@@ -20047,5 +20082,5 @@ window.SF = {
    }
   ]
  },
- "build": "1797618934"
+ "build": "1797639117"
 };
