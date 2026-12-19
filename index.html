@@ -2525,7 +2525,7 @@ select.wb-in option{color:#241f15;}
 </div>
 
 <script>
-const BUILD='1797659376';   // stamped by build-data.py at every deploy
+const BUILD='1797660286';   // stamped by build-data.py at every deploy
 let SF; const $=id=>document.getElementById(id);
 function staleCheck(){
   // iOS home-screen apps cache index.html hard but data.js always loads fresh.
@@ -12609,8 +12609,10 @@ function persistBoard(b){
 let atSplitLast=null;
 function atSplit(){ try{ return window.matchMedia('(min-width:900px) and (orientation:landscape)').matches; }catch(e){ return false; } }
 function renderBoard(){
+  if($('boardBody')&&$('chatWrap')&&typeof chScrollBusy==='function'&&chScrollBusy()){ atDeferRender(); return; }   // SCROLL GUARD 2026-12-18
+  if(typeof atRenderDone==='function')atRenderDone();
   if($('boardBody')){ const _ui=atCaptureUI(), split=atSplit(), bb=$('boardBody');
-    const cw=bb.querySelector('.chat-wrap'), stick=!cw||(cw.scrollHeight-cw.scrollTop-cw.clientHeight<80);
+    const cw=bb.querySelector('.chat-wrap'), stick=!cw||((cw.scrollTop>0||cw.scrollHeight<=cw.clientHeight)&&cw.scrollHeight-cw.scrollTop-cw.clientHeight<80);   // a reader parked at the top stays there (Odo 12/18)
     document.body.classList.toggle('at-split-on',split); bb.classList.toggle('at-split',split);
     if(split){ if(atSub==='chat')atSub='tables';
       bb.innerHTML='<div class="at-tablescol">'+atticPaneHTML()+'</div><div class="at-chatcol">'+chatPaneHTML()+'</div>'; }
@@ -13097,7 +13099,7 @@ function atSubGo(v){atSub=v;atOpen='';atDraft=null;if(v==='chat')chatMarkSeen();
 function atCaptureUI(){
   const a=document.activeElement, body=$('boardBody');
   const st={id:'',val:'',s0:0,s1:0,scroll:0};
-  const w=$('chatWrap'); if(w)st.scroll=w.scrollTop;
+  const w=$('chatWrap'); if(w){ st.scroll=w.scrollTop; st.hadWrap=true; }
   st.notes={}; if(body)body.querySelectorAll('textarea[id^="at-nt-"]').forEach(function(x){ if(x.value)st.notes[x.id]=x.value; });   // same for a half-typed table note
   const ci=$('chat-in'); st.chatDraft=ci?ci.value:'';   // keep an unfocused chat draft through redraws (2026-11-22)
   if(a&&a.id&&body&&body.contains(a)&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT')){
@@ -13108,7 +13110,7 @@ function atCaptureUI(){
 }
 function atRestoreUI(st){
   const w=$('chatWrap');
-  if(w)w.scrollTop=st&&st.scroll?st.scroll:w.scrollHeight;
+  if(w)w.scrollTop=(st&&st.hadWrap)?st.scroll:w.scrollHeight;   // 0 means the top, not 'unknown' (2026-12-18)
   const ci=$('chat-in'); if(ci&&st&&st.chatDraft&&!ci.value)ci.value=st.chatDraft;
   if(st&&st.notes)Object.keys(st.notes).forEach(function(id){ const x=$(id); if(x&&!x.value)x.value=st.notes[id]; });
   if(!st||!st.id)return;
@@ -13409,14 +13411,13 @@ async function gifSearch(q){
   try{
     const u='https://api.giphy.com/v1/gifs/'+(q?'search':'trending')+'?api_key='+encodeURIComponent(GIPHY_KEY)+
       '&limit=24&rating=pg&bundle=messaging_non_clips'+(q?'&q='+encodeURIComponent(q):'');
-    const r=await fetch(u); if(!r.ok)throw new Error('http '+r.status);
-    const j=await r.json(); if(seq!==gifSeq)return;
+    const j=await gifFetchJSON(u); if(seq!==gifSeq)return;   // GIPHY_RATE 2026-12-18
     gifRes=(j.data||[]).map(function(g){
       const im=g.images||{}, t=im.fixed_width_small||im.fixed_width||{}, f=im.fixed_width||im.downsized||{};
       return {id:String(g.id||''), thumb:t.url, url:f.url, w:+f.width||200, h:+f.height||150, title:String(g.title||'GIF')};
     }).filter(function(g){ return gifSafe(g.thumb)&&gifSafe(g.url); });
     gifShownQ=q;
-  }catch(e){ if(seq===gifSeq)gifErr='Couldn\'t load GIFs. Check the connection and try again.'; }
+  }catch(e){ if(seq===gifSeq)gifErr=gifErrText(e); }
   if(seq===gifSeq){ gifBusy=false; renderBoard(); }
 }
 function gifSend(i){
@@ -13488,6 +13489,34 @@ function chatPaneHTML(){
    arrives while a finger is down waits for the finger to lift (iOS drops a tap whose target is
    replaced mid-gesture, the 11/01 Attic bug). All buttons route through one delegated listener
    on #crewBody with data-cc actions, so no name is ever pasted into inline JS. */
+/* SCROLL GUARD (Sam 2026-12-18 21:53, "scrolling up is not working in the chat"). On a phone or the iPad a
+   redraw in the middle of a swipe kills the swipe, and the Attic redraws on every seen stamp and table change.
+   While a finger is on a chat list, or it is still coasting from one, snapshot redraws wait. A tap anywhere
+   outside the chat (a table, a button) clears the guard at once, so taps never wait. Both chats use it. */
+let chTouch=false, chScrollAt=0, chInChat=false, chDeferT=null;
+function chIsChat(t){ return !!(t&&t.closest&&t.closest('#chatWrap,#ccList')); }
+document.addEventListener('pointerdown',function(e){ chInChat=chIsChat(e.target); },{passive:true,capture:true});
+document.addEventListener('touchstart',function(e){ chInChat=chIsChat(e.target); chTouch=chInChat; },{passive:true,capture:true});
+['touchend','touchcancel'].forEach(function(ev){ document.addEventListener(ev,function(){ chTouch=false; },{passive:true,capture:true}); });   // a tap that didn't move leaves nothing to wait for; coasting keeps firing scroll
+document.addEventListener('wheel',function(e){ if(chIsChat(e.target)){ chInChat=true; chScrollAt=Date.now(); } },{passive:true,capture:true});
+document.addEventListener('scroll',function(e){ const t=e.target; if(t&&(t.id==='chatWrap'||t.id==='ccList')&&chInChat)chScrollAt=Date.now(); },true);
+// A click is an explicit action: its own redraw never waits (Odo 12/18 #2).
+document.addEventListener('click',function(){ chTouch=false; chScrollAt=0; },true);
+// iOS can suspend a page mid-touch without touchend; never let that strand the guard (Odo #3).
+['pagehide','pageshow'].forEach(function(ev){ window.addEventListener(ev,function(){ chTouch=false; chScrollAt=0; atPtr=false; }); });
+document.addEventListener('visibilitychange',function(){ chTouch=false; chScrollAt=0; atPtr=false; });
+// A finger down anywhere in the Attic: a held-back redraw waits for the tap to finish (Odo #1).
+let atPtr=false;
+document.addEventListener('pointerdown',function(e){ atPtr=!!(e.target&&e.target.closest&&e.target.closest('#boardBody')); },{passive:true,capture:true});
+['pointerup','pointercancel'].forEach(function(ev){ document.addEventListener(ev,function(){ if(atPtr)setTimeout(function(){ atPtr=false; },0); },{passive:true,capture:true}); });
+function chScrollBusy(){ return chInChat&&(chTouch||Date.now()-chScrollAt<800); }
+function atDeferRender(){
+  if(chDeferT)return;
+  chDeferT=setTimeout(function(){ chDeferT=null;
+    if(atPtr||chScrollBusy()){ atDeferRender(); return; }   // still busy: try again, never under a finger
+    if(typeof renderBoard==='function')renderBoard(); },850);
+}
+function atRenderDone(){ if(chDeferT){ clearTimeout(chDeferT); chDeferT=null; } }
 const CC_DAYS=14, CC_PAGE=100, CC_TYPING_MS=6000, CC_TYPING_EVERY=4000, CC_QUIET_DAYS=30;
 const CC_TAGS=[['heads','Heads up'],['event','Event'],['shifts','Shifts wanted'],['general','General']];
 const CC_COLORS=['#e6b85c','#6fb7e8','#e57f6a','#8fd17a','#c79bf2','#f29bc4','#5fd0c0','#f0d35a',
@@ -13602,9 +13631,11 @@ function ccListenReplies(id){
   },function(){ ccErrs.replies=true; ccSnap(); });
 }
 /* A snapshot never repaints under a finger. */
+let ccRetryT=null;
 function ccSnap(){
   if(!ccCanUse()){ if(ccOn)ccStopAll(); return; }   // signed out or session expired: stop loading (Odo 12/18 gate #1)
   if(ccDown){ ccPending=true; return; }
+  if(ccActive()&&chScrollBusy()){ if(!ccRetryT)ccRetryT=setTimeout(function(){ ccRetryT=null; ccSnap(); },850); return; }
   ccPending=false;
   if(ccActive()){ ccPaintList(); ccMarkSeen(); ccPaintWarn(); }
   ccRefreshCard(); if(typeof updateAttn==='function')updateAttn();
@@ -13843,7 +13874,19 @@ function ccReact(id,emo){
     fbDb.collection(coll).doc(id).update(fp,off?firebase.firestore.FieldValue.delete():emo).catch(function(){ ccErrs.write=true; ccPaintWarn(); }); }
 }
 
-/* ---------- GIFs (same GIPHY key and URL guard as the Attic) ---------- */
+/* ---------- GIFs (same GIPHY key and URL guard as the Attic) ----------
+   GIPHY_RATE (Sam 2026-12-18): the beta key allows about 100 searches an hour for the whole house. Results are
+   kept 15 minutes per search on each device (trending included), so reopening the panel costs nothing, and
+   running out says so plainly instead of blaming the connection. Shared by both chats. */
+const GIF_CACHE={};
+async function gifFetchJSON(u){
+  const c=GIF_CACHE[u]; if(c&&Date.now()-c.at<15*60000)return c.j;
+  const r=await fetch(u);
+  if(r.status===429){ const e=new Error('rate'); e.rate=true; throw e; }
+  if(!r.ok)throw new Error('http '+r.status);
+  const j=await r.json(); GIF_CACHE[u]={at:Date.now(),j:j}; return j;
+}
+function gifErrText(e){ return (e&&e.rate)?'GIFs are tapped out for the hour. Try again in a bit.':'Couldn\'t load GIFs. Check the connection and try again.'; }
 async function ccGifSearch(q){
   q=String(q==null?ccGif.q:q).trim(); ccGif.q=q;
   if(!GIPHY_KEY){ ccGif.err='GIF search isn\'t set up yet.'; ccGif.shown=q; ccPaintGif(); return; }
@@ -13851,14 +13894,13 @@ async function ccGifSearch(q){
   try{
     const u='https://api.giphy.com/v1/gifs/'+(q?'search':'trending')+'?api_key='+encodeURIComponent(GIPHY_KEY)+
       '&limit=24&rating=pg&bundle=messaging_non_clips'+(q?'&q='+encodeURIComponent(q):'');
-    const r=await fetch(u); if(!r.ok)throw new Error('http '+r.status);
-    const j=await r.json(); if(seq!==ccGif.seq)return;
+    const j=await gifFetchJSON(u); if(seq!==ccGif.seq)return;
     ccGif.res=(j.data||[]).map(function(g){
       const im=g.images||{}, t=im.fixed_width_small||im.fixed_width||{}, f=im.fixed_width||im.downsized||{};
       return {id:String(g.id||''), thumb:t.url, url:f.url, w:+f.width||200, h:+f.height||150, title:String(g.title||'GIF')};
     }).filter(function(g){ return gifSafe(g.thumb)&&gifSafe(g.url); });
     ccGif.shown=q;
-  }catch(e){ if(seq===ccGif.seq)ccGif.err='Couldn\'t load GIFs. Check the connection and try again.'; }
+  }catch(e){ if(seq===ccGif.seq)ccGif.err=gifErrText(e); }
   if(seq===ccGif.seq){ ccGif.busy=false; ccPaintGif(); }
 }
 function ccGifToggle(){ ccGif.open=!ccGif.open; if(ccGif.open&&ccGif.shown===null)ccGifSearch(''); else ccPaintGif(); }
