@@ -838,6 +838,28 @@ body.tour-on{padding-bottom:230px;}
   cursor:pointer; touch-action:manipulation; padding:0;}
 .chat-rpick button.on{background:rgba(230,200,120,.25);}
 .chat-hint{font-size:11px; color:var(--ink-mute); margin-top:6px;}
+/* ATTIC PAST NIGHTS (2026-12-19): read-only look back at earlier nights of the Attic chat */
+.atp-head{font-size:12px; color:var(--ink-mute); margin:2px 2px 10px;}
+.atp-list{display:flex; flex-direction:column; gap:8px;}
+.atp-day{display:flex; align-items:center; gap:10px; width:100%; min-height:48px; padding:10px 14px; text-align:left;
+  background:rgba(8,12,26,.55); border:1px solid rgba(205,216,244,.14); border-radius:12px; color:var(--ink);
+  font-family:inherit; font-size:14px; cursor:pointer; touch-action:manipulation;}
+.atp-day:active{background:rgba(230,200,120,.11);}
+.atp-day-d{flex:1 1 auto; font-weight:600;}
+.atp-day-n{font-size:12px; color:var(--ink-mute);}
+.atp-day-go{color:var(--gold); font-size:18px; line-height:1;}
+.atp-more,.atp-link,.atp-back,.atp-retry{background:transparent; border:1px solid rgba(230,200,120,.35); color:var(--ink);
+  border-radius:10px; padding:8px 12px; font-family:inherit; font-size:13px; cursor:pointer; touch-action:manipulation;}
+.atp-more{display:block; width:100%; margin-top:10px; min-height:44px;}
+.atp-link{display:block; margin:0 0 8px; min-height:40px;}
+.atp-retry{margin-left:6px; padding:4px 10px;}
+.atp-nighthead{display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;}
+.atp-nighthead b{color:var(--ink); font-size:14px;}
+.atp-wrap{max-height:62vh; overflow-y:auto; -webkit-overflow-scrolling:touch; display:flex; flex-direction:column; gap:9px; padding:2px 2px 4px;}
+.atp-rx{cursor:default;}
+.at-split .at-chatcol .atp{display:flex; flex-direction:column; min-height:0; flex:1 1 auto;}
+.at-split .at-chatcol .atp-wrap{max-height:none; flex:1 1 auto;}
+.at-split .at-chatcol .atp-list{flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch;}   /* older nights stay reachable in the sticky column (Odo r2 #2) */
 .chat-in{flex:1; box-sizing:border-box; min-height:44px; max-height:130px; resize:vertical;
   background:rgba(205,216,244,.06); border:1px solid rgba(205,216,244,.18); border-radius:11px;
   color:var(--ink); padding:11px 12px; font-family:inherit; font-size:14px; line-height:1.4;}
@@ -2500,6 +2522,7 @@ select.wb-in option{color:#241f15;}
     <div class="subtabs" id="atticTabs"><span class="subpill" id="atticPill"></span>
       <button class="subtab active" data-at="tables">Tables</button>
       <button class="subtab" data-at="chat">Chat</button>
+      <button class="subtab" data-at="past">Past nights</button>
     </div>
   </div>
   <div id="boardBody"></div>
@@ -2593,7 +2616,7 @@ select.wb-in option{color:#241f15;}
 </div>
 
 <script>
-const BUILD='1797712057';   // stamped by build-data.py at every deploy
+const BUILD='1797734061';   // stamped by build-data.py at every deploy
 let SF; const $=id=>document.getElementById(id);
 function staleCheck(){
   // iOS home-screen apps cache index.html hard but data.js always loads fresh.
@@ -12682,14 +12705,14 @@ function persistBoard(b){
 let atSplitLast=null;
 function atSplit(){ try{ return window.matchMedia('(min-width:900px) and (orientation:landscape)').matches; }catch(e){ return false; } }
 function renderBoard(){
-  if($('boardBody')&&$('chatWrap')&&typeof chScrollBusy==='function'&&chScrollBusy()){ atDeferRender(); return; }   // SCROLL GUARD 2026-12-18
+  if($('boardBody')&&($('chatWrap')||$('atpPane'))&&typeof chScrollBusy==='function'&&chScrollBusy()){ atDeferRender(); return; }   // SCROLL GUARD 2026-12-18
   if(typeof atRenderDone==='function')atRenderDone();
   if($('boardBody')){ const _ui=atCaptureUI(), split=atSplit(), bb=$('boardBody');
     const cw=bb.querySelector('.chat-wrap'), stick=!cw||((cw.scrollTop>0||cw.scrollHeight<=cw.clientHeight)&&cw.scrollHeight-cw.scrollTop-cw.clientHeight<80);   // a reader parked at the top stays there (Odo 12/18)
     document.body.classList.toggle('at-split-on',split); bb.classList.toggle('at-split',split);
     if(split){ if(atSub==='chat')atSub='tables';
-      bb.innerHTML='<div class="at-tablescol">'+atticPaneHTML()+'</div><div class="at-chatcol">'+chatPaneHTML()+'</div>'; }
-    else bb.innerHTML=(atSub==='chat')?chatPaneHTML():atticPaneHTML();
+      bb.innerHTML='<div class="at-tablescol">'+atticPaneHTML()+'</div><div class="at-chatcol">'+(atSub==='past'?atpPaneHTML():atpSplitLinkHTML()+chatPaneHTML())+'</div>'; }   // ATP 2026-12-19
+    else bb.innerHTML=(atSub==='chat')?chatPaneHTML():(atSub==='past')?atpPaneHTML():atticPaneHTML();   // ATP 2026-12-19
     if(atSplitLast!==split){ const tb=$('atticTabs'); if(tb)tb.querySelectorAll('.subtab').forEach(function(b){b.classList.toggle('active',b.dataset.at===atSub);});
       if(typeof replaceAllPills==='function')requestAnimationFrame(replaceAllPills); }
     atSplitLast=split;
@@ -13164,7 +13187,7 @@ function atAckFlag(t){
 }
 function atPickSec(n){atSec=n;atOpen='';atDraft=null;atMoveFrom='';try{localStorage.setItem('sf-attic-sec-'+atDay(),n);}catch(e){}renderBoard();}
 function atToggleSecs(){atSecOpen=!atSecOpen;renderBoard();}
-function atSubGo(v){atSub=v;atOpen='';atDraft=null;if(v==='chat')chatMarkSeen();renderBoard();}
+function atSubGo(v){atSub=v;atOpen='';atDraft=null;if(v==='chat')chatMarkSeen();if(v==='past'&&typeof atpState==='function'){ const A=atpState(); if(!A.started&&!A.busy)atpLoadMore(); }renderBoard();}
 
 /* A snapshot from anyone else re-renders this tab. Without this, a server typing a
    note loses it mid-sentence the moment the MD seats another table. Capture the
@@ -13173,18 +13196,24 @@ function atCaptureUI(){
   const a=document.activeElement, body=$('boardBody');
   const st={id:'',val:'',s0:0,s1:0,scroll:0};
   const w=$('chatWrap'); if(w){ st.scroll=w.scrollTop; st.hadWrap=true; }
+  const aw=$('atpWrap'); if(aw){ st.atpDay=aw.getAttribute('data-day'); st.atpScroll=aw.scrollTop; }   // ATP 2026-12-19
+  const al=$('atpList'); if(al)st.atpList=al.scrollTop;
   st.notes={}; if(body)body.querySelectorAll('textarea[id^="at-nt-"]').forEach(function(x){ if(x.value)st.notes[x.id]=x.value; });   // same for a half-typed table note
-  const ci=$('chat-in'); st.chatDraft=ci?ci.value:'';   // keep an unfocused chat draft through redraws (2026-11-22)
+  const ci=$('chat-in'), ciMine=!!ci&&ci.dataset.owner===atDraftOwner(); if(ciMine)atChatKeep={day:atDay(),by:currentUserName(),v:ci.value}; st.chatDraft=ciMine?ci.value:atKeptDraft();   // ATP: kept across the archive, never handed to the next login or the next day (Odo r2 #1)   // keep an unfocused chat draft through redraws (2026-11-22)
   if(a&&a.id&&body&&body.contains(a)&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT')){
     st.id=a.id; st.val=a.value;
     try{st.s0=a.selectionStart;st.s1=a.selectionEnd;}catch(e){}
   }
+  if(st.id==='chat-in'&&!ciMine){ st.id=''; st.val=''; }   // someone else's words never follow into a new login (Odo r2 #1)
   return st;
 }
 function atRestoreUI(st){
   const w=$('chatWrap');
   if(w)w.scrollTop=(st&&st.hadWrap)?st.scroll:w.scrollHeight;   // 0 means the top, not 'unknown' (2026-12-18)
+  const aw=$('atpWrap'); if(aw&&st&&st.atpDay&&st.atpDay===aw.getAttribute('data-day'))aw.scrollTop=st.atpScroll;   // ATP 2026-12-19
+  const al=$('atpList'); if(al&&st&&st.atpList)al.scrollTop=st.atpList;
   const ci=$('chat-in'); if(ci&&st&&st.chatDraft&&!ci.value)ci.value=st.chatDraft;
+  if(ci)ci.dataset.owner=atDraftOwner();   // whose box this is, checked at the next capture (Odo r2 #1)
   if(st&&st.notes)Object.keys(st.notes).forEach(function(id){ const x=$(id); if(x&&!x.value)x.value=st.notes[id]; });
   if(!st||!st.id)return;
   const el=$(st.id); if(!el)return;
@@ -13387,7 +13416,7 @@ function chatSend(){
    a touch on this device in the last 45 seconds; otherwise the next touch stamps it. */
 let chatLastTouch=0;
 function chatAttentive(){ return Date.now()-chatLastTouch<45000; }
-function chatOnScreen(){ return document.visibilityState==='visible'&&!!$('board')&&$('board').classList.contains('active')&&(atSub==='chat'||atSplit()); }
+function chatOnScreen(){ return document.visibilityState==='visible'&&!!$('board')&&$('board').classList.contains('active')&&(atSub==='chat'||(atSplit()&&atSub!=='past')); }
 document.addEventListener('pointerdown',function(){ chatLastTouch=Date.now(); },{passive:true,capture:true});
 /* Stamp on CLICK, in the bubble phase, so the tapped control has already run and the redraw cannot
    pull the button out from under the finger (iOS drops a tap whose target is replaced mid-gesture). */
@@ -13547,6 +13576,172 @@ function chatPaneHTML(){
   return h;
 }
 
+/* ===== ATTIC PAST NIGHTS (Sam 2026-12-19, "an archived attic chat tab") ======================
+   A read-only look back at earlier nights of the Attic chat. Spec: specs/2026-12-19-attic-past-nights-spec.md.
+   Nothing here writes to Firestore: no send, no react, no delete, no seen stamp. Messages carry no
+   data-cid/data-emo, so the chat's delegated tap and reaction listeners never match them.
+   Reads: one per night to find it (single-field range + order on 'date', auto-indexed), one count
+   aggregation per night over REST (the compat SDK has no count()), and a night's messages only when
+   it is opened. Counts of closed nights are kept on the device. */
+const ATP_PAGE=7, ATP_COUNT_KEEP=60, ATP_COUNT_MS=10000;
+let ATP=null;
+function atpState(){
+  const t=atDay();
+  if(!ATP||ATP.today!==t)ATP={today:t,days:[],cursor:t,more:true,busy:false,started:false,err:'',open:'',msgs:{},pending:{},openErr:'',counts:atpCountsGet(t)};
+  return ATP;
+}
+function atpCountsGet(t){
+  try{ const o=JSON.parse(localStorage.getItem('sf-atp-counts')||'{}'), out={};
+    if(o&&typeof o==='object')Object.keys(o).forEach(function(k){ const n=o[k]; if(k<t&&typeof n==='number'&&n>=0&&isFinite(n))out[k]=n; });
+    return out; }catch(e){ return {}; }
+}
+function atpCountsSave(A){
+  try{ const o={}; Object.keys(A.counts).filter(function(k){return k<A.today;}).sort().reverse().slice(0,ATP_COUNT_KEEP)
+      .forEach(function(k){ o[k]=A.counts[k]; });
+    localStorage.setItem('sf-atp-counts',JSON.stringify(o)); }catch(e){}
+}
+function atpErrText(e){
+  const c=String((e&&e.code)||''), m=String((e&&e.message)||'');
+  if(c==='failed-precondition'||/requires an index/i.test(m))return 'Past nights need a database index that isn\'t set up. Sam has the note.';
+  return 'Couldn\'t load past nights. Check the connection and try again.';
+}
+/* A result arriving from the network never redraws under a finger (iOS drops the tap). */
+let atpT=null;
+function atpRender(){
+  if(atpT){ clearTimeout(atpT); atpT=null; }
+  if((typeof atPtr!=='undefined'&&atPtr)||chScrollBusy()){ atpT=setTimeout(atpRender,150); return; }   // try again shortly, never under a finger
+  renderBoard();
+}
+function atpBoardOn(){ return !!$('board')&&$('board').classList.contains('active'); }
+async function atpLoadMore(){
+  const A=atpState(); if(A.busy||!A.more)return;
+  A.started=true;
+  if(!fbReady||!fbDb){ A.err='Past nights need the connection. Try again in a minute.'; atpRender(); return; }
+  A.busy=true; A.err=''; atpRender();
+  const fresh=[];
+  try{
+    for(let i=0;i<ATP_PAGE;i++){
+      const s=await fbDb.collection('chat').where('date','<',A.cursor).orderBy('date','desc').limit(1).get({source:'server'});   // never a partial offline cache (Odo 1)
+      if(ATP!==A)return;
+      if(s.empty){ A.more=false; break; }
+      const d=String((s.docs[0].data()||{}).date||'');
+      if(!d||d>=A.cursor){ A.more=false; break; }   // never loop on an odd value
+      A.days.push(d); fresh.push(d); A.cursor=d;
+    }
+  }catch(e){ if(ATP!==A)return; A.err=atpErrText(e); }
+  if(ATP!==A)return;
+  A.busy=false; atpRender();
+  const need=fresh.filter(function(d){ return A.counts[d]==null; });
+  if(!need.length)return;
+  await Promise.all(need.map(function(d){
+    return atpCount(d).then(function(n){ if(ATP===A&&n!=null&&A.counts[d]==null)A.counts[d]=n; }).catch(function(){});
+  }));
+  if(ATP!==A)return;
+  atpCountsSave(A); atpRender();
+}
+function atpRetry(){ const A=atpState(); A.err=''; A.more=true; atpLoadMore(); }
+/* Firestore count() over REST with this page's anonymous sign-in. One read per night. null = unknown;
+   the night is still listed and its number fills in when it is opened. */
+async function atpCount(day){
+  const u=(window.firebase&&firebase.auth)?firebase.auth().currentUser:null;
+  const pid=(window.FIREBASE_CONFIG||{}).projectId;
+  if(!u||!pid||typeof fetch!=='function')return null;
+  const tok=await u.getIdToken();
+  const ac=(typeof AbortController==='function')?new AbortController():null, to=ac?setTimeout(function(){ ac.abort(); },ATP_COUNT_MS):null;
+  try{
+    const r=await fetch('https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(pid)+'/databases/(default)/documents:runAggregationQuery',{
+      method:'POST', signal:ac?ac.signal:undefined,
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok},
+      body:JSON.stringify({structuredAggregationQuery:{
+        structuredQuery:{from:[{collectionId:'chat'}],where:{fieldFilter:{field:{fieldPath:'date'},op:'EQUAL',value:{stringValue:String(day)}}}},
+        aggregations:[{alias:'n',count:{}}]}})});
+    if(!r.ok)return null;
+    const j=await r.json(), rows=Array.isArray(j)?j:[j];
+    const row=rows.find(function(x){ return x&&x.result&&x.result.aggregateFields&&x.result.aggregateFields.n; });
+    const n=row?parseInt(row.result.aggregateFields.n.integerValue,10):NaN;
+    return (isFinite(n)&&n>=0)?n:null;
+  }finally{ if(to)clearTimeout(to); }
+}
+async function atpOpen(day){
+  const A=atpState(); day=String(day||''); if(!day||A.days.indexOf(day)<0)return;
+  A.open=day; A.openErr='';
+  if(A.msgs[day]||A.pending[day]){ renderBoard(); return; }   // one fetch per night at a time (Odo r3 #1)
+  if(!fbReady||!fbDb){ A.openErr='Past nights need the connection. Try again in a minute.'; renderBoard(); return; }
+  A.pending[day]=true; renderBoard();
+  try{
+    const s=await fbDb.collection('chat').where('date','==',day).get({source:'server'});   // Odo 1
+    if(ATP!==A)return;
+    A.msgs[day]=s.docs.map(function(d){ return Object.assign({},d.data(),{id:d.id}); })
+      .sort(function(a,b){ return (a.at||0)-(b.at||0); });   // client sort, no index needed
+    A.counts[day]=A.msgs[day].length; atpCountsSave(A);
+  }catch(e){ if(ATP!==A)return; if(A.open===day)A.openErr=atpErrText(e); }   // a late failure never lands on another night (Odo 4)
+  delete A.pending[day];
+  atpRender();
+}
+function atpBack(){ const A=atpState(); A.open=''; A.openErr=''; renderBoard(); }
+function atpDayLabel(d){
+  const p=String(d).split('-').map(Number), dt=new Date(p[0],(p[1]||1)-1,p[2]||1);
+  return (p.length===3&&!isNaN(dt.getTime()))?dt.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}):String(d);
+}
+function atpCountText(n){ return (typeof n==='number')?(n+(n===1?' message':' messages')):''; }
+function atpReactsHTML(m){
+  const r=(m.reacts&&typeof m.reacts==='object')?m.reacts:{}, by={};
+  Object.keys(r).forEach(function(n){ const e=r[n]; if(CHAT_EMOJI.indexOf(e)<0)return; (by[e]=by[e]||[]).push(n); });
+  const keys=CHAT_EMOJI.filter(function(e){ return by[e]; }); if(!keys.length)return '';
+  return '<div class="chat-reacts">'+keys.map(function(e){
+    return '<span class="chat-rx atp-rx"><span class="chat-rx-e">'+e+'</span>'+esc(by[e].map(function(n){ return String(n).split(' ')[0]; }).join(', '))+'</span>';
+  }).join('')+'</div>';
+}
+function atpMsgHTML(m,meN){
+  const by=String(m.by||''), mine=!!meN&&by===meN, seen=(Array.isArray(m.seen)?m.seen:[]).filter(function(n){ return n!==m.by; });
+  return '<div class="chat-msg atp-msg'+(mine?' mine':'')+'">'+
+    '<div class="chat-meta">'+(typeof ccAvatar==='function'?ccAvatar(by):'')+'<b>'+esc(by.split(' ')[0]||'?')+'</b>'+
+    (m.role==='md'?'<span class="chat-role">MD</span>':'')+'<span class="chat-at">'+esc(atStamp(m.at))+'</span></div>'+
+    chatBodyHTML(m)+
+    (seen.length?'<div class="chat-seen">✓ seen by '+esc(seen.map(function(n){ return String(n).split(' ')[0]; }).join(', '))+'</div>':'')+
+    atpReactsHTML(m)+'</div>';
+}
+function atpNightHTML(A){
+  const d=A.open, msgs=A.msgs[d];
+  let h='<div class="atp-nighthead"><button class="atp-back" onclick="atpBack()">‹ All nights</button><b>'+esc(atpDayLabel(d))+'</b>'+
+    '<span class="atp-day-n">'+esc(atpCountText(msgs?msgs.length:A.counts[d]))+'</span></div>';
+  if(!msgs&&A.openErr)return h+'<div class="at-warn">'+esc(A.openErr)+'<button class="atp-retry" onclick="atpOpen(atpState().open)">Try again</button></div>';
+  if(!msgs)return h+'<div class="board-empty">Loading…</div>';
+  const meN=currentUserName();
+  h+='<div class="atp-wrap" id="atpWrap" data-day="'+esc(d)+'">';
+  if(!msgs.length)h+='<div class="board-empty">No messages that night.</div>';
+  msgs.forEach(function(m){ h+=atpMsgHTML(m,meN); });
+  return h+'</div><div class="chat-hint">Read only. This is the chat as it was that night.</div>';
+}
+function atpPaneHTML(){
+  const A=atpState();
+  if(!A.started&&!A.busy&&atpBoardOn())setTimeout(atpLoadMore,0);
+  let h='<div class="atp" id="atpPane">';
+  if(atSplit())h+='<button class="atp-link" onclick="atpSplitGo(\'tables\')">‹ Tonight\'s chat</button>';
+  if(A.open)return h+atpNightHTML(A)+'</div>';
+  h+='<div class="atp-head">Earlier nights of the Attic chat. Read only.</div>';
+  if(!A.days.length&&(A.busy||(!A.started&&!A.err)))h+='<div class="board-empty">Loading…</div>';
+  else if(!A.days.length&&!A.err&&!A.more)h+='<div class="board-empty">No past nights yet.</div>';
+  if(A.days.length)h+='<div class="atp-list" id="atpList">'+A.days.map(function(d){
+    return '<button class="atp-day" data-day="'+esc(d)+'" onclick="atpOpen(this.dataset.day)">'+
+      '<span class="atp-day-d">'+esc(atpDayLabel(d))+'</span><span class="atp-day-n">'+esc(atpCountText(A.counts[d]))+'</span><span class="atp-day-go">›</span></button>';
+  }).join('')+'</div>';
+  if(A.err)h+='<div class="at-warn">'+esc(A.err)+'<button class="atp-retry" onclick="atpRetry()">Try again</button></div>';
+  else if(A.busy&&A.days.length)h+='<div class="board-empty">Loading…</div>';
+  else if(A.more&&A.days.length)h+='<button class="atp-more" onclick="atpLoadMore()">Show older nights</button>';
+  return h+'</div>';
+}
+/* iPad sideways hides the pill, so the chat column carries its own door in. */
+function atpSplitLinkHTML(){ return '<button class="atp-link" onclick="atpSplitGo(\'past\')">Past nights ›</button>'; }
+/* Swapping the iPad's chat column leaves the tables column alone: an open table and its half-typed
+   details stay put (Odo 2). atSubGo() clears them, so the column has its own switch. */
+function atpSplitGo(v){ atSub=(v==='past')?'past':'tables'; if(atSub==='past'){ const A=atpState(); if(!A.started&&!A.busy)atpLoadMore(); } renderBoard(); }
+/* Tonight's half-typed message survives a trip to Past nights and back (Odo 3). Kept for this person and
+   this service day only; a send empties the box, so the next redraw keeps an empty draft. */
+var atChatKeep=null;
+function atKeptDraft(){ const k=atChatKeep; return (k&&k.day===atDay()&&k.by===currentUserName())?k.v:''; }
+function atDraftOwner(){ return currentUserName()+'|'+atDay(); }
+
 /* ===== CREW CHAT (2026-12-18, Sam) =========================================================
    One room for the whole staff (floor, kitchen, managers) plus a Threads page for posts that
    should stay up. The Attic chat stays the upstairs service channel; nothing here touches it.
@@ -13567,12 +13762,12 @@ function chatPaneHTML(){
    While a finger is on a chat list, or it is still coasting from one, snapshot redraws wait. A tap anywhere
    outside the chat (a table, a button) clears the guard at once, so taps never wait. Both chats use it. */
 let chTouch=false, chScrollAt=0, chInChat=false, chDeferT=null;
-function chIsChat(t){ return !!(t&&t.closest&&t.closest('#chatWrap,#ccList')); }
+function chIsChat(t){ return !!(t&&t.closest&&t.closest('#chatWrap,#ccList,#atpPane')); }
 document.addEventListener('pointerdown',function(e){ chInChat=chIsChat(e.target); },{passive:true,capture:true});
 document.addEventListener('touchstart',function(e){ chInChat=chIsChat(e.target); chTouch=chInChat; },{passive:true,capture:true});
 ['touchend','touchcancel'].forEach(function(ev){ document.addEventListener(ev,function(){ chTouch=false; },{passive:true,capture:true}); });   // a tap that didn't move leaves nothing to wait for; coasting keeps firing scroll
 document.addEventListener('wheel',function(e){ if(chIsChat(e.target)){ chInChat=true; chScrollAt=Date.now(); } },{passive:true,capture:true});
-document.addEventListener('scroll',function(e){ const t=e.target; if(t&&(t.id==='chatWrap'||t.id==='ccList')&&chInChat)chScrollAt=Date.now(); },true);
+document.addEventListener('scroll',function(e){ const t=e.target; if(t&&(t.id==='chatWrap'||t.id==='ccList'||t.id==='atpWrap'||t.id==='atpList')&&chInChat)chScrollAt=Date.now(); },true);
 // A click is an explicit action: its own redraw never waits (Odo 12/18 #2).
 document.addEventListener('click',function(){ chTouch=false; chScrollAt=0; },true);
 // iOS can suspend a page mid-touch without touchend; never let that strand the guard (Odo #3).

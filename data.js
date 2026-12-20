@@ -18874,7 +18874,7 @@ window.SF = {
  },
  "wineInv": {
   "_note": "Wine inventory master for the portal's Wine Inventory tab. Revel button names map to a wine key; a glass button depletes 1/glassesPerBottle of a bottle. Temporary source: 'San Fermo Wine Master & Count' Google Sheet (2026-09-29). 2026-09-30: statuses follow Adrian's printed menu (core-glass = has a glass price on it, core-bottle = bottle only, cellar = off the printed list but kept for verbals/back stock). phaseOut:true = crossed off on his copy, sell through. Keys never change (counts are keyed by them), so a few keys carry an old vintage. 2026-10-27: house white key now holds Brigaldara Soave (key unchanged, counts keyed by it); Contesa Pecorino added, took the Vermentino's glass spot; Specialty Cellars wines ship from Grape Expectations' warehouse. 2026-10-28 (Guinan, Task 1): vendors block = reps, text numbers, cutoff and delivery weekday (Mon=0; default order Thu, deliver Fri until the rep confirms), minimums. Per wine on the list: unit = bottles per case or pack as the rep sells it; rule = Adrian's pattern (par6 keep about 6 as loose bottles, case = 1 case, cases3 = multiples of 3 cases, sixpack2 = two 6-packs, eugenio = Vinifera 5-case mix, pace = sized from sales and rounded to the unit); cost = USD per bottle from the Master sheet Wines tab, null where not on file; usual = Adrian's words. Vandori is cellar on the display but orderable:true (bar prosecco, no Revel button).",
-  "updated": "2026-12-12",
+  "updated": "2026-12-19",
   "glassesPerBottle": 4,
   "vendors": {
    "Elliot Bay": {
@@ -19752,6 +19752,30 @@ window.SF = {
     "status": "cellar",
     "vendor": "",
     "note": "Glass-pour special being run out 2026-10-09. Rings in as Special Glass Pour, which inventory ignores."
+   },
+   {
+    "key": "damilano-lecinquevigne-barolo-2022",
+    "name": "Damilano \"Lecinquevigne\" Barolo 2022",
+    "short": "Damilano Lecinquevigne",
+    "type": "Red",
+    "status": "cellar",
+    "vendor": "Winebow",
+    "unit": 12,
+    "cost": 27.75,
+    "costNote": "Winebow: 31.33 a single bottle, 27.75 at the case break (invoice WA0057444, 12/17, 2 cases at 333.00). Sam 2026-12-19: carry both prices.",
+    "note": "Added 2026-12-19 from the Winebow invoice. Not on the printed list yet; Sam to say where it sells."
+   },
+   {
+    "key": "valle-reale-montepulciano-d-abruzzo",
+    "name": "Valle Reale Montepulciano d'Abruzzo",
+    "short": "Valle Reale",
+    "type": "Red",
+    "status": "cellar",
+    "vendor": "Winebow",
+    "unit": 12,
+    "cost": 14.5,
+    "costNote": "174.00 a case, invoice WA0057444 (12/17). Vintage not on the invoice line.",
+    "note": "Spelt stand-in Sam agreed 2026-12-15 while the Spelt is stuck at port. Added 2026-12-19."
    }
   ],
   "buttons": {
@@ -20086,5 +20110,5 @@ window.SF = {
    }
   ]
  },
- "build": "1797712057"
+ "build": "1797734061"
 };
