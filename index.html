@@ -1551,6 +1551,35 @@ body.locked{overflow:hidden;}
 .consent-row{display:flex; align-items:center; gap:10px; padding:11px 12px; border-radius:10px; background:rgba(90,58,34,.05); border:1px solid var(--moon-edge); margin-bottom:8px; font-size:14.5px; color:var(--wood); font-weight:700; cursor:pointer;}
 .consent-row input{width:18px; height:18px; flex:0 0 auto;}
 .consent-val{font-weight:400; font-size:12px; color:var(--card-mute); margin-left:auto;}
+/* CONTACT CARD 2026-12-19 */
+.pc-who{display:inline-flex; align-items:center; gap:7px; background:none; border:0; padding:0; margin:0; font:inherit; color:inherit; cursor:pointer; text-align:left; -webkit-tap-highlight-color:transparent; touch-action:manipulation; border-radius:999px;}
+.pc-who:focus-visible{outline:2px solid var(--gold); outline-offset:2px;}
+.cc-post-by .pc-who{gap:8px;}
+.cc-avcol .pc-who{display:block;}
+#pcModal .modal-card{max-width:360px; max-height:calc(100dvh - 24px); overflow-y:auto; -webkit-overflow-scrolling:touch;}   /* landscape iPhone: Close/Edit stay reachable (Odo 11 #2) */
+.pc-head{display:flex; align-items:center; gap:12px; margin-bottom:12px;}
+.pc-head .cc-av{width:52px; height:52px; font-size:19px;}
+.pc-head .cc-av-emo{font-size:28px;}
+.pc-name{font-family:'Cormorant Garamond','Caladea',serif; font-size:23px; font-weight:600; color:var(--wood); line-height:1.15; overflow-wrap:anywhere;}
+.pc-list{display:flex; flex-direction:column; gap:8px;}
+.pc-act{display:flex; align-items:center; gap:10px; padding:12px 13px; border-radius:10px; background:rgba(90,58,34,.06); border:1px solid var(--moon-edge); text-decoration:none; color:var(--wood); font-size:15px; font-weight:700; min-height:44px; box-sizing:border-box;}
+a.pc-act:active{background:rgba(90,58,34,.14);}
+.pc-val{margin-left:auto; font-weight:400; font-size:13px; color:var(--card-soft); overflow-wrap:anywhere; text-align:right;}
+.pc-none{padding:12px 13px; border-radius:10px; background:rgba(90,58,34,.05); color:var(--card-soft); font-size:14px; text-align:center;}
+.pc-acts{display:flex; gap:10px; margin-top:14px;}
+.pc-acts button{flex:1; border:none; border-radius:10px; padding:11px; font-size:14px; font-weight:700; cursor:pointer; min-height:44px;}
+.pc-close{background:var(--gold); color:#241f15;}
+.pc-edit{background:rgba(90,58,34,.1); color:var(--wood);}
+.consent-row.consent-off{opacity:.55; cursor:default;}
+.pc-prev-h{font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--card-mute); margin:14px 0 6px;}
+.pc-prev{border:1px dashed var(--moon-edge); border-radius:12px; padding:11px;}
+.pc-prev .pc-head .cc-av{width:38px; height:38px; font-size:14px;}
+.pc-prev .pc-name{font-size:19px;}
+.pc-prev .pc-act{min-height:0; padding:9px 11px; font-size:14px;}
+#consentModal .modal-card{overflow-y:auto;}
+.pc-save-err{color:var(--rust); font-size:12.5px; margin:8px 0 0;}
+.pc-save-err:empty{display:none;}
+.to-submit .pc-cancel{flex:0 0 auto; padding:11px 16px; background:rgba(90,58,34,.1); color:var(--wood);}
 
 /* ---------- staff access (admin) ---------- */
 .acc-add{background:radial-gradient(130% 130% at 28% 18%, var(--moon-hi), var(--moon) 62%, var(--moon-lo)); border-radius:12px; padding:13px 15px 15px; margin-bottom:18px; box-shadow:0 6px 16px rgba(0,0,0,.28);}
@@ -2576,9 +2605,12 @@ select.wb-in option{color:#241f15;}
 </div>
 
 <div class="tour-bar" id="tourBar"></div>
+<div class="modal" id="pcModal" role="dialog" aria-modal="true" aria-label="Contact card" onclick="if(event.target===this)pcBackdrop()">
+  <div class="modal-card"><div id="pcBody"></div></div>
+</div>
 <div class="modal" id="consentModal">
   <div class="modal-card">
-    <h3>How can the team reach you?</h3>
+    <h3>My contact card</h3>
     <div id="consentBody"></div>
   </div>
 </div>
@@ -2616,7 +2648,7 @@ select.wb-in option{color:#241f15;}
 </div>
 
 <script>
-const BUILD='1797734061';   // stamped by build-data.py at every deploy
+const BUILD='1797741994';   // stamped by build-data.py at every deploy
 let SF; const $=id=>document.getElementById(id);
 function staleCheck(){
   // iOS home-screen apps cache index.html hard but data.js always loads fresh.
@@ -3104,7 +3136,7 @@ function startProfilesSync(){
       // keep waiting for the server rather than showing 'not set up yet'.
       if(snap.metadata&&snap.metadata.fromCache&&snap.empty)return;
       profilesLoaded=true;
-      PROFILES={}; snap.docs.forEach(function(d){var o=d.data()||{}; if(o.name)PROFILES[o.name]=o;});
+      PROFILES={}; snap.docs.forEach(function(d){var o=d.data()||{}; if(o.name){ o.id=d.id; PROFILES[o.name]=o; }});   // CONTACT CARD: the id is the document's, always (Odo 5 #4, 7 #3)
       onProfiles();
     },function(){
       // listener errors are terminal — retry with backoff instead of giving up
@@ -3177,6 +3209,7 @@ function applyAuthGate(){
 let authWho='';
 function authSwitch(){
   const k=me?[me.name,!!me.admin,!!me.mgr,me.area||''].join('|'):''; if(k===authWho)return; authWho=k;
+  if(typeof pcClose==='function')pcClose(); if($('consentModal')&&$('consentModal').classList.contains('open'))closeConsent();   // CONTACT CARD (Odo 7 #2)
   annShownSession=false; osShownSession=false;
   dsSub='day'; dsEditStaff=false; dsChg=null; dsPickupOpen=false; dsCovSide=null; dsContactSel=new Set(); dsCovSel=new Set();
   atMoveFrom=''; atOpen=''; atDraft=null; comboPick=null; comboPrimaryPick=null;
@@ -3209,7 +3242,7 @@ function renderAccountBar(){
 
 /* login (blocking gate when signed out) */
 let loginName=null;
-function openLogin(){DEMO=false;nnDrop();if(typeof rcpSignOut==='function')rcpSignOut();if(typeof ccSignOut==='function')ccSignOut();if(typeof slClose==='function')slClose();loginName=null;renderLogin();$('loginGate').classList.add('open');}
+function openLogin(){DEMO=false;nnDrop();if(typeof rcpSignOut==='function')rcpSignOut();if(typeof ccSignOut==='function')ccSignOut();if(typeof slClose==='function')slClose();if(typeof pcClose==='function')pcClose();closeConsent();if($('consentBody'))$('consentBody').innerHTML='';loginName=null;renderLogin();$('loginGate').classList.add('open');}
 function renderLogin(){
   if(!loginName){
     $('loginBody').innerHTML=`<input class="who-search" id="loginSearch" placeholder="Find your name…"><div class="who-list" id="loginList"></div><div class="login-demo"><button class="login-demo-btn" onclick="investorLogin()">Investor sign-in</button><button class="login-demo-btn" onclick="enterDemo()">View as guest (demo)</button></div>`;
@@ -3279,30 +3312,94 @@ async function submitNewPin(){
 function logout(){ try{ var rf=document.getElementById('remyFrame'); if(rf)rf.remove(); document.querySelectorAll('[id$="Modal"]').forEach(function(m){ m.classList.remove('open'); if(m.style&&m.style.display&&m.style.display!=='none')m.style.display='none'; }); }catch(e){}   // BATCH-B: next person never inherits Farm Order or an open editor
   crClosedSession=false;   // CARDREVIEW-ODO
   if(typeof ccSignOut==='function')ccSignOut();   // CREW-CHAT-2026-12-18
+  if(typeof pcClose==='function')pcClose();   // CONTACT CARD 2026-12-19
   clearSession();me=null;if(typeof slClose==='function')slClose();document.body.classList.add('locked');try{if('clearAppBadge' in navigator)navigator.clearAppBadge();}catch(e){}openLogin();}
 
 /* contact-consent wall */
-function openConsent(){
+function openConsent(pre){   // My contact card (CONTACT CARD 2026-12-19): your own choices only, from what is on file
   if(!me)return;
-  const c=me.contact||{call:false,text:false,email:false};
-  $('consentBody').innerHTML=`<p class="consent-lead">Choose how the team can reach you. Only what you check shows in the Directory — you can change this anytime.</p>
-    <label class="consent-row"><input type="checkbox" id="cc-call" ${c.call?'checked':''}> Phone call <span class="consent-val">${esc(me.phone||'no number on file')}</span></label>
-    <label class="consent-row"><input type="checkbox" id="cc-text" ${c.text?'checked':''}> Text <span class="consent-val">${esc(me.phone||'no number on file')}</span></label>
-    <label class="consent-row"><input type="checkbox" id="cc-email" ${c.email?'checked':''}> Email <span class="consent-val">${esc(me.email||'no email on file')}</span></label>
-    <div class="to-submit"><button class="to-go" onclick="saveConsent()">Save</button></div>`;
-  $('consentModal').classList.add('open');
+  // Already open for this person: leave it alone. Every staff snapshot runs afterLogin(), which calls this on a first
+  // login; redrawing would wipe half-made choices under the finger (iOS no-redraw rule).
+  const cb=$('consentBody'), cm=$('consentModal');
+  if(!pre&&cm&&cm.classList.contains('open')&&cb&&cb.getAttribute('data-who')===String(me.id||me.name))return;
+  const c=(pre&&pre.contact)||me.contact||{}, ph=pcDigits(pre&&'phone' in pre?pre.phone:me.phone), em=pcEmailOk(pre&&'email' in pre?pre.email:me.email), phL=ph?pcPhoneLabel(ph):'no number on file';   // pre.phone/email: the server's copy (Odo 6 #2)
+  const row=function(id,lab,on,val,has){ return '<label class="consent-row'+(has?'':' consent-off')+'"><input type="checkbox" id="'+id+'"'+(on===true&&has?' checked':'')+(has?'':' disabled data-none="1"')+' onchange="pcPreview()"> '+lab+' <span class="consent-val">'+esc(val)+'</span></label>'; };
+  cb.innerHTML='<p class="consent-lead">Pick how the crew can reach you. Only what you check shows on your contact card (tap anyone\'s picture in a chat to see theirs) and in the Directory. Managers can still see the number and email on file. You can change this anytime.</p>'+
+    row('cc-text','Text',c.text,phL,!!ph)+row('cc-call','Call',c.call,phL,!!ph)+row('cc-email','Email',c.email,em||'no email on file',!!em)+
+    '<p class="consent-lead">Number or email wrong or missing? Tell a manager.</p>'+
+    '<div class="pc-prev-h">What the crew sees</div><div class="pc-prev" id="pcPrev"></div>'+
+    '<p class="pc-save-err" id="pcSaveErr" role="alert"></p>'+
+    '<div class="to-submit">'+(me.contactSet?'<button class="pc-cancel" onclick="closeConsent()">Cancel</button>':'<button class="pc-cancel" onclick="closeConsent();logout()">Switch user</button>')+'<button class="to-go" onclick="saveConsent()">Save</button></div>';   // never trapped offline (Odo 6 #3)
+  cb.setAttribute('data-who',String(me.id||me.name)); cb.setAttribute('data-ph',ph); cb.setAttribute('data-em',em);   // what the person was shown
+  cb.setAttribute('data-base',pcConsentKey(pre&&pre.base?pre.base:me.contact));   // the saved choices this screen started from (Odo 10 #1)
+  pcGen++;   // a fresh screen: an older save in flight no longer controls it
+  pcPreview();
+  const e=$('pcSaveErr');
+  if(e&&pre&&pre.msg)e.textContent=pre.msg;
+  cm.classList.add('open');
 }
-function closeConsent(){$('consentModal').classList.remove('open');}
+function closeConsent(){$('consentModal').classList.remove('open'); const cbx=$('consentBody'); if(cbx){ ['data-ph','data-em','data-who','data-base'].forEach(function(k){ cbx.removeAttribute(k); }); }   /* nothing of the last person stays on a shared iPad (Odo 13 #2) */ if(typeof pcGen==='number'){ pcGen++; pcSaving=false; }}   // CONTACT CARD: an unfinished save no longer counts, and the next screen is not locked (Odo 8 #3)
+let pcSaving=false, pcGen=0;   // pcGen: only the newest attempt, on the screen as last drawn, may change the screen
+/* CONTACT CARD 2026-12-19 (Odo rounds 1-5). Saving needs a live connection; nothing is queued for later.
+   The write is a transaction: it reads the server's copy of your record, refuses if the number or email there is not
+   the one you were shown, or if your saved choices were changed elsewhere since this screen opened, and only then
+   records your choices. Transactions fail offline instead of queueing. Choices freeze from Save to the outcome.
+   Confirmed: the screen closes. Refused, offline, or no answer before the write was sent: "Not saved", and that
+   attempt can never land later. Write sent but not acknowledged in 10 seconds: "Save not confirmed" (it may still
+   land; if the screen is open when it does, it says so). Choices stay on screen either way. The profile is never edited here; it always shows the latest staff snapshot.
+   People are matched by staff id, never by object (a snapshot replaces `me`). Only the guest view fakes a save. */
 function saveConsent(){
-  if(!me)return;
-  const contact={call:$('cc-call').checked,text:$('cc-text').checked,email:$('cc-email').checked};
-  const patch={contact:contact,contactSet:true};
-  Object.assign(me,patch);
-  if(fbReady&&fbDb&&me.id){ fbDb.collection('staff').doc(me.id).update(patch).catch(function(){}); }
-  closeConsent(); renderAccountBar(); if($('directory')&&$('directory').classList.contains('active'))renderDirectory();
-  /* brand-new user just finished consent — walk them through the app, THEN announce */
-  if(tourPending())setTimeout(welcomeOpen,300);
-  else setTimeout(maybeShowAnnounce,250);
+  if(!me||pcSaving)return;
+  const on=function(id){ const x=$(id); return !!(x&&x.checked&&!x.disabled); };
+  const patch={contact:{call:on('cc-call'),text:on('cc-text'),email:on('cc-email')},contactSet:true};
+  const wid=String(me.id||''), wname=me.name, cb=$('consentBody'), gen=++pcGen;
+  if(!cb||cb.getAttribute('data-who')!==String(me.id||me.name)){ closeConsent(); return; }   // a screen drawn for someone else never saves (Odo 7 #2)
+  const shownPh=cb.getAttribute('data-ph')||'', shownEm=cb.getAttribute('data-em')||'', shownBase=cb.getAttribute('data-base')||'';
+  const shownBaseObj=function(){ try{ return JSON.parse(shownBase||'{}'); }catch(x){ return {}; } };
+  const NOT='Not saved. Try again when you\'re connected.';
+  const say=function(t){ const e=$('pcSaveErr'); if(e)e.textContent=t||''; };
+  const freeze=function(f){ document.querySelectorAll('#consentBody .consent-row input').forEach(function(x){ x.disabled=f||x.getAttribute('data-none')==='1'; }); };
+  const btnSet=function(busy){ const b=document.querySelector('#consentBody .to-go'); if(b){ b.disabled=busy; b.textContent=busy?'Saving…':'Save'; } const c=document.querySelector('#consentBody .pc-cancel'); if(c)c.disabled=busy; };
+  const still=function(){ return !!me&&String(me.id||'')===wid&&me.name===wname; };
+  const mine=function(){ return gen===pcGen&&still()&&pcConsentOpen(); };
+  const finish=function(){
+    closeConsent(); renderAccountBar(); if($('directory')&&$('directory').classList.contains('active'))renderDirectory();
+    /* brand-new user just finished consent — walk them through the app, THEN announce */
+    if(tourPending())setTimeout(welcomeOpen,300);
+    else setTimeout(maybeShowAnnounce,250);
+  };
+  if(DEMO){ Object.assign(me,patch); finish(); return; }   // guest view: session-only, nothing written (as before)
+  if(!wid){ say('Not saved: your staff record could not be found. Tell a manager.'); return; }
+  if(!(fbReady&&fbDb)||(typeof navigator!=='undefined'&&navigator.onLine===false)){ say(NOT); return; }
+  pcSaving=true; say(''); freeze(true); btnSet(true);
+  let over=false;
+  const unlock=function(){ if(gen===pcGen)pcSaving=false; };   // an older attempt never unlocks a newer screen (Odo 8 #3)
+  const stop=function(msg){ if(over)return; over=true; clearTimeout(t); unlock(); if(mine()){ freeze(false); btnSet(false); say(msg); } };
+  let sent=false;   // tx.update() reached: the database may already have it (Odo 9 #1)
+  const t=setTimeout(function(){ stop(sent?'Save not confirmed. Check your choices when you\'re connected.':NOT); },10000);
+  const ref=fbDb.collection('staff').doc(wid);
+  fbDb.runTransaction(function(tx){
+    return tx.get(ref).then(function(d){
+      const x=(d&&d.exists)?(d.data()||{}):null;
+      if(over||gen!==pcGen||!still())throw new Error('pc:superseded');   // timed out ("Not saved" already shown): never commits later (Odo 8 #1)   // a newer save, a redrawn or closed screen, or someone else signed in: never commits (Odo 6 #1, 7 #1)
+      if(!x||x.name!==wname||x.active===false)throw new Error('pc:gone');   // the record must be this person's, and active (Odo 7 #3)
+      if(pcDigits(x.phone)!==shownPh||pcEmailOk(x.email)!==shownEm){ const er=new Error('pc:changed'); er.ph=x.phone; er.em=x.email; throw er; }
+      if(pcConsentKey(x.contact)!==shownBase){ const er=new Error('pc:elsewhere'); er.c=x.contact; er.ph=x.phone; er.em=x.email; throw er; }   // changed on another device (Odo 10 #1)
+      sent=true; tx.update(ref,patch);
+    });
+  }).then(function(){
+    if(over){ if(mine()){ const c2=$('consentBody'); const vis={text:on('cc-text'),call:on('cc-call'),email:on('cc-email')}; say(pcConsentKey(vis)===pcConsentKey(patch.contact)?'That save went through after all.':'Your earlier save went through. The choices on screen now are not saved yet. Tap Save to keep them.');   /* never imply unsaved ticks are saved (Odo 12 #1) */ if(c2&&c2===cb)c2.setAttribute('data-base',pcConsentKey(patch.contact)); } return; }   // late answer: say so; the saved choices are now the base, visible ticks kept (Odo 11 #1)
+    over=true; clearTimeout(t); unlock();
+    if(gen===pcGen&&still())finish();
+  },function(e){
+    const m=String(e&&e.message||'');
+    if(m==='pc:elsewhere'){ if(over)return; over=true; clearTimeout(t); unlock();
+      if(gen===pcGen&&still())openConsent({contact:e.c||{},base:e.c||{},phone:e.ph,email:e.em,msg:'Your choices were changed on another device. These are your choices now. Change them if you want and tap Save.'}); return; }
+    if(m==='pc:changed'){ if(over)return; over=true; clearTimeout(t); unlock();
+      if(gen===pcGen&&still())openConsent({contact:patch.contact,base:shownBaseObj(),phone:e.ph,email:e.em,msg:'Your number or email on file just changed. Check it and tap Save again.'}); return; }
+    if(m==='pc:superseded'){ if(!over){ over=true; clearTimeout(t); unlock(); } return; }
+    stop(m==='pc:gone'?'Not saved: your staff record could not be found. Tell a manager.':NOT);
+  });
 }
 
 /* ===== FIRST-RUN WALKTHROUGH ==============================================
@@ -3351,7 +3448,7 @@ const WELCOME={
   ],
   note:"Ask me or a manager if anything doesn't make sense."
 };
-function welcomeOpen(){
+function welcomeOpen(){ if(typeof pcConsentOpen==='function'&&pcConsentOpen())return;   // CONTACT CARD
   if(!me)return;
   var m=$('welcomeModal');
   if(!m){ m=document.createElement('div'); m.id='welcomeModal'; m.className='comp-modal ann-modal'; document.body.appendChild(m); }
@@ -4038,7 +4135,7 @@ function annAck(){
 }
 function annShouldShow(){ annPick(); if(!(me && me.contactSet && annActive() && !annDismissedNow()))return false;
   return annIsInfo() ? !annAcked() : !annMyRsvp(); }
-function maybeShowAnnounce(){ setTimeout(ckpMaybeShow,900); setTimeout(kqMaybeShow,1200); if(isInvestor()||isHost())return; if(annShownSession)return; if(crOpenNow())return;   /* CARDREVIEW-ODO: crClose retries this */ if(annShouldShow()){ annShownSession=true; annOpen(); } }
+function maybeShowAnnounce(){ if(typeof pcConsentOpen==='function'&&pcConsentOpen())return;   /* CONTACT CARD */ setTimeout(ckpMaybeShow,900); setTimeout(kqMaybeShow,1200); if(isInvestor()||isHost())return; if(annShownSession)return; if(crOpenNow())return;   /* CARDREVIEW-ODO: crClose retries this */ if(annShouldShow()){ annShownSession=true; annOpen(); } }
 /* Full roster behind the tally: staff (from PROFILES.announceRsvp) plus the
    hand-added external entries in ANNOUNCE_GUESTS. Single source both the compact
    tally and the full list (annOpenFullList) read from, so they can't drift. */
@@ -4542,7 +4639,7 @@ function osDismissSig(){ return osAsks().map(function(a){return a.id;}).sort().j
 function osDismissKey(){ return 'sf-openshifts'; }
 function osDismissedNow(){ try{const s=JSON.parse(localStorage.getItem(osDismissKey())||'null'); return !!(s&&s.sig===osDismissSig()&&s.exp&&Date.now()<s.exp);}catch(e){return false;} }
 function osDismiss(){ try{localStorage.setItem(osDismissKey(),JSON.stringify({sig:osDismissSig(),exp:next3am(Date.now())}));}catch(e){} osClose(); }
-function maybeShowOpenShifts(){
+function maybeShowOpenShifts(){ if(typeof pcConsentOpen==='function'&&pcConsentOpen())return;   // CONTACT CARD
   if(osShownSession)return;
   if(!(me&&me.contactSet&&osActive()&&osLoaded&&!osDismissedNow()))return;
   if(!OS_PREVIEW){
@@ -5455,7 +5552,7 @@ function ckpDesc(g){
   if(it.append)return a.status==='confirmed'?g.description:(g.description+' Bar note: '+a.text);
   return a.text;
 }
-function ckpMaybeShow(){
+function ckpMaybeShow(){ if(typeof pcConsentOpen==='function'&&pcConsentOpen())return;   // CONTACT CARD
   if(CKP.shown||!CKP.loaded)return;
   const pv=ckpPreview(); if(!(ckpForMe()||pv))return;
   if(!pv&&!ckpPending().length)return;
@@ -5564,7 +5661,7 @@ function kqItems(){
   return out.filter(function(it){ return it.owner===me.name; });
 }
 function kqPending(){ return kqItems().filter(function(it){ return !KQ.local[it.id]; }); }
-function kqMaybeShow(){
+function kqMaybeShow(){ if(typeof pcConsentOpen==='function'&&pcConsentOpen())return;   // CONTACT CARD
   if(KQ.shown||!KQ.loaded||!KQ.medits||!IAUTH.loaded)return;
   const pv=kqPreview(); if(!(kqForMe()||pv))return;
   if(!kqPending().length)return;
@@ -7737,7 +7834,7 @@ function alertReply(reqId){
       alert('Your reply did NOT send ('+((err&&err.code)||'connection error')+'). It is still in the box — tap Send to retry.');
     });
 }
-function maybeShowAlerts(){
+function maybeShowAlerts(){ if(typeof pcConsentOpen==='function'&&pcConsentOpen())return;   // CONTACT CARD
   if(!me||DEMO||isInvestor()||isHost()||alertsShownSession||!toLoaded)return;
   const am=$('announceModal');
   if(crOpenNow())return;   // CARDREVIEW: crClose retries alerts
@@ -8761,7 +8858,7 @@ function crOpenNow(){ const m=$('cardRevModal'); return !!(m&&m.style.display===
 function crPending(){ return Object.keys(COMP_UP).filter(function(k){ const u=COMP_UP[k]; return /^(fwc|mast)__[a-z0-9-]+$/.test(k)&&u&&u.status==='pending'&&u.name&&(u.cred==='FWC'||u.cred==='MAST'); })
   .map(function(k){ const u=COMP_UP[k]; return {key:k,cred:u.cred,name:u.name,at:+u.uploadedAt||0,expires:u.expires||''}; })
   .sort(function(a,b){ return a.at-b.at; }); }
-function crBusy(){ return document.body.classList.contains('locked')||['announceModal','alertModal','ckpModal','kqModal','compModal'].some(function(id){ const m=$(id); return m&&m.style.display==='flex'; }); }
+function crBusy(){ return (typeof pcConsentOpen==='function'&&pcConsentOpen())||document.body.classList.contains('locked')||['announceModal','alertModal','ckpModal','kqModal','compModal'].some(function(id){ const m=$(id); return m&&m.style.display==='flex'; }); }
 function crMaybeShow(){
   if(!me||DEMO||!crCan()||crClosedSession||!COMP_UP_LOADED||compSyncErr)return;   // CARDREVIEW-ODO: never act on the cached fallback
   const list=crPending(), sig=list.map(function(c){return c.key+'@'+c.at;}).join(',');   // CARDREVIEW-ODO: a replacement upload is a new row
@@ -9376,11 +9473,7 @@ function telHref(p){return 'tel:'+String(p).replace(/[^0-9]/g,'');}
 function smsHref(p){return 'sms:'+String(p).replace(/[^0-9]/g,'');}
 function contactLinks(name){
   const p=PROFILES[name]; if(!p)return '';
-  const c=p.contact||{}; let h='';
-  if(c.call&&p.phone)h+=`<a href="${telHref(p.phone)}">Call</a>`;
-  if(c.text&&p.phone)h+=`<a href="${smsHref(p.phone)}">Text</a>`;
-  if(c.email&&p.email)h+=`<a href="mailto:${esc(p.email)}">Email</a>`;
-  return h;
+  return pcSharedFrom(p).map(function(x){ return '<a href="'+esc(x.href)+'">'+esc(x.label)+'</a>'; }).join('');   // CONTACT CARD: one strict path (Odo 2 #4)
 }
 /* MANAGER full-contact view + multi-recipient messaging.
    Non-managers see the consent-gated directory unchanged. The full phone/email is
@@ -9455,9 +9548,10 @@ function renderDirectory(){const S=SF.staff; $('dirSub').textContent=S.note;
   const mgr=isMgr();
   let h=mgr?dirMgrBarHTML():'';
   h+=`<div class="lead-row">`;
-  S.leads.forEach(l=>{const p=PROFILES[l.name]||{},c=p.contact||{},showPhone=(mgr||c.call||c.text)&&p.phone;
-    const inner=`<div class="lead-name serif">${esc(l.name)}</div><div class="lead-role">${esc(l.role)}</div>${showPhone?`<div class="lead-phone">${esc(p.phone)}</div>`:''}`;
-    h+= showPhone?`<div class="lead-card"><a href="${telHref(p.phone)}">${inner}</a></div>`:`<div class="lead-card">${inner}</div>`;});
+  S.leads.forEach(l=>{const p=PROFILES[l.name]||{},sh=pcSharedFrom(p),d=pcDigits(p.phone);   // CONTACT CARD: the card's strict path; managers keep their full view
+    const L=sh.find(x=>x.m==='call')||sh.find(x=>x.m==='text')||((mgr&&d&&p.active!==false)?{href:'tel:'+d,val:pcPhoneLabel(d)}:null);
+    const inner=`<div class="lead-name serif">${esc(l.name)}</div><div class="lead-role">${esc(l.role)}</div>${L?`<div class="lead-phone">${esc(L.val)}</div>`:''}`;
+    h+= L?`<div class="lead-card"><a href="${esc(L.href)}">${inner}</a></div>`:`<div class="lead-card">${inner}</div>`;});
   h+=`</div>`;
   const D=dirWithExtras();
   [['Front of House','foh'],['Back of House','boh'],['Office','office']].forEach(([lab,key])=>{
@@ -13558,7 +13652,7 @@ function chatPaneHTML(){
   msgs.forEach(function(m){
     const mine=m.by===meN, seen=(m.seen||[]).filter(function(n){return n!==m.by;});
     h+='<div class="chat-msg'+(mine?' mine':'')+'" data-cid="'+esc(m.id)+'">'+
-      '<div class="chat-meta">'+(typeof ccAvatar==='function'?ccAvatar(m.by):'')+'<b>'+esc(String(m.by||'?').split(' ')[0])+'</b>'+   // CREW-CHAT avatars 2026-12-18
+      '<div class="chat-meta">'+pcWho(m.by,(typeof ccAvatar==='function'?ccAvatar(m.by):'')+'<b>'+esc(String(m.by||'?').split(' ')[0])+'</b>')+   // CONTACT CARD   // CREW-CHAT avatars 2026-12-18
       (m.role==='md'?'<span class="chat-role">MD</span>':'')+
       '<span class="chat-at">'+esc(atStamp(m.at))+'</span>'+
       (chatCanDelete(m)?'<button class="chat-x" onclick="chatDelete(\''+esc(m.id)+'\')" aria-label="Delete">✕</button>':'')+'</div>'+
@@ -13695,7 +13789,7 @@ function atpReactsHTML(m){
 function atpMsgHTML(m,meN){
   const by=String(m.by||''), mine=!!meN&&by===meN, seen=(Array.isArray(m.seen)?m.seen:[]).filter(function(n){ return n!==m.by; });
   return '<div class="chat-msg atp-msg'+(mine?' mine':'')+'">'+
-    '<div class="chat-meta">'+(typeof ccAvatar==='function'?ccAvatar(by):'')+'<b>'+esc(by.split(' ')[0]||'?')+'</b>'+
+    '<div class="chat-meta">'+pcWho(by,(typeof ccAvatar==='function'?ccAvatar(by):'')+'<b>'+esc(by.split(' ')[0]||'?')+'</b>')+
     (m.role==='md'?'<span class="chat-role">MD</span>':'')+'<span class="chat-at">'+esc(atStamp(m.at))+'</span></div>'+
     chatBodyHTML(m)+
     (seen.length?'<div class="chat-seen">✓ seen by '+esc(seen.map(function(n){ return String(n).split(' ')[0]; }).join(', '))+'</div>':'')+
@@ -13742,6 +13836,94 @@ var atChatKeep=null;
 function atKeptDraft(){ const k=atChatKeep; return (k&&k.day===atDay()&&k.by===currentUserName())?k.v:''; }
 function atDraftOwner(){ return currentUserName()+'|'+atDay(); }
 
+/* ===== CONTACT CARD (Sam 2026-12-19, "tap an avatar, open their contact card"). Spec: specs/2026-12-19-contact-card-spec.md
+   Tap a name or avatar in the Attic chat, Past nights or Crew Chat: a card with the picture, the name, and only the
+   ways that person said yes to (staff/<slug>.contact, set on My contact card). pcSharedFrom() is the ONLY path from a
+   profile to the card; nothing else here reads phone or email. The card renders once on open and is never redrawn
+   by a snapshot, so nothing is swapped under a finger. ===== */
+/* A number counts only if it is plainly a phone number: digits with spaces, dashes, dots or brackets, an optional
+   leading +. Letters (an "x123" extension, a note) mean it is not shown at all rather than dialled wrong (Odo 1 #3). */
+function pcDigits(p){
+  if(typeof p!=='string'&&typeof p!=='number')return '';   /* arrays or objects never count (Odo 13 #1) */
+  const s=String(p).trim(); if(!/^\+?[0-9\s().-]+$/.test(s))return '';
+  const d=s.replace(/[^0-9]/g,'');
+  if(s[0]==='+')return (d.length>=8&&d.length<=15)?'+'+d:'';
+  return (d.length===10||(d.length===11&&d[0]==='1'))?d:'';
+}
+function pcEmailOk(e){   // one @, a plain local part without leading, trailing or double dots, and real domain labels (Odo 9 #2)
+  if(typeof e!=='string')return '';   /* arrays or objects never count (Odo 13 #1) */
+  e=e.trim(); const at=e.split('@'); if(at.length!==2)return '';
+  const loc=at[0], dom=at[1].toLowerCase(), bad=/[\s\x00-\x1f\x7f<>"'(),;:\\?&#%\/\[\]]/;
+  if(!loc||loc.length>64||bad.test(loc)||loc[0]==='.'||loc[loc.length-1]==='.'||loc.indexOf('..')>=0)return '';
+  const L=dom.split('.'); if(L.length<2||dom.length>253)return '';
+  if(!L.every(function(x){ return /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/.test(x); }))return '';
+  if(!/^[a-z]{2,}$/.test(L[L.length-1]))return '';
+  return e;
+}
+function pcPhoneLabel(d){   // US numbers as (206) 555-0101; anything else exactly as dialled (Odo 4 #3)
+  const us=(d[0]==='+')?((d.length===12&&d.slice(0,2)==='+1')?d.slice(2):''):(d.length===10?d:(d.length===11&&d[0]==='1')?d.slice(1):'');
+  return us?'('+us.slice(0,3)+') '+us.slice(3,6)+'-'+us.slice(6):d;
+}
+function pcSharedFrom(p){
+  const out=[]; if(!p||typeof p!=='object'||p.active===false)return out;
+  const c=(p.contact&&typeof p.contact==='object')?p.contact:{}, ph=pcDigits(p.phone), em=pcEmailOk(p.email);
+  if(c.text===true&&ph)out.push({m:'text',label:'Text',val:pcPhoneLabel(ph),href:'sms:'+ph});
+  if(c.call===true&&ph)out.push({m:'call',label:'Call',val:pcPhoneLabel(ph),href:'tel:'+ph});
+  if(c.email===true&&em)out.push({m:'email',label:'Email',val:em,href:'mailto:'+em});
+  return out;
+}
+function pcShared(name){ return (name&&Object.prototype.hasOwnProperty.call(PROFILES,name))?pcSharedFrom(PROFILES[name]):[]; }
+function pcListHTML(list,live){
+  if(!list.length)return '<div class="pc-none">No contact info shared</div>';
+  return '<div class="pc-list">'+list.map(function(x){
+    const inner='<span class="pc-lab">'+esc(x.label)+'</span><span class="pc-val">'+esc(x.val)+'</span>';
+    return live?'<a class="pc-act pc-'+x.m+'" href="'+esc(x.href)+'">'+inner+'</a>':'<span class="pc-act pc-'+x.m+'">'+inner+'</span>';
+  }).join('')+'</div>';
+}
+function pcHeadHTML(name){ return '<div class="pc-head">'+(typeof ccAvatar==='function'?ccAvatar(name,true):'')+'<div class="pc-name">'+esc(name||'?')+'</div></div>'; }
+let pcFor='', pcAt=0;
+function pcOpen(name){
+  name=String(name||''); if(!me||!name)return;
+  const m=$('pcModal'), b=$('pcBody'); if(!m||!b)return;
+  const mine=!DEMO&&name===currentUserName();
+  pcFor=name; pcAt=Date.now();
+  b.innerHTML=pcHeadHTML(name)+pcListHTML(pcShared(name),true)+
+    '<div class="pc-acts">'+(mine?'<button type="button" class="pc-edit" onclick="pcEditMine()">Edit my contact card</button>':'')+
+    '<button type="button" class="pc-close" onclick="pcClose()">Close</button></div>';
+  m.classList.add('open');
+}
+/* A tap on the dimmed backdrop closes the card, but not the second tap of a double-tap that opened it. */
+function pcBackdrop(){ if(Date.now()-pcAt>400)pcClose(); }
+function pcClose(){ pcFor=''; const m=$('pcModal'); if(m)m.classList.remove('open'); const b=$('pcBody'); if(b)b.innerHTML=''; }
+function pcEditMine(){ pcClose(); if(me&&!DEMO)openConsent(); }
+/* The tap target in a chat row: a real button, so a tap on it is never half of a double-tap reaction. */
+function pcWho(name,inner){
+  if(!name)return inner;
+  return '<button type="button" class="pc-who" data-pc="'+esc(name)+'" aria-label="Contact card for '+esc(name)+'">'+inner+'</button>';
+}
+/* Capture phase: the card opens and the tap stops here, before the chats' own delegated listeners see it. */
+document.addEventListener('click',function(e){
+  const t=e&&e.target&&e.target.closest?e.target.closest('[data-pc]'):null; if(!t)return;
+  e.preventDefault(); e.stopPropagation(); pcOpen(t.getAttribute('data-pc'));
+},true);
+/* My contact card: the live preview of what the crew sees, from the boxes as they stand (not yet saved). */
+function pcPreview(){
+  const el=$('pcPrev'); if(!el||!me)return;
+  const on=function(id){ const x=$(id); return !!(x&&x.checked&&!x.disabled); };
+  const cb=$('consentBody'), ph=cb?cb.getAttribute('data-ph')||'':'', em=cb?cb.getAttribute('data-em')||'':'';   // exactly what the screen shows (Odo 6 #2)
+  el.innerHTML=pcHeadHTML(me.name)+pcListHTML(pcSharedFrom({active:true,phone:ph,email:em,contact:{text:on('cc-text'),call:on('cc-call'),email:on('cc-email')}}),false);
+}
+/* The second tap of a double-tap that opened the card must not land on a Text/Call/Email link under it (Odo 8 #2). */
+document.addEventListener('click',function(e){
+  const a=e&&e.target&&e.target.closest?e.target.closest('#pcBody a, #pcBody .pc-close, #pcBody .pc-edit'):null; if(!a)return;   // Close and Edit too (Odo 12 #2)
+  if(Date.now()-pcAt<400){ e.preventDefault(); e.stopPropagation(); }
+},true);
+/* The saved choices as one comparable string: only === true counts as a yes. */
+function pcConsentKey(c){ c=(c&&typeof c==='object')?c:{}; return JSON.stringify({text:c.text===true,call:c.call===true,email:c.email===true}); }
+/* While My contact card is open, nothing else pops up over it (welcome tour, announcements, alerts), even from a
+   delayed callback. Saving closes it and then lets them through (Odo 5 #2). */
+function pcConsentOpen(){ const m=$('consentModal'); return !!m&&m.classList.contains('open'); }
+/* ===== /CONTACT CARD ===== */
 /* ===== CREW CHAT (2026-12-18, Sam) =========================================================
    One room for the whole staff (floor, kitchen, managers) plus a Threads page for posts that
    should stay up. The Attic chat stays the upstairs service channel; nothing here touches it.
@@ -14221,8 +14403,8 @@ function ccReactsHTML(m){
 function ccMsgHTML(m,prev){
   const mine=m.by===ccMe(), grouped=prev&&prev.by===m.by&&(m.at-prev.at)<5*60000&&ccDayLabel(prev.at)===ccDayLabel(m.at);
   return '<div class="cc-msg'+(mine?' mine':'')+(grouped?' cc-grouped':'')+(ccMentionsMe(m)&&!mine?' cc-mentioned':'')+'" data-mid="'+esc(m.id)+'" style="--cc:'+ccColor(m.by)+'">'+
-    '<div class="cc-avcol">'+(grouped?'':ccAvatar(m.by))+'</div><div class="cc-bubble">'+
-    (grouped?'':'<div class="cc-meta"><b>'+esc(m.by||'?')+'</b><span class="cc-time">'+esc(ccClock(m.at||0))+'</span>'+
+    '<div class="cc-avcol">'+(grouped?'':pcWho(m.by,ccAvatar(m.by)))+'</div><div class="cc-bubble">'+
+    (grouped?'':'<div class="cc-meta">'+pcWho(m.by,'<b>'+esc(m.by||'?')+'</b>')+'<span class="cc-time">'+esc(ccClock(m.at||0))+'</span>'+
       ((ccCanDel(m)&&!m._failed)?'<button type="button" class="chat-x" data-cc="del" data-id="'+esc(m.id)+'" aria-label="Delete">✕</button>':'')+'</div>')+
     ccBodyHTML(m)+(m._failed?'<div class="cc-failed">Not sent. <button type="button" data-cc="retry" data-id="'+esc(m.id)+'">Retry</button> <button type="button" data-cc="discard" data-id="'+esc(m.id)+'">Discard</button></div>':ccReactsHTML(m))+
     (grouped&&ccCanDel(m)&&!m._failed?'<button type="button" class="chat-x cc-x-g" data-cc="del" data-id="'+esc(m.id)+'" aria-label="Delete">✕</button>':'')+
@@ -14260,7 +14442,7 @@ function ccOpenThreadHTML(){
   const t=CT[ccThread]; if(!t)return '<div class="board-empty">This thread is gone.</div>';
   const post=Object.assign({id:ccThread},t);
   let h='<div class="cc-post" data-mid="'+esc(ccThread)+'" style="--cc:'+ccColor(t.by)+'"><div class="cc-trow-top">'+ccTagChip(t.tag)+(t.closed?'<span class="cc-closed">closed</span>':'')+'<span class="cc-time">'+esc(ccDayLabel(t.at||0))+' '+esc(ccClock(t.at||0))+'</span></div>'+
-    '<div class="cc-post-by">'+ccAvatar(t.by,true)+'<b>'+esc(t.by||'?')+'</b></div>'+ccBodyHTML(post)+ccReactsHTML(post)+
+    '<div class="cc-post-by">'+pcWho(t.by,ccAvatar(t.by,true)+'<b>'+esc(t.by||'?')+'</b>')+'</div>'+ccBodyHTML(post)+ccReactsHTML(post)+
     (ccCanDel(t)?'<button type="button" class="cc-linkbtn" data-cc="'+(t.closed?'reopen':'close')+'" data-id="'+esc(ccThread)+'">'+(t.closed?'Reopen thread':'Close thread')+'</button>':'')+'</div>';
   if(crLoadedFor!==ccThread&&!ccErrs.replies)h+='<div class="board-empty">Loading replies…</div>';
   else h+=ccMsgsHTML(ccList(Object.assign({},CR,ccFailedIn('t:'+ccThread))).filter(function(r){return r.thread===ccThread;}),ccErrs.replies?'Replies could not load.':'No replies yet.');
