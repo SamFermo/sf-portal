@@ -2648,7 +2648,7 @@ select.wb-in option{color:#241f15;}
 </div>
 
 <script>
-const BUILD='1797874023';   // stamped by build-data.py at every deploy
+const BUILD='1797878087';   // stamped by build-data.py at every deploy
 let SF; const $=id=>document.getElementById(id);
 function staleCheck(){
   // iOS home-screen apps cache index.html hard but data.js always loads fresh.
@@ -10851,7 +10851,7 @@ function dsDayEventHeaderHTML(iso){
    Messages to that guest and the manager presses send there. The page can't know whether it was sent, so a
    row only ever says "opened".
    DATA: nines/tonight, replaced each afternoon by bridge/opentable/nines_push.py (gift card intake, 2:45pm).
-   {date, status: ok|none|closed|failed|cleared, reason, at, expires_ms, parties:[{id,time,first,size,phone,note,conf,msg}],
+   {date, status: ok|none|closed|failed|cleared, reason, at, expires_ms, parties:[{id,time,first,size,phone,note,conf,msg}], also:[same shape, 2026-12-21],
     opened:{<party id>:{by,at,msg}}}
    PRIVACY: guest numbers never go through the portal's own anonymous sign-in, because any visitor has that. This
    uses a separate Google sign-in (Firebase app 'nines') and the database only answers the work phone's account and
@@ -10911,6 +10911,16 @@ function nnSignOut(){ const u=NN.user; nnStop(); gnStop(); if(!NN.auth)return; N
 function nnLate(){ const d=new Date(); return d.getHours()*60+d.getMinutes()>=15*60+30; }
 /* Today's document only. Anything else is dropped from memory, so yesterday's guests can't show. */
 function nnToday(){ const d=NN.doc; if(d&&(d.date!==todayISO()||!(Date.now()<d.expires_ms))){ NN.doc=null; NN.msg=''; return null; } return d; }
+/* ALSO WORTH CONFIRMING (Sam, 2026-12-21): a short list of earlier tables, picked by nines_push.py. Same plain text, document, taps and
+   lock as the nines. */
+function nnAll(d){ return (d.parties||[]).concat(Array.isArray(d.also)?d.also:[]); }
+function nnAlsoHTML(){
+  if(!NN.app||!NN.user||NN.state!=='ready')return ''; const d=nnToday(); if(!d||(d.status!=='ok'&&d.status!=='none')||!Array.isArray(d.also))return '';
+  const op=d.opened||{}; return '<div class="ds-contact nn-card" id="nn-also"><div class="ds-side-head">Also worth confirming</div>'
+    +(NN.off?'<div class="ds-alert">Connection lost. This list may be out of date.</div>':'')
+    +(d.also.length?'<p class="nn-p">Earlier tables worth a quick text today. <b>Work phone only</b>, same as above.</p>'+d.also.map(function(p){return nnRow(p,op);}).join(''):'<div class="ds-empty">Nobody else to confirm tonight.</div>')
+    +(NN.msg&&NN.last&&d.also.some(function(p){return p.id===NN.last;})?'<div class="ds-alert">'+esc(NN.msg)+'</div>':'')
+    +'<div class="nn-foot">Book read at '+esc(dsWxStamp(d.at))+'. Later bookings and cancellations won\'t show.</div></div>'; }
 function nnRow(p,op){
   const o=op[p.id], can=/^\+\d{8,15}$/.test(p.phone||''), moved=o&&o.msg!==p.msg;
   let h='<div class="nn-row'+(o&&!moved?' done':'')+'"><div class="nn-top"><b>'+esc(p.time)+'</b><span class="nn-who">'+esc(p.first||'No first name')+'</span><span class="nn-size">party of '+esc(p.size)+'</span>'
@@ -10994,7 +11004,7 @@ function gnPaint(){ const el=$('ds-guests');
   else if(GN.state==='failed'&&GN.code!=='permission-denied')b='<div class="ds-alert">Tonight\'s guest notes couldn\'t load. Check the connection.</div><div class="nn-act"><button class="ds-row-btn" onclick="gnRetry()">Check again</button></div>';
   else b='<div class="ds-empty">'+(new Date().getHours()<10?'Tonight\'s guest notes come in by 10am.':'Tonight\'s guest notes aren\'t here. Check the book in OpenTable.')+'</div><div class="nn-act"><button class="ds-row-btn" onclick="gnRetry()">Check again</button></div>';
   el.innerHTML='<div class="ds-contact nn-card"><div class="ds-side-head">Tonight\'s guests</div>'+b+'</div>'; }
-function nnHTML(){ return '<div class="ds-contact nn-card"><div class="ds-side-head">Confirm the 9 o\'clocks'+(NN_MANAGERS?'':' · only you see this')+'</div>'+nnBody()+(NN.msg?'<div class="ds-alert">'+esc(NN.msg)+'</div>':'')+'</div>'; }
+function nnHTML(){ return '<div class="ds-contact nn-card"><div class="ds-side-head">Confirm the 9 o\'clocks'+(NN_MANAGERS?'':' · only you see this')+'</div>'+nnBody()+(NN.msg?'<div class="ds-alert">'+esc(NN.msg)+'</div>':'')+'</div>'+nnAlsoHTML(); }
 function nnPaint(){ dkPaint(); gnPaint(); const el=$('ds-nines'); if(!nnCan()){ if(NN.unsub||NN.doc)nnStop(); if(el)el.innerHTML=''; return; }
   if(!el)return; nnBoot(); nnListen(); el.innerHTML=nnHTML(); }
 /* Every change goes through the saved list, so two managers can't both text a guest unknowingly, and a party that
@@ -11002,17 +11012,17 @@ function nnPaint(){ dkPaint(); gnPaint(); const el=$('ds-nines'); if(!nnCan()){ 
 function nnTx(id,fn){
   const ref=NN.db.collection(NN_DOC[0]).doc(NN_DOC[1]);
   return NN.db.runTransaction(function(tx){ return tx.get(ref).then(function(s){
-    const d=s.exists?s.data():null, p=d&&d.date===todayISO()&&(d.parties||[]).find(function(x){return x.id===id;});
+    const d=s.exists?s.data():null, p=d&&d.date===todayISO()&&(d.status==='ok'||d.status==='none')&&nnAll(d).find(function(x){return x.id===id;});
     if(!p)throw new Error('nn:That party is no longer on tonight\'s list.');
     const w={}; w['opened.'+id]=fn(p,(d.opened||{})[id]); tx.update(ref,w); return p; }); });
 }
 function nnFail(e){ const m=String(e&&e.message||''); NN.msg=(m.indexOf('nn:')===0?m.slice(3):'That didn\'t save. Check the connection and try again.')+' Nothing was opened.'; }
 function nnOpenUrl(u){ window.location.href=u; }
 function nnSend(id){
-  if(!nnCan()||NN.busy)return; const d=nnToday(), p=d&&(d.parties||[]).find(function(x){return x.id===id;}); if(!p)return nnPaint();
+  if(!nnCan()||NN.busy)return; const d=nnToday(), p=d&&nnAll(d).find(function(x){return x.id===id;}); if(!p)return nnPaint();
   const had=(d.opened||{})[id], txt=p.msg, num=p.phone, who=me.name, by=String((me&&me.name)||'').split(' ')[0]||'a manager';
   if(had&&had.msg===txt&&!confirm(had.by+' already opened this text at '+dsWxStamp(had.at)+'. Open it again?'))return;
-  NN.busy=id; NN.msg=''; nnPaint();
+  NN.busy=id; NN.last=id; NN.msg=''; nnPaint();
   nnTx(id,function(q,o){
       if(q.msg!==txt||q.phone!==num)throw new Error('nn:That booking just changed. Check the new text and tap again.');
       if(o&&o.msg===txt&&!(had&&had.at===o.at))throw new Error('nn:'+o.by+' just opened this one.');
@@ -11020,7 +11030,7 @@ function nnSend(id){
     .then(function(){ NN.busy=''; nnPaint(); if(!nnCan()||me.name!==who)return;   // logged out while it saved
       nnOpenUrl(woSmsHref(num,txt)); },function(e){ NN.busy=''; nnFail(e); nnPaint(); });
 }
-function nnUndo(id){ if(!nnCan()||NN.busy)return; const d=nnToday(), had=d&&(d.opened||{})[id]; if(!had)return nnPaint(); NN.busy=id; NN.msg='';
+function nnUndo(id){ if(!nnCan()||NN.busy)return; const d=nnToday(), had=d&&(d.opened||{})[id]; if(!had)return nnPaint(); NN.busy=id; NN.last=id; NN.msg='';
   nnTx(id,function(p,o){ if(!o||o.at!==had.at)throw new Error('nn:Someone just changed that one. Check it again.'); return firebase.firestore.FieldValue.delete(); }).then(function(){ NN.busy=''; nnPaint(); },function(e){ NN.busy=''; nnFail(e); NN.msg=NN.msg.replace(' Nothing was opened.',''); nnPaint(); }); }
 /* Every 20 seconds, and the moment the phone wakes or comes back from Messages: drop the list at midnight or when
    the manager signs out, and look again if it hadn't arrived. */
