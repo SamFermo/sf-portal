@@ -402,11 +402,11 @@ window.SF = {
      },
      {
       "name": "Potato Gnocchi",
-      "desc": "short rib ragù, porcini powder",
+      "desc": "short rib ragù, porcini powder, pecorino, fried sage",
       "price": "34",
       "raw": false,
       "pron": "NYOH-kee",
-      "story": "Potato gnocchi made in house from potato, egg, 00 flour, olive oil and salt, about five ounces to an order. They're served in a short rib ragù slow cooked with carrot, onion, fennel, squash, garlic, rosemary, chili flake, tomato paste, wine and chicken stock, and finished with porcini powder.",
+      "story": "Potato gnocchi made in house from potato, egg, 00 flour, olive oil and salt, about five ounces to an order. They're served in a short rib ragù slow cooked with carrot, onion, fennel, squash, garlic, rosemary, chili flake, tomato paste, wine and chicken stock, and finished with porcini powder, grated pecorino and fried sage.",
       "ingredients": [
        {
         "term": "Gnocchi",
@@ -422,6 +422,16 @@ window.SF = {
         "term": "Porcini powder",
         "pronunciation": "por-CHEE-nee",
         "note": "Dried porcini mushrooms ground fine, stirred into the ragù to finish."
+       },
+       {
+        "term": "Pecorino",
+        "pronunciation": "peh-koh-REE-noh",
+        "note": "Aged sheep's milk cheese, grated over the top to finish."
+       },
+       {
+        "term": "Fried sage",
+        "pronunciation": "",
+        "note": "Sage leaves fried crisp and set on top."
        }
       ],
       "allergens": [
@@ -433,9 +443,9 @@ window.SF = {
       "canModify": [
        "dairy"
       ],
-      "allergenNote": "Gluten and egg: both are in the gnocchi dough, built in. Onion/garlic: onion and garlic in the ragù, built in. Dairy: butter goes in at pick-up only, not in the ragù or the gnocchi, so the kitchen can leave it off. Chicken stock is in the ragù, so it isn't vegetarian.",
+      "allergenNote": "Gluten and egg: both are in the gnocchi dough, built in. Onion/garlic: onion and garlic in the ragù, built in. Dairy: butter at pick-up and the pecorino garnish, nothing in the ragù or the gnocchi, so the kitchen can leave both off. Chicken stock is in the ragù, so it isn't vegetarian.",
       "flags": [],
-      "added": "2026-12-18"
+      "added": "2026-12-20"
      },
      {
       "name": "Chitarra",
@@ -20114,5 +20124,5 @@ window.SF = {
    }
   ]
  },
- "build": "1797775601"
+ "build": "1797812235"
 };
