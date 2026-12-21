@@ -2648,7 +2648,7 @@ select.wb-in option{color:#241f15;}
 </div>
 
 <script>
-const BUILD='1797812235';   // stamped by build-data.py at every deploy
+const BUILD='1797821699';   // stamped by build-data.py at every deploy
 let SF; const $=id=>document.getElementById(id);
 function staleCheck(){
   // iOS home-screen apps cache index.html hard but data.js always loads fresh.
@@ -6198,7 +6198,7 @@ function studyCardHTML(){
 function wiCanTab(){ if(!me)return false; if(typeof isInvestor==='function'&&isInvestor())return false;
   if(me.admin||me.mgr)return true;
   return WI_VIEWERS.indexOf(String(me.name||'').trim().split(/\s+/)[0].toLowerCase())>=0; }
-function wiData(){ const d=(window.SF&&SF.wineInv)||{}; return {wines:d.wines||[],buttons:d.buttons||{},ignore:d.ignore||[],gpb:+d.glassesPerBottle||4}; }
+function wiData(){ const d=(window.SF&&SF.wineInv)||{}; return {wines:d.wines||[],buttons:d.buttons||{},ignore:d.ignore||[],gpb:+d.glassesPerBottle||4,pours:d.pours||{},ozb:+d.ozPerBottle||25.36}; }
 function wiRef(){ return fbDb.collection('board').doc('wineinv'); }
 function wiIso(d){ const p=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
 function wiSvcDate(ms){ return wiIso(new Date(ms-3*3600*1000)); }
@@ -6215,7 +6215,7 @@ function wiLoadRevel(force){
   if(!force&&WI.revelErrAt&&Date.now()-WI.revelErrAt<2*60*1000)return;   // after a failure, wait before trying again
   WI.revelPending=true;
   fbDb.collection('revel').get().then(function(snap){ WI.revelPending=false; const m={};
-    snap.docs.forEach(function(d){ const w=((d.data()||{}).drinks||{}).wine; if(w&&(w.bottle_items||w.glass_items))m[d.id]={b:w.bottle_items||[],g:w.glass_items||[]}; });
+    snap.docs.forEach(function(d){ const dr=(d.data()||{}).drinks||{}, w=dr.wine, top=Array.isArray(dr.top)?dr.top:[]; if(w&&((w.bottle_items||[]).length||(w.glass_items||[]).length))m[d.id]={b:w.bottle_items||[],g:w.glass_items||[],c:top}; });   /* c = cocktails etc., for pours (2026-12-20); a day counts only once its wine detail is in (Odo 12/20) */
     WI.revel=m; WI.revelAt=Date.now(); WI.revelErr=false; wiRefresh(); })
   .catch(function(){ WI.revelPending=false; WI.revelErr=true; WI.revelErrAt=Date.now(); wiRefresh(); });
 }
@@ -6241,13 +6241,21 @@ function wiCompute(D,doc,rv){
   dates.forEach(function(ds){ ['b','g'].forEach(function(kind){ (rv[ds][kind]||[]).forEach(function(it){
     const name=String(it.name||''), q=+it.qty||0; if(!q)return;
     if(ign[name])return;
+    const pw=(D.pours||{})[name];   /* a pour item rung as a wine button (e.g. the $0 Special Occasion Pour, class Wine by the Glass): oz, not a glass */
+    if(pw&&typeof pw==='object'&&pw.key&&pw.oz){ const ps=out[pw.key]; if(!ps)return; const pb=q*(+pw.oz)/(D.ozb||25.36); if(ps.svc&&ds>=ps.svc)ps.sold+=pb; if(from28&&ds>=from28)ps.wk+=pb/4; return; }
     const key=D.buttons[name];
     if(!key){ if(from28&&ds>=from28)unmapped[name]=(unmapped[name]||0)+q; return; }
     const s=out[key]; if(!s)return;
     const bt=kind==='g'?q/D.gpb:q;
     if(s.svc&&ds>=s.svc)s.sold+=bt;
     if(from28&&ds>=from28)s.wk+=bt/4;
-  }); }); });
+  }); });
+    /* 2026-12-20: Vandori leaves through cocktails and special-occasion pours. Only items on D.pours count; oz/ozPerBottle each. */
+    (rv[ds].c||[]).forEach(function(it){ const p=(D.pours||{})[String(it.name||'')], q=+it.qty||0; if(!q||!p||typeof p!=='object'||!p.key||!p.oz)return;
+      const s=out[p.key]; if(!s)return; const bt=q*(+p.oz)/(D.ozb||25.36);
+      if(s.svc&&ds>=s.svc)s.sold+=bt;
+      if(from28&&ds>=from28)s.wk+=bt/4; });
+  });
   Object.keys(out).forEach(function(k){ const s=out[k]; s.onHand=s.count==null?null:s.count+s.inQ+s.adj-s.sold; s.weeks=(s.onHand!=null&&s.wk>0)?s.onHand/s.wk:null; });
   return {byKey:out,lastDate:lastDate,unmapped:unmapped,counts:counts,receipts:rec};
 }

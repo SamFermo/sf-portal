@@ -18934,7 +18934,7 @@ window.SF = {
      "cases": null
     },
     "note": "Any 5 cases mixed for 20% off. Delivers Tue, Wed, Fri, cutoff 5pm the day before; last-minute by text, not guaranteed. Email or text orders. 323-541-3276 confirmed (Eugenio 11/2).",
-    "orderNote": "Please email me the invoice too.",
+    "orderNote": "",
     "orderPref": "Email or text (Eugenio)"
    },
    "Vehrs": {
@@ -18980,7 +18980,7 @@ window.SF = {
      "cases": null
     },
     "note": "Delivers Tue, Wed, Fri. Order by 5pm the day before, no hard cutoff. Text or email (he'll reply by text). Sant'Agata out of stock until 11/18. (Graham 10/30)",
-    "orderNote": "Please email me the invoice too.",
+    "orderNote": "",
     "orderPref": "Text or email, he replies by text (Graham 10/30)"
    },
    "Winebow": {
@@ -19012,7 +19012,7 @@ window.SF = {
      "cases": null
     },
     "note": "Sid Samberg is our rep for all Casa Bruno, Matot and Armujan included (Sid 10/30). Delivers Tue-Fri, next day if ordered by about 5pm, flexible. Email or text.",
-    "orderNote": "Please email me the invoice too.",
+    "orderNote": "",
     "orderPref": "Email or text (Sid 10/30)"
    },
    "Odom": {
@@ -19028,7 +19028,7 @@ window.SF = {
      "cases": null
     },
     "note": "Matthew Lindley is our rep (10/30). Thursday by 4pm for Friday; off-day orders when needed. Email or text. Vandori $8.05 one case, $6.25 at 3 cases. $200 minimum.",
-    "orderPref": "Email or text (Matthew). Before sending, check with Katie on Vandori Prosecco: it goes in cocktails and anniversary bubbles, so the portal can't track it."
+    "orderPref": "Email or text (Matthew). Before sending, check with Katie on Vandori Prosecco: it goes in cocktails and anniversary bubbles, The portal now takes it off by the ounce (Special Occasion Pour 2.5 oz, cocktails per the pours map), but the As Spritz +3 modifier is not tracked, so still check with Katie before ordering."
    }
   },
   "wines": [
@@ -19725,9 +19725,10 @@ window.SF = {
     "type": "Red",
     "status": "core-bottle",
     "vendor": "Elliot Bay",
-    "phaseOut": true,
+    "phaseOut": false,
     "fridge": true,
-    "bottle": 240
+    "bottle": 240,
+    "usual": "Sam 2026-12-20: back on, keep stocked (bottle list, to 6)."
    },
    {
     "key": "vietti-barolo-ravera-2020",
@@ -19752,7 +19753,7 @@ window.SF = {
     "type": "Sparkling",
     "status": "cellar",
     "vendor": "Odom",
-    "note": "Not on the list. Goes in cocktails and is poured as anniversary bubbles, so it leaves without a Revel button and the portal can't track it. Check with Katie on every Odom order (Sam, 2026-11-06).",
+    "note": "Not on the list. Goes in cocktails and is poured as anniversary bubbles. Since 2026-12-20 it is counted down by pour size from the cocktail and special-occasion buttons (see 'pours'); check with Katie on Odom orders until the pour map is proven.",
     "unit": 12,
     "rule": "cases3",
     "cost": 6.25,
@@ -19942,7 +19943,35 @@ window.SF = {
    "Special Btl.",
    "Special Bottle",
    "Special Glass Pour"
-  ]
+  ],
+  "ozPerBottle": 25.36,
+  "pours": {
+   "_note": "Sam 2026-12-20: Vandori (bar prosecco) leaves through cocktails and special-occasion pours, never a wine button. Each listed Revel item takes oz/ozPerBottle of a bottle of that wine. Names must match the Revel item exactly. 'Special Occasion Pour' is the real $0 Revel button (Beverages > Glass Pour, class Wine by the Glass, created 12/20), so it arrives in the glass list and is handled there by name. Negroni Sbagliato 4 oz (Sam 12/20). The 'As Spritz +3' modifier (4 oz, Sam) is not tracked: the nightly capture has no modifier counts.",
+   "Special Occasion Pour": {
+    "key": "vandori-bubbles",
+    "oz": 2.5
+   },
+   "Ya Sure You Betcha": {
+    "key": "vandori-bubbles",
+    "oz": 2
+   },
+   "Aperol Spritz": {
+    "key": "vandori-bubbles",
+    "oz": 4
+   },
+   "Hugo Spritz": {
+    "key": "vandori-bubbles",
+    "oz": 4
+   },
+   "French 75": {
+    "key": "vandori-bubbles",
+    "oz": 2
+   },
+   "Negroni Sbagliato": {
+    "key": "vandori-bubbles",
+    "oz": 4
+   }
+  }
  },
  "dishCosts": {
   "generated": "2026-10-16",
@@ -20124,5 +20153,5 @@ window.SF = {
    }
   ]
  },
- "build": "1797812235"
+ "build": "1797821699"
 };
