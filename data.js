@@ -9251,7 +9251,7 @@ window.SF = {
      {
       "name": "Allegra",
       "shifts": [
-       "3:30 serve",
+       "R/O",
        "",
        "3:30 serve",
        "",
@@ -9287,7 +9287,7 @@ window.SF = {
      {
       "name": "Jackie",
       "shifts": [
-       "Sup Server",
+       "3:30 serve",
        "",
        "",
        "",
@@ -20153,5 +20153,5 @@ window.SF = {
    }
   ]
  },
- "build": "1797821699"
+ "build": "1797874023"
 };
