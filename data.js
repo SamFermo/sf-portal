@@ -1916,57 +1916,37 @@ window.SF = {
   },
   {
    "section": "Red",
-   "name": "La Valentina Montepulciano d'Abruzzo Spelt Riserva",
-   "vintage": "2022",
-   "region": "Abruzzo, Italy",
+   "name": "Valle Reale Montepulciano d'Abruzzo DOC",
+   "vintage": "2025",
+   "region": "Popoli and Capestrano, Abruzzo, Italy",
    "type": "red",
    "glass": "17",
    "bottle": "70",
-   "grapes": "Montepulciano",
-   "pour": "Bright cherry fruit on the nose, medium-bodied with vibrant acidity — intense black fruit, grainy velvety tannins, and a focused, long, balanced finish. Better after another year in the cellar.",
-   "producer": "La Valentina is based in Spoltore (Abruzzo), a village whose name derives from \"spelt\" — the same wheat that once grew where the winery now stands.",
-   "winemaking": "",
+   "grapes": "100% Montepulciano",
+   "pour": "Bright ruby and medium-bodied, with blueberry, cherry, licorice, sweet spice and plenty of acidity. It's younger and fresher than the Spelt, with no oak. Good with tomato sauces, meatballs and mushrooms.",
+   "producer": "Valle Reale is the Pizzolo family's estate in the mountains of Abruzzo, certified organic. This wine blends two of its vineyards, at roughly 1,000 to 1,500 feet. Capestrano is hotter, with silty soil, and gives richness. Popoli is rocky and exposed, and gives freshness. Montepulciano here is the grape. It has nothing to do with the Tuscan town or with Vino Nobile di Montepulciano, which is made from Sangiovese. We're pouring it in the Spelt's place for the time being.",
+   "winemaking": "Harvested in October. Fermented with native yeast in stainless steel for about 10 days, then aged 3 months in steel before bottling. 13% alcohol, per the importer.",
    "has_notes": true,
-   "specs": [
-    {
-     "label": "Body",
-     "rating": 3,
-     "low": "light",
-     "high": "full"
-    },
-    {
-     "label": "Dryness",
-     "rating": 5,
-     "low": "sweet",
-     "high": "bone dry"
-    },
-    {
-     "label": "Acidity",
-     "rating": 4,
-     "low": "soft",
-     "high": "bright"
-    },
-    {
-     "label": "Tannins",
-     "rating": 3,
-     "low": "none",
-     "high": "grippy"
-    }
-   ],
+   "specs": [],
    "pronguide": [
     {
-     "term": "La Valentina",
-     "pron": "lah vah-len-TEE-nah"
+     "term": "Valle Reale",
+     "pron": "VAHL-leh reh-AH-leh"
     },
     {
      "term": "Montepulciano d'Abruzzo",
      "pron": "mon-teh-pool-CHAH-noh dah-BROOD-zoh"
     },
     {
-     "term": "Riserva",
-     "pron": "ree-ZEHR-vah"
+     "term": "Popoli",
+     "pron": "POH-poh-lee"
+    },
+    {
+     "term": "Capestrano",
+     "pron": "kah-peh-STRAH-noh"
     }
-   ]
+   ],
+   "added": "2026-12-22"
   },
   {
    "section": "Red",
@@ -19782,15 +19762,17 @@ window.SF = {
    },
    {
     "key": "valle-reale-montepulciano-d-abruzzo",
-    "name": "Valle Reale Montepulciano d'Abruzzo",
+    "name": "Valle Reale Montepulciano d'Abruzzo 2025",
     "short": "Valle Reale",
     "type": "Red",
     "status": "cellar",
     "vendor": "Winebow",
     "unit": 12,
     "cost": 14.5,
-    "costNote": "174.00 a case, invoice WA0057444 (12/17). Vintage not on the invoice line.",
-    "note": "Spelt stand-in Sam agreed 2026-12-15 while the Spelt is stuck at port. Added 2026-12-19."
+    "costNote": "174.00 a case, invoice WA0057444 (12/17), 2025 vintage.",
+    "note": "Spelt stand-in Sam agreed 2026-12-15 while the Spelt is stuck at port. Added 2026-12-19.",
+    "glass": 17,
+    "bottle": 70
    }
   ],
   "buttons": {
@@ -19935,7 +19917,11 @@ window.SF = {
    "I Sistri Chardonnay Btl.": "felsina-i-sistri-chardonnay-2022",
    "I Sistri Chardonnay Btl": "felsina-i-sistri-chardonnay-2022",
    "I Sistri Btl.": "felsina-i-sistri-chardonnay-2022",
-   "GL Chardonnay": "felsina-i-sistri-chardonnay-2022"
+   "GL Chardonnay": "felsina-i-sistri-chardonnay-2022",
+   "GL Valle Reale": "valle-reale-montepulciano-d-abruzzo",
+   "Valle Reale Btl.": "valle-reale-montepulciano-d-abruzzo",
+   "Valle Reale Btl": "valle-reale-montepulciano-d-abruzzo",
+   "Valle Reale": "valle-reale-montepulciano-d-abruzzo"
   },
   "ignore": [
    "Corkage",
@@ -20153,5 +20139,5 @@ window.SF = {
    }
   ]
  },
- "build": "1797878087"
+ "build": "1797967949"
 };
