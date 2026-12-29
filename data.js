@@ -9528,6 +9528,18 @@ window.SF = {
        "MD",
        ""
       ]
+     },
+     {
+      "name": "Tim",
+      "shifts": [
+       "",
+       "",
+       "",
+       "Float",
+       "",
+       "",
+       ""
+      ]
      }
     ]
    },
@@ -17217,7 +17229,7 @@ window.SF = {
      "",
      "",
      "",
-     ""
+     "9-7"
     ],
     "covNotes": [
      "",
@@ -17353,12 +17365,12 @@ window.SF = {
       "name": "Josh",
       "shifts": [
        "9-7",
-       "9-7",
-       "9-7",
        "",
        "",
        "",
-       "9-7"
+       "",
+       "",
+       ""
       ]
      },
      {
@@ -17393,6 +17405,410 @@ window.SF = {
        "1-close",
        "1-close",
        "",
+       "",
+       ""
+      ]
+     }
+    ]
+   },
+   {
+    "weekStart": "2027-01-04",
+    "dates": [
+     "2027-01-04",
+     "2027-01-05",
+     "2027-01-06",
+     "2027-01-07",
+     "2027-01-08",
+     "2027-01-09",
+     "2027-01-10"
+    ],
+    "label": "",
+    "notes": [],
+    "coverage": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "covNotes": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "rows": [
+     {
+      "name": "Sam",
+      "shifts": [
+       "MD",
+       "MD",
+       "",
+       "",
+       "Expo",
+       "Expo",
+       "Expo"
+      ]
+     },
+     {
+      "name": "Chris",
+      "shifts": [
+       "",
+       "Expo",
+       "Expo",
+       "Expo",
+       "1-close",
+       "1-close",
+       ""
+      ]
+     },
+     {
+      "name": "Jose",
+      "shifts": [
+       "Expo",
+       "",
+       "1-close",
+       "1-close",
+       "",
+       "",
+       "1-close"
+      ]
+     },
+     {
+      "name": "Joe",
+      "shifts": [
+       "9-7",
+       "9-7",
+       "9-7",
+       "9-7",
+       "R/O",
+       "R/O",
+       "R/O"
+      ]
+     },
+     {
+      "name": "Cat",
+      "shifts": [
+       "",
+       "",
+       "",
+       "9-7",
+       "9-7",
+       "9-7",
+       "9-7"
+      ]
+     },
+     {
+      "name": "Chris Reid",
+      "shifts": [
+       "1-close",
+       "1-close",
+       "R/O",
+       "R/O",
+       "R/O",
+       "R/O",
+       "R/O"
+      ]
+     },
+     {
+      "name": "Darren",
+      "shifts": [
+       "9-5",
+       "9-5",
+       "",
+       "",
+       "9-5",
+       "9-5",
+       "9-5"
+      ]
+     },
+     {
+      "name": "Gopala",
+      "shifts": [
+       "1-close",
+       "1-close",
+       "",
+       "",
+       "1-close",
+       "1-close",
+       "1-close"
+      ]
+     },
+     {
+      "name": "Ignacio",
+      "shifts": [
+       "1-close",
+       "1-close",
+       "1-close",
+       "1-close",
+       "",
+       "",
+       ""
+      ]
+     },
+     {
+      "name": "Jackson",
+      "shifts": [
+       "R/O",
+       "R/O",
+       "R/O",
+       "R/O",
+       "R/O",
+       "R/O",
+       "R/O"
+      ]
+     },
+     {
+      "name": "Manny",
+      "shifts": [
+       "",
+       "",
+       "1-close",
+       "1-close",
+       "1-close",
+       "1-close",
+       ""
+      ]
+     },
+     {
+      "name": "Marco",
+      "shifts": [
+       "",
+       "",
+       "1-close training",
+       "1-close training",
+       "1-close training",
+       "1-close training",
+       "1-close"
+      ]
+     },
+     {
+      "name": "Tony",
+      "shifts": [
+       "1-close",
+       "",
+       "",
+       "",
+       "1-close",
+       "1-close",
+       "1-close"
+      ]
+     },
+     {
+      "name": "Anna",
+      "shifts": [
+       "",
+       "1-close",
+       "1-close",
+       "1-close",
+       "1-close",
+       "",
+       ""
+      ]
+     }
+    ]
+   },
+   {
+    "weekStart": "2027-01-11",
+    "dates": [
+     "2027-01-11",
+     "2027-01-12",
+     "2027-01-13",
+     "2027-01-14",
+     "2027-01-15",
+     "2027-01-16",
+     "2027-01-17"
+    ],
+    "label": "",
+    "notes": [],
+    "coverage": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "covNotes": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "rows": [
+     {
+      "name": "Sam",
+      "shifts": [
+       "MD",
+       "MD",
+       "",
+       "",
+       "MD",
+       "MD",
+       "MD"
+      ]
+     },
+     {
+      "name": "Chris",
+      "shifts": [
+       "",
+       "Expo",
+       "Expo",
+       "Expo",
+       "Expo",
+       "Expo",
+       ""
+      ]
+     },
+     {
+      "name": "Jose",
+      "shifts": [
+       "Expo",
+       "",
+       "1-close",
+       "1-close",
+       "",
+       "",
+       "Expo"
+      ]
+     },
+     {
+      "name": "Joe",
+      "shifts": [
+       "R/O",
+       "R/O",
+       "R/O",
+       "R/O",
+       "9-7",
+       "9-7",
+       "9-7"
+      ]
+     },
+     {
+      "name": "Cat",
+      "shifts": [
+       "9-7",
+       "9-7",
+       "9-7",
+       "9-7",
+       "",
+       "",
+       ""
+      ]
+     },
+     {
+      "name": "Chris Reid",
+      "shifts": [
+       "1-close",
+       "",
+       "",
+       "",
+       "1-close",
+       "1-close",
+       "1-close"
+      ]
+     },
+     {
+      "name": "Darren",
+      "shifts": [
+       "9-5",
+       "9-5",
+       "9-5",
+       "9-5",
+       "",
+       "",
+       "9-5"
+      ]
+     },
+     {
+      "name": "Gopala",
+      "shifts": [
+       "",
+       "1-close",
+       "",
+       "",
+       "9-7",
+       "9-7",
+       "1-close"
+      ]
+     },
+     {
+      "name": "Ignacio",
+      "shifts": [
+       "9-5 training",
+       "1-close",
+       "1-close",
+       "1-close",
+       "",
+       "",
+       ""
+      ]
+     },
+     {
+      "name": "Jackson",
+      "shifts": [
+       "1-close",
+       "",
+       "",
+       "",
+       "1-close",
+       "1-close",
+       "1-close"
+      ]
+     },
+     {
+      "name": "Manny",
+      "shifts": [
+       "",
+       "",
+       "1-close",
+       "1-close",
+       "12-10",
+       "12-10",
+       ""
+      ]
+     },
+     {
+      "name": "Marco",
+      "shifts": [
+       "1-close",
+       "1-close",
+       "",
+       "",
+       "1-close",
+       "1-close",
+       ""
+      ]
+     },
+     {
+      "name": "Tony",
+      "shifts": [
+       "1-close",
+       "",
+       "",
+       "",
+       "1-close",
+       "1-close",
+       "1-close"
+      ]
+     },
+     {
+      "name": "Anna",
+      "shifts": [
+       "",
+       "1-close",
+       "1-close",
+       "1-close",
+       "1-close",
        "",
        ""
       ]
@@ -17496,18 +17912,6 @@ window.SF = {
       "text": "Valid through Apr 26, 2027 · Signed"
      },
      "mast": null
-    },
-    {
-     "name": "Joshua Lardizabal",
-     "role": "Line Cook",
-     "fwc": {
-      "status": "good",
-      "text": "Valid through Aug 15, 2028"
-     },
-     "mast": {
-      "status": "info",
-      "text": "Lapsed 10/15/2025. Not required for BOH; revisit if he picks up FOH shifts"
-     }
     },
     {
      "name": "Manny Dominguez",
@@ -17835,10 +18239,6 @@ window.SF = {
     },
     {
      "name": "Chris Reid",
-     "role": "Line Cook"
-    },
-    {
-     "name": "Joshua Lardizabal",
      "role": "Line Cook"
     },
     {
@@ -20139,5 +20539,5 @@ window.SF = {
    }
   ]
  },
- "build": "1797967949"
+ "build": "1798507636"
 };

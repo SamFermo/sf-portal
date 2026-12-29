@@ -95,18 +95,6 @@
     "mast": null
    },
    {
-    "name": "Joshua Lardizabal",
-    "role": "Line Cook",
-    "fwc": {
-     "status": "good",
-     "text": "Valid through Aug 15, 2028"
-    },
-    "mast": {
-     "status": "info",
-     "text": "Lapsed 10/15/2025. Not required for BOH; revisit if he picks up FOH shifts"
-    }
-   },
-   {
     "name": "Manny Dominguez",
     "role": "Line Cook",
     "fwc": {
