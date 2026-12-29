@@ -1033,22 +1033,38 @@ body.tour-on{padding-bottom:230px;}
 .os-btn.confirm{background:#3f7a3f; color:#fff;}
 .os-you{font-size:12.5px; font-weight:700; color:var(--gold-deep); margin-top:8px;}
 .os-you.working{color:var(--card-mute); font-weight:600;}
-/* My earnings card (2026-12-16): same shape as Shifts needed, green-gold */
-.sl-slot{grid-column:1/-1;} .sl-slot:empty{display:none;}
-.sl-home{width:100%; background:linear-gradient(90deg, rgba(74,122,70,.30), rgba(214,158,46,.16)); border-color:rgba(130,180,110,.5);}
-.sl-home .sl-amt{color:var(--gold); font-size:17px;} .sl-home small{font-weight:600; opacity:.8;}
-.sl-home.sl-new{border-color:var(--gold); animation:atGold 1.5s ease-in-out infinite;}
-@media (prefers-reduced-motion:reduce){.sl-home.sl-new{animation:none; box-shadow:0 0 0 3px rgba(230,200,120,.35);}}
-.sl-card{align-items:stretch; text-align:left; width:min(92vw,420px);} .sl-card .ann-title,.sl-card .ann-emoji{text-align:center;}
-.sl-demo{background:rgba(214,158,46,.16); border:1px dashed rgba(150,105,20,.6); border-radius:10px; padding:9px 11px; font-size:12.5px; color:var(--card-soft);}
-.sl-demo select{font:inherit; font-size:16px; color-scheme:light; background:#fff; color:var(--wood); border:1px solid rgba(90,58,34,.35); width:100%; margin-top:6px; padding:7px; border-radius:8px;}
-.sl-per{display:flex; justify-content:space-between; align-items:center; gap:8px; font-weight:700; color:var(--wood);}
-.sl-per button{border:1px solid rgba(90,58,34,.3); background:none; color:var(--wood); border-radius:8px; min-width:44px; min-height:40px; font-size:18px; cursor:pointer;} .sl-per button:disabled{opacity:.25; cursor:default;}
-.sl-tot{text-align:center; font-family:'Cormorant Garamond','Caladea',serif; font-size:36px; font-weight:700; color:var(--wood); line-height:1.1;}
-.sl-sub{text-align:center; font-size:12.5px; color:var(--card-mute);}
-.sl-row{display:flex; justify-content:space-between; gap:10px; border-top:1px solid rgba(90,58,34,.15); padding:9px 0; color:var(--wood);} .sl-row b{font-size:15px;}
-.sl-row small{display:block; font-size:12px; color:var(--card-mute); font-weight:400;} .sl-row>span:last-child{text-align:right; white-space:nowrap;}
-.sl-pend{color:#8a5a00 !important; font-weight:700 !important;} .sl-fin{color:#3f7a3f !important; font-weight:700 !important;}
+/* ===== MY PAY (2026-12-28) ===== */
+.home-more-grid .hm-btn .mp-need{margin-left:auto; font-size:11.5px; font-weight:700; color:#8a5a00; background:rgba(214,158,46,.22); border-radius:999px; padding:2px 8px; white-space:nowrap;}
+.mp-panel{background:linear-gradient(155deg,var(--moon-hi),var(--moon-lo)); border-radius:16px; padding:16px; margin:0 0 14px; color:var(--card-ink); box-shadow:0 6px 16px rgba(0,0,0,.3);}
+.mp-demo{border:1px dashed rgba(230,200,120,.55); border-radius:12px; padding:10px 12px; margin:0 0 14px; font-size:13px; color:var(--ink-soft);}
+.mp-seg{display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:9px;}
+.mp-seg button{min-height:44px; border-radius:10px; border:1px solid rgba(205,216,244,.25); background:none; color:var(--ink-soft); font:inherit; font-size:14px; font-weight:700; cursor:pointer;}
+.mp-seg button.on{background:var(--gold); border-color:var(--gold); color:#241f15;}
+.mp-per{display:flex; justify-content:space-between; align-items:center; font-weight:700; color:var(--wood);}
+.mp-per button{border:1px solid rgba(90,58,34,.3); background:none; color:var(--wood); border-radius:8px; min-width:44px; min-height:44px; font-size:18px; cursor:pointer;} .mp-per button:disabled{opacity:.25; cursor:default;}
+.mp-tot{text-align:center; font-family:'Cormorant Garamond','Caladea',serif; font-size:44px; font-weight:700; color:var(--wood); line-height:1.1; margin-top:6px;}
+.mp-cap{text-align:center; font-size:13.5px; color:var(--card-soft);}
+.mp-sum{list-style:none; margin:14px 0 0; padding:0; font-size:15px;}
+.mp-sum li{display:flex; justify-content:space-between; gap:12px; padding:8px 0; border-top:1px solid rgba(90,58,34,.15);}
+.mp-sum b,.mp-ln b,.mp-tot{font-variant-numeric:tabular-nums;}
+.mp-note{font-size:13px; color:var(--card-soft); margin:12px 0 0;}
+.mp-day{padding:12px 0; border-top:1px solid rgba(90,58,34,.18);} .mp-day:first-of-type{border-top:none;}
+.mp-top{display:flex; justify-content:space-between; align-items:baseline; gap:10px; color:var(--wood);} .mp-top b{font-size:16.5px;}
+.mp-ln{display:flex; justify-content:space-between; gap:10px; font-size:13.5px; color:var(--card-soft); margin-top:3px;}
+.mp-tag{font-size:12.5px; font-weight:700;} .mp-tag.p{color:#8a5a00;} .mp-tag.f{color:#3a6f3a;}
+.mp-act{background:rgba(214,158,46,.18); border:1px solid rgba(150,105,20,.45); border-radius:12px; padding:12px; margin-top:9px; font-size:14px; color:var(--card-ink);}
+.mp-act p{margin:0 0 8px;} .mp-act p:last-child{margin:0;}
+.mp-act label{display:block; font-size:13px; font-weight:700; margin:8px 0 4px;}
+.mp-act input{width:100%; min-height:44px; font:inherit; font-size:16px; color-scheme:light; background:#fff; color:#241f15; border:1px solid rgba(90,58,34,.4); border-radius:9px; padding:8px 10px;}
+.mp-err{color:#a3271a; font-weight:700; margin-top:8px !important;}
+.mp-btns{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;}
+.mp-btn{min-height:44px; border-radius:10px; border:1px solid var(--accent-dark); background:var(--accent-dark); color:#fff; font:inherit; font-size:14.5px; font-weight:700; padding:8px 16px; cursor:pointer;}
+.mp-btn:disabled{opacity:.45; cursor:default;}
+.mp-btn.q{background:none; color:var(--accent-dark);}
+.mp-h{font-family:'Cormorant Garamond','Caladea',serif; font-size:21px; font-weight:700; color:var(--wood); margin:0 0 6px;}
+.mp-link{background:none; border:none; padding:10px 0; font:inherit; font-weight:700; color:var(--accent-dark); text-decoration:underline; text-underline-offset:3px; cursor:pointer;}
+.home-more-grid .hm-btn[data-card="mypay"] .hc-title{white-space:nowrap;}
+@media (max-width:374px){.home-more-grid .hm-btn .mp-need{width:10px; height:10px; padding:0; overflow:hidden; color:transparent; background:#b8801a; flex:none;}}
 /* staff Day at a Glance: weather rec, offer banner, covers, volunteer + actions */
 .ds-wxrec-banner{background:rgba(214,149,46,.16); border:1px solid rgba(214,149,46,.5); border-radius:11px; padding:11px 14px; font-size:13px; font-weight:600; color:#f0cf8a; margin:0 0 10px; line-height:1.45;}
 .ds-offer-banner{background:#e7bf5e; border:1px solid var(--gold-deep); border-radius:12px; padding:13px 15px; font-size:14px; font-weight:700; color:#2a1f08; margin:0 0 10px; line-height:1.45; animation:offerPulse 2.4s ease-in-out infinite;}
@@ -2475,6 +2491,12 @@ select.wb-in option{color:#241f15;}
   <div class="legend" id="schedLegend"><b>3:30 serve / Bar</b> floor or bar · <b>Sup Server</b> support server · <b>MD</b> manager on duty · <b>Expo</b> expediting · <b>Farm</b> Swan House farm dinner · <b>R/O</b> requested off · <b>Open</b> row = shifts we still need covered — tap one to claim it (Sam confirms the final schedule) · <b>9-5 / 8-6 / 1-close</b> prep &amp; line times</div>
 </section>
 
+<section class="view" id="mypay">
+  <div class="view-head"><p class="view-eyebrow">Only yours</p><h2 class="view-title">My pay</h2>
+    <p class="view-sub">Your hours and pay, night by night.</p></div>
+  <div id="mpBody"></div>
+</section>
+
 <section class="view" id="compliance">
   <div class="view-head"><p class="view-eyebrow">Cards</p><h2 class="view-title">Compliance</h2>
     <p class="view-sub" id="compSub"></p>
@@ -2648,7 +2670,7 @@ select.wb-in option{color:#241f15;}
 </div>
 
 <script>
-const BUILD='1798510226';   // stamped by build-data.py at every deploy
+const BUILD='1798515202';   // stamped by build-data.py at every deploy
 let SF; const $=id=>document.getElementById(id);
 function staleCheck(){
   // iOS home-screen apps cache index.html hard but data.js always loads fresh.
@@ -2712,7 +2734,7 @@ function navTabs(){
   // a chip they will never open, so BOH does not get it.
   // ATTIC-BOH-2026-12-13 (Sam): BOH sees the Attic too. attic:true on the staff doc = full use (Jose, Chris Hoey);
   // every other BOH login gets it view-only (atViewOnly), no chat, no taps that write.
-  const base=TABS.reduce(function(a,x){ a.push(x); if(x[0]==='fresh'&&typeof rcpVisible==='function'&&rcpVisible())a.push(['recipes','Recipes']); if(x[0]==='board'&&typeof ccCanUse==='function'&&ccCanUse())a.push(['crew','Crew Chat']); return a; },[]);   // CREW-CHAT-2026-12-18
+  const base=TABS.reduce(function(a,x){ a.push(x); if(x[0]==='fresh'&&typeof rcpVisible==='function'&&rcpVisible())a.push(['recipes','Recipes']); if(x[0]==='board'&&typeof ccCanUse==='function'&&ccCanUse())a.push(['crew','Crew Chat']); if(x[0]==='schedule'&&typeof mpCan==='function'&&mpCan())a.push(['mypay','My pay']); return a; },[]);   // CREW-CHAT-2026-12-18
   let t=isMgr()?head.concat(base,[['frontdesk','Front Desk']]):head.concat(base);
   if(typeof wiCanTab==='function'&&wiCanTab())t=t.concat([['wineinv','Wine']]);   // managers + wine team
   if(isMgr())t=t.concat([['orders','Farm Order']]);
@@ -2809,6 +2831,7 @@ function go(id){
   if(id==='board'&&atSub==='chat'&&!atSplit())chatMarkSeen();   // BATCH-A: opening the Attic on the iPad is not reading chat
   if(id==='orders')markOrdersSeen();
   if(id==='crew'&&typeof ccOnOpen==='function')ccOnOpen();   // CREW-CHAT-2026-12-18
+  if(id==='mypay')mpRender(); else if($('mpBody'))$('mpBody').innerHTML='';   // MY-PAY-2026-12-28: pay never sits in a hidden page
   if(id==='recipes'&&typeof rcpOnOpen==='function')rcpOnOpen();   // RECIPES-2026-12-19
   if(id==='home'&&typeof ccRefreshCard==='function')ccRefreshCard();   // the card can go stale while another tab is open
   if(id==='today'&&dsDate()===todayISO())markCalloffSeen();
@@ -2955,7 +2978,7 @@ function renderHome(){
   const annChip = annChipShow?`<button class="ann-home" onclick="annOpen()"><span class="ann-home-ic">${ANNOUNCE.emoji}</span><span class="ann-home-txt">${annChipTxt}</span></button>`:'';
   let html = isInvestor()
     ? rcCardHTML() + freshCardHTML()
-    : puChoiceHTML() + annChip + osHomeChipHTML() + cbHomeChipHTML() + slHomeHTML() + glanceCardHTML()
+    : puChoiceHTML() + annChip + osHomeChipHTML() + cbHomeChipHTML() + glanceCardHTML()
       + (numViews().length>=2 ? numbersCardHTML()
          : (rcCanTab()?rcCardHTML():(lnCanTab()?lnCardHTML():'')) + (typeof scwsCanTab==='function'&&scwsCanTab()?scwsCardHTML():''))
       + freshCardHTML();
@@ -2965,6 +2988,7 @@ function renderHome(){
     ['standards','▦','Standards','House documents, room, duties & service'],
     ['directory','✉','Directory','The team & contacts']];
   if(false){ const bi=std.findIndex(function(x){return x[0]==='board';}); if(bi>=0)std.splice(bi,1); }   // the line has no Attic tab, so no card either
+  if(typeof mpCan==='function'&&mpCan())std.splice(2,0,['mypay','','My pay','Your hours and pay']);   // MY-PAY-2026-12-28
   if(typeof rcpVisible==='function'&&rcpVisible())std.push(['recipes','✎','Recipes','The kitchen\'s recipe book']);   // RECIPES-2026-12-19
   if(mgr) std.push(['frontdesk','⚿','Front Desk','Passwords, contacts & accounts']);   // sits beside Directory
   // Investors get Recap + Fresh Talk only. The standard card block and Farm Order are staff surfaces.
@@ -2978,7 +3002,7 @@ function renderHome(){
     if(typeof crewCardHTML==='function')html+=crewCardHTML();   // CREW-CHAT-2026-12-18
     const more=std.filter(function(c){return c[0]!=='board';});
     if(more.length)moreRow='<div class="home-more"><div class="home-more-lab">More</div><div class="home-more-grid">'+more.map(function(c){
-      return '<button class="home-card hm-btn" data-card="'+c[0]+'" onclick="go(\''+c[0]+'\')"><span class="hc-icon">'+hcIcon(c[0],c[1])+'</span><span class="hc-title">'+c[2]+'</span></button>'; }).join('')+'</div></div>';
+      return '<button class="home-card hm-btn" data-card="'+c[0]+'" onclick="go(\''+c[0]+'\')"><span class="hc-icon">'+hcIcon(c[0],c[1])+'</span><span class="hc-title">'+c[2]+'</span>'+(c[0]==='mypay'?mpTileExtra():'')+'</button>'; }).join('')+'</div></div>';
   }
   if(!isInvestor() && typeof wiCanTab==='function' && wiCanTab()) html += wiCardHTML();   // full width (Sam 9/30)
   if(!isInvestor() && typeof studyCanSee==='function' && studyCanSee()) html += studyCardHTML();   // Study deck (Sam 10/6)
@@ -2988,7 +3012,6 @@ function renderHome(){
   glanceCardWeather();
   if(lnCanTab()){ lnHomePrime(); if(typeof rcHomePrime==='function')rcHomePrime(); }
   if(typeof scwsHomePrime==='function')scwsHomePrime();
-  if(typeof slPrime==='function')slPrime();
   if(mgr){ ordHomePrime(); }
   renderAccountBar();
   updateAttn();
@@ -3208,7 +3231,7 @@ function applyAuthGate(){
    does nothing when it is the same person with the same role. */
 let authWho='';
 function authSwitch(){
-  const k=me?[me.name,!!me.admin,!!me.mgr,me.area||''].join('|'):''; if(k===authWho)return; authWho=k;
+  const k=me?[me.name,!!me.admin,!!me.mgr,me.area||''].join('|'):''; if(k===authWho)return; authWho=k; if(typeof mpDrop==='function')mpDrop();
   if(typeof pcClose==='function')pcClose(); if($('consentModal')&&$('consentModal').classList.contains('open'))closeConsent();   // CONTACT CARD (Odo 7 #2)
   annShownSession=false; osShownSession=false;
   dsSub='day'; dsEditStaff=false; dsChg=null; dsPickupOpen=false; dsCovSide=null; dsContactSel=new Set(); dsCovSel=new Set();
@@ -3242,7 +3265,7 @@ function renderAccountBar(){
 
 /* login (blocking gate when signed out) */
 let loginName=null;
-function openLogin(){DEMO=false;nnDrop();if(typeof rcpSignOut==='function')rcpSignOut();if(typeof ccSignOut==='function')ccSignOut();if(typeof slClose==='function')slClose();if(typeof pcClose==='function')pcClose();closeConsent();if($('consentBody'))$('consentBody').innerHTML='';loginName=null;renderLogin();$('loginGate').classList.add('open');}
+function openLogin(){DEMO=false;nnDrop();if(typeof rcpSignOut==='function')rcpSignOut();if(typeof ccSignOut==='function')ccSignOut();if(typeof mpDrop==='function')mpDrop();if(typeof pcClose==='function')pcClose();closeConsent();if($('consentBody'))$('consentBody').innerHTML='';loginName=null;renderLogin();$('loginGate').classList.add('open');}
 function renderLogin(){
   if(!loginName){
     $('loginBody').innerHTML=`<input class="who-search" id="loginSearch" placeholder="Find your name…"><div class="who-list" id="loginList"></div><div class="login-demo"><button class="login-demo-btn" onclick="investorLogin()">Investor sign-in</button><button class="login-demo-btn" onclick="enterDemo()">View as guest (demo)</button></div>`;
@@ -3313,7 +3336,7 @@ function logout(){ try{ var rf=document.getElementById('remyFrame'); if(rf)rf.re
   crClosedSession=false;   // CARDREVIEW-ODO
   if(typeof ccSignOut==='function')ccSignOut();   // CREW-CHAT-2026-12-18
   if(typeof pcClose==='function')pcClose();   // CONTACT CARD 2026-12-19
-  clearSession();me=null;if(typeof slClose==='function')slClose();document.body.classList.add('locked');try{if('clearAppBadge' in navigator)navigator.clearAppBadge();}catch(e){}openLogin();}
+  clearSession();me=null;if(typeof mpDrop==='function')mpDrop();document.body.classList.add('locked');try{if('clearAppBadge' in navigator)navigator.clearAppBadge();}catch(e){}openLogin();}
 
 /* contact-consent wall */
 function openConsent(pre){   // My contact card (CONTACT CARD 2026-12-19): your own choices only, from what is on file
@@ -16924,118 +16947,164 @@ function srvPaint(dates){
   if(typeof replaceAllPills==='function')setTimeout(replaceAllPills,0);
 }
 
-/* ===== MY EARNINGS (2026-12-16, Sam) ==========================================
-   One person's service charge and card tips, above Day at a Glance. Reads the same nights as the
-   Service Charge tab (scwsNights), so an Adjust or an approval there shows here. A night reads
-   "pending" until Sam or Tim approves it. Screen-level privacy only: see the lockdown plan before
-   SL_LIVE is turned on. */
-const SL_LIVE=false;                 // true = front of house see their own card. Sam's word only.
-const SL_DEMO=['sam west','tim baker'];
-const SL={who:null, per:null, clock:{}, ready:false, at:0, err:'', pending:null};
-function slPeriods(){   // [this pay period, the one before], from the calendar
-  const k=slKeyOf(todayISO()), p=k.split('-'), y=+p[0], m=+p[1];
-  return [k, p[2]==='B'?p[0]+'-'+p[1]+'-A':(m===1?(y-1)+'-12':y+'-'+String(m-1).padStart(2,'0'))+'-B'];
+/* ===== MY PAY (2026-12-28, Sam) ================================================
+   Beside Schedule on the home page: hourly wages for everyone on the clock, service charge and card tips for the people
+   who earn a share, plus "I forgot to clock out". Each person sees only their own. Only Sam approves a clock-out.
+   THIS BUILD IS A SAMPLE plus a lock test, and only Sam can open it. Every name and number is made up and nothing is
+   written anywhere. There is no switch that shows it to staff: real pay has to come from the locked place in
+   specs/2026-12-28-pay-lock-plan.md, never from the shared `revel` nights. */
+HC_IMG.mypay='data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%20fill%3D%22none%22%20stroke%3D%22%23b08a3a%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%226%22%20y%3D%2219%22%20width%3D%2236%22%20height%3D%2222%22%20rx%3D%223%22%2F%3E%3Cpath%20d%3D%22M6%2022l18%2011%2018-11%22%2F%3E%3Cpath%20d%3D%22M13%2019V8h22v11%22%2F%3E%3Cpath%20d%3D%22M19%2014h10%22%2F%3E%3C%2Fsvg%3E';   // pay envelope, drawn to match the gold line set
+const MP_DEMO=['sam west'], MP_LOCK=true, MP_RATE=22;   // sample wage. A real rate never goes in this page or its data.
+const MP_SAMPLE={srv:{me:'Riley', others:'10:41 PM', periods:[
+  {label:'Dec 16–31', nights:[
+    {d:'2026-12-27',i:'15:58',o:'22:36',sc:148.20,tip:0,ok:false},
+    {d:'2026-12-26',i:'16:02',o:null,sc:212.65,tip:11.40,ok:false},
+    {d:'2026-12-22',i:'15:31',o:'22:12',sc:131.90,tip:0,ok:true},
+    {d:'2026-12-20',i:'16:00',o:'22:20',sc:139.44,tip:6.25,ok:true},
+    {d:'2026-12-19',i:'15:55',o:'23:04',sc:228.10,tip:14.80,ok:true},
+    {d:'2026-12-17',i:'16:01',o:'22:15',sc:126.75,tip:0,ok:true}]},
+  {label:'Dec 1–15', nights:[
+    {d:'2026-12-13',i:'14:30',o:'22:55',sc:151.35,tip:0,ok:true},
+    {d:'2026-12-12',i:'14:30',o:'23:20',sc:236.40,tip:19.10,ok:true},
+    {d:'2026-12-11',i:'14:30',o:'23:05',sc:221.15,tip:8.75,ok:true},
+    {d:'2026-12-10',i:'14:45',o:'22:40',sc:138.60,tip:0,ok:true},
+    {d:'2026-12-08',i:'15:00',o:'22:30',sc:117.20,tip:0,ok:true},
+    {d:'2026-12-05',i:'16:00',o:'22:58',sc:219.95,tip:12.30,ok:true}]}]},
+ kit:{me:'Rowan', periods:[   // kitchen and support: wages only, no service charge line at all
+  {label:'Dec 16–31', nights:[
+    {d:'2026-12-27',i:'14:02',o:'22:51'},{d:'2026-12-26',i:'13:58',o:'23:20'},{d:'2026-12-23',i:'14:00',o:'22:35'},
+    {d:'2026-12-20',i:'14:05',o:'22:40'},{d:'2026-12-19',i:'13:55',o:'23:15'},{d:'2026-12-17',i:'14:00',o:'22:30'}]},
+  {label:'Dec 1–15', nights:[
+    {d:'2026-12-13',i:'14:00',o:'22:45'},{d:'2026-12-12',i:'14:00',o:'23:10'},{d:'2026-12-10',i:'14:03',o:'22:31'},{d:'2026-12-09',i:'13:59',o:'22:20'}]}]}};
+const MP_FRESH=function(){ return {side:'srv',per:0,open:false,edit:false,err:'',draft:{t:'',n:''},rep:null}; };
+let MP=MP_FRESH();   // rep: {t,n,state:'sent'|'okd'|'fixed',final,why}
+function mpCan(){ if(!me||(typeof DEMO!=='undefined'&&DEMO)||(typeof isInvestor==='function'&&isInvestor()))return false;
+  const g=getSession(); return !!(sessionValid()&&g&&g.name===me.name&&MP_DEMO.indexOf(String(me.name||'').trim().toLowerCase())>=0); }
+function mpDrop(){ MP=MP_FRESH(); mpLockDrop(); const b=$('mpBody'); if(b)b.innerHTML=''; }   // logout, or someone else signing in
+function mpMoney(n){ return '$'+n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,','); }
+function mpR(n){ return Math.round(n*100+1e-6)/100; }
+function mpDay(iso){ const p=iso.split('-'), d=new Date(+p[0],p[1]-1,+p[2]); return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()]+', '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+' '+d.getDate(); }
+function mpClock(t){ const p=t.split(':'), h=+p[0]; return (h%12||12)+':'+p[1]+' '+(h<12?'AM':'PM'); }
+/* A night runs past midnight, and Revel closes any open punch at 4am. So the end has to be after the start, or before 4am. */
+function mpHours(i,o){ const m=function(t){const p=t.split(':');return p[0]*60+ +p[1];}, a=m(i); let b=m(o);
+  if(b<a){ if(b>=240)return null; b+=1440; } return b===a?null:mpR((b-a)/60); }
+function mpNight(n){   // one night as the person sees it
+  const miss=!n.o, r=miss?MP.rep:null, out=n.o||(r&&r.state==='fixed'?r.final:null), h=out?mpHours(n.i,out):null;
+  return {d:n.d,i:n.i,out:out,h:h,wage:h==null?null:mpR(h*MP_RATE),sc:n.sc||0,tip:n.tip||0,ok:n.ok!==false,miss:miss&&!out,rep:r}; }
+function mpWeek(iso){ const p=iso.split('-'), d=new Date(Date.UTC(+p[0],p[1]-1,+p[2])); d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7); return d.toISOString().slice(0,10); }   // the Monday
+function mpNeeds(){ return !MP.rep; }
+function mpTileExtra(){ return mpNeeds()?'<span class="mp-need">1 to fix</span>':''; }   // never a dollar amount on the home page
+
+function mpRender(){
+  const b=$('mpBody'); if(!b)return; if(!mpCan()){ b.innerHTML=''; return; }
+  const T=[['srv','What a server sees'],['kit','What the kitchen sees'],['sam','What you approve']]; if(MP_LOCK)T.push(['lock','Lock test']);
+  b.innerHTML='<div class="mp-demo"><b>Sample.</b> Every name and number here is made up. Only Sam can open this page.<div class="mp-seg">'
+    +T.map(function(t){return '<button class="'+(MP.side===t[0]?'on':'')+'" aria-pressed="'+(MP.side===t[0])+'" onclick="mpSide(\''+t[0]+'\')">'+t[1]+'</button>';}).join('')+'</div></div>'
+    +(MP.side==='sam'?mpSamHTML():MP.side==='lock'?mpLockHTML():mpMeHTML());
 }
-/* Reads about a month of nights, not all of revel, because every front-of-house phone does this. Kept apart from SCWS so
-   the managers' sheet never sees a short list. Server only: an offline copy could be missing nights. */
-function slLoad(){
-  if(SL.ready&&!SL.err&&Date.now()-SL.at<HOME_PRIME_TTL)return Promise.resolve();
-  if(SL.pending)return SL.pending;
-  const from=scwsPeriodRange(slPeriods()[1]).from;
-  return SL.pending=fbDb.collection('revel').where(firebase.firestore.FieldPath.documentId(),'>=',from).get({source:'server'}).then(function(snap){
-    const c={}; snap.forEach(function(doc){ const d=doc.data()||{};
-      if(d.crew&&d.crew.length)c[doc.id]={shifts:d.crew,trainees:d.crew_trainees||[],pool:d.service_fees,covers:d.covers,sheet:d.scws_sheet||null,over:d.scws_override||null,appr:d.scws_approved||null}; });
-    if(SL.ready&&!Object.keys(c).length&&Object.keys(SL.clock).length)throw new Error('came back empty');
-    SL.clock=c; SL.ready=true; SL.at=Date.now(); SL.err=''; SL.pending=null;
-  }).catch(function(e){ SL.pending=null; SL.err=(e&&e.message)||'read failed'; });   // keeps the last good nights; the card says so
+function mpSide(s){ mpKeep(); MP.side=s; MP.err=''; MP.open=MP.edit=false; MP.per=0; mpRender(); }
+function mpWho(){ return MP_SAMPLE[MP.side==='kit'?'kit':'srv']; }
+function mpStep(n){ const p=MP.per+n; if(mpWho().periods[p]){ MP.per=p; MP.open=false; mpRender(); } }
+
+function mpMeHTML(){
+  const W=mpWho(), P=W.periods[MP.per], N=P.nights.map(mpNight), sum=function(k){return mpR(N.reduce(function(a,x){return a+(x[k]||0);},0));};
+  const wage=sum('wage'), sc=sum('sc'), tip=sum('tip'), hrs=sum('h'), miss=N.filter(function(x){return x.miss;}).length, pend=N.filter(function(x){return !x.ok;}).length;
+  const wk={}; N.forEach(function(x){ const k=mpWeek(x.d); wk[k]=(wk[k]||0)+(x.h||0); });
+  const over=Object.keys(wk).filter(function(k){return wk[k]>40.004;});
+  let h='<div class="mp-panel"><div class="mp-per"><button onclick="mpStep(1)" aria-label="Previous pay period"'+(W.periods[MP.per+1]?'':' disabled')+'>‹</button><span>'+P.label+'</span><button onclick="mpStep(-1)" aria-label="Next pay period"'+(MP.per?'':' disabled')+'>›</button></div>'
+    +'<div class="mp-tot">'+mpMoney(mpR(wage+sc+tip))+'</div><div class="mp-cap">Estimate before taxes'+(MP.per?'':', so far')+'</div>'
+    +'<ul class="mp-sum"><li><span>Hourly wages, '+hrs.toFixed(2)+' hours</span><b>'+mpMoney(wage)+'</b></li>'+(sc?'<li><span>Service charge</span><b>'+mpMoney(sc)+'</b></li>':'')+(tip?'<li><span>Card tips</span><b>'+mpMoney(tip)+'</b></li>':'')+'</ul>';
+  if(miss)h+='<p class="mp-note"><b>One night’s wages aren’t in this total yet</b> because it has no clock-out.'+(MP.rep?'':' <button class="mp-link" onclick="mpJump()">Go to that night</button>')+'</p>';
+  if(pend)h+='<p class="mp-note">Service charge marked pending can change until the night is approved.</p>';
+  over.forEach(function(k){ h+='<p class="mp-note"><b>The week of '+mpDay(k)+' went over 40 hours.</b> Overtime pay isn’t in this estimate. It will be on your paycheck.</p>'; });
+  h+='<p class="mp-note">Your paycheck is the final word. This leaves out sick pay and anything payroll adds or takes out.</p></div><div class="mp-panel"><h3 class="mp-h">Your nights</h3>';
+  N.forEach(function(x){
+    h+='<div class="mp-day"'+(x.miss?' id="mpMiss"':'')+'><div class="mp-top"><b>'+mpDay(x.d)+'</b><b>'+mpMoney(mpR((x.wage||0)+x.sc+x.tip))+'</b></div>'
+      +'<div class="mp-ln"><span>'+(x.out?mpClock(x.i)+' to '+mpClock(x.out)+', '+x.h.toFixed(2)+' hours':'In at '+mpClock(x.i)+', no clock-out')+'</span>'+(x.wage==null?'<span class="mp-tag p">Wages pending</span>':'<b>'+mpMoney(x.wage)+'</b>')+'</div>'
+      +(x.sc?'<div class="mp-ln"><span>Service charge <span class="mp-tag '+(x.ok?'f">final':'p">pending')+'</span></span><b>'+mpMoney(x.sc)+'</b></div>':'')
+      +(x.tip?'<div class="mp-ln"><span>Card tips</span><b>'+mpMoney(x.tip)+'</b></div>':'')+(x.miss?mpMissHTML(x):(x.rep&&x.rep.state==='fixed'?'<div class="mp-ln"><span>Clock-out fixed'+(x.rep.final!==x.rep.t?'. You sent '+mpClock(x.rep.t)+'. Sam’s note: '+esc(x.rep.why):'')+'</span></div>':''))+'</div>'; });
+  return h+'</div>';
 }
-function slNights(){ const keep=SCWS.clock; SCWS.clock=SL.clock; try{ return scwsNights(); } finally{ SCWS.clock=keep; } }   // same math as the Service Charge tab
-function slDemo(){ return !!(!SL_LIVE&&me&&!isInvestor()&&SL_DEMO.indexOf(String(me.name||'').trim().toLowerCase())>=0); }
-function slCan(){ if(!me||isInvestor()||isHost()||(typeof DEMO!=='undefined'&&DEMO))return false; const g=getSession(); if(!sessionValid()||!g||g.name!==me.name)return false; return slDemo()||(SL_LIVE&&me.area==='foh'); }
-function slRows(who){
-  const out=[], from=scwsPeriodRange(slPeriods()[1]).from; slNights().forEach(function(n){ if(n.date<from)return;
-    const hit=n.splits.concat(n.commissions).filter(function(x){return scwsN(x.name)===who;}); if(!hit.length)return;
-    const amt=scwsR2(hit.reduce(function(a,x){return a+(x.amt||0);},0)), tip=scwsR2(hit.reduce(function(a,x){return a+(x.tip||0);},0));
-    out.push({date:n.date,amt:amt,tip:tip,total:scwsR2(amt+tip),final:!!n.approved}); });
-  return out;   // newest first
+function mpMissHTML(x){
+  const r=MP.rep;
+  if(MP.open)return '<div class="mp-act"><p><b>When did you finish work?</b> You clocked in at '+mpClock(x.i)+'.</p><label for="mpT">Clock-out time</label><input id="mpT" type="time" value="'+esc(MP.draft.t)+'">'
+    +'<label for="mpN">Anything Sam should know? (optional)</label><input id="mpN" maxlength="140" value="'+esc(MP.draft.n)+'">'+(MP.err?'<p class="mp-err" role="alert">'+esc(MP.err)+'</p>':'')
+    +'<div class="mp-btns"><button class="mp-btn" onclick="mpSend()">Send to Sam</button><button class="mp-btn q" onclick="mpOpen(false)">Cancel</button></div></div>';
+  if(!r)return '<div class="mp-act"><p><b>You didn’t clock out.</b> Say when you finished and Sam will check it.</p><div class="mp-btns"><button class="mp-btn" onclick="mpOpen(true)">Add my clock-out</button></div></div>';
+  if(r.state==='sent')return '<div class="mp-act"><p><b>You sent '+mpClock(r.t)+'.</b> Sam still has to check it.</p><div class="mp-btns"><button class="mp-btn q" onclick="mpOpen(true)">Change the time</button></div></div>';
+  return '<div class="mp-act"><p><b>Sam approved '+mpClock(r.final)+'.</b>'+(r.final!==r.t?' You sent '+mpClock(r.t)+'. Sam’s note: '+esc(r.why)+' If that’s not right, talk to Sam.':'')+'</p><p>Your wages show here once the time clock is corrected.</p></div>';
 }
-function slNames(){ const s={}; slNights().forEach(function(n){ n.splits.concat(n.commissions).forEach(function(x){s[scwsN(x.name)]=1;}); }); return Object.keys(s).sort(); }
-function slWho(){
-  if(!slDemo()){
-    const w=scwsN(scwsFirst(me&&me.name));   // the sheet only carries first names, so if two logins share one, show neither.
-    // Logins turned off still count: their nights are in the list too.
-    return Object.keys(PROFILES).filter(function(k){const p=PROFILES[k]; return p&&p.area==='foh'&&scwsN(scwsFirst(p.name||k))===w;}).length>1?null:w;
-  }
-  const names=slNames(); if(!SL.who||names.indexOf(SL.who)<0)SL.who=names[0]||null; return SL.who;
+function mpJump(){ const e=$('mpMiss'); if(e)e.scrollIntoView({block:'center'}); }
+function mpKeep(){ const t=$('mpT'), n=$('mpN'); if(t)MP.draft.t=t.value; if(n)MP.draft.n=n.value; }
+function mpOpen(v){ MP.open=v; MP.err=''; MP.draft=MP.rep?{t:MP.rep.t,n:MP.rep.n}:{t:'',n:''}; mpRender(); }
+function mpCheck(t){ if(!/^\d\d:\d\d$/.test(t))return 'Pick a time first.'; return mpHours(mpMissing().i,t)==null?'That has to be after you clocked in and before 4 AM.':''; }
+function mpMissing(){ return MP_SAMPLE.srv.periods[0].nights.filter(function(n){return !n.o;})[0]; }
+function mpSend(){ if(MP.rep&&MP.rep.state!=='sent')return; mpKeep(); MP.err=mpCheck(MP.draft.t); if(!MP.err){ MP.rep={t:MP.draft.t,n:MP.draft.n.trim(),state:'sent'}; MP.open=false; } mpRender(); }
+
+function mpSamHTML(){
+  const n=mpMissing(), r=MP.rep, who=MP_SAMPLE.srv.me; let h='<div class="mp-panel"><h3 class="mp-h">Clock-outs to check</h3>';
+  if(!r)return h+'<div class="mp-day"><div class="mp-top"><b>'+who+', '+mpDay(n.d)+'</b><span class="mp-tag p">No answer yet</span></div><div class="mp-ln"><span>Clocked in '+mpClock(n.i)+', no clock-out</span></div></div><p class="mp-note">Switch to what a server sees, send a time, then come back here.</p></div>';
+  const late=Math.round(((mpHours(n.i,r.t)||0)-6.65)*60);   // sample: everyone else averaged 10:41 PM, 6.65 hours after this clock-in
+  h+='<div class="mp-day"><div class="mp-top"><b>'+who+', '+mpDay(n.d)+'</b><span class="mp-tag '+(r.state==='fixed'?'f">Done':r.state==='okd'?'p">Fix in Revel':'p">Needs you')+'</span></div>'
+    +'<div class="mp-ln"><span>Clocked in</span><b>'+mpClock(n.i)+'</b></div><div class="mp-ln"><span>'+who+' says they finished</span><b>'+mpClock(r.t)+'</b></div>'
+    +'<div class="mp-ln"><span>Everyone else on the floor, on average</span><b>'+MP_SAMPLE.srv.others+'</b></div>'+(r.n?'<div class="mp-ln"><span>Note: '+esc(r.n)+'</span></div>':'')
+    +(r.state==='sent'&&Math.abs(late)>30?'<p class="mp-note"><b>'+Math.abs(late)+' minutes '+(late>0?'later':'earlier')+' than the rest of the floor.</b> Worth asking before you approve.</p>':'');
+  if(r.state==='sent')h+=MP.edit
+    ?'<div class="mp-act"><label for="mpT">Clock-out time</label><input id="mpT" type="time" value="'+esc(MP.draft.t)+'"><label for="mpN">Why? '+who+' will see this.</label><input id="mpN" maxlength="140" value="'+esc(MP.draft.n)+'">'+(MP.err?'<p class="mp-err" role="alert">'+esc(MP.err)+'</p>':'')+'<div class="mp-btns"><button class="mp-btn" onclick="mpOkOther()">Approve this time</button><button class="mp-btn q" onclick="mpEdit(false)">Cancel</button></div></div>'
+    :'<div class="mp-btns"><button class="mp-btn" onclick="mpOk()">Approve '+mpClock(r.t)+'</button><button class="mp-btn q" onclick="mpEdit(true)">Use a different time</button></div>';
+  if(r.state==='okd')h+='<div class="mp-act"><p><b>Now fix it in Revel.</b> Set the clock-out to '+mpClock(r.final)+' and put “forgot” in the remarks. This page never changes Revel.</p><p>It clears by itself the morning after Revel shows the new time.</p><div class="mp-btns"><button class="mp-btn q" onclick="mpFixed()">Sample: pretend Revel is fixed</button></div></div>';
+  if(r.state==='fixed')h+='<p class="mp-note">Revel shows '+mpClock(r.final)+'. '+who+'’s wages for the night are in.</p>';
+  return h+'</div></div>';
 }
-function slKeyOf(iso){ return scwsPeriods([iso])[0]; }
-function slYesterday(){ const d=new Date(todayISO()+'T12:00:00'); d.setDate(d.getDate()-1); const p=function(n){return String(n).padStart(2,'0');}; return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
-function slDay(iso){ return fmtLong(iso).slice(0,3)+', '+fmtShort(iso); }
-function slSeenKey(who){ return 'earn-'+String(who).toLowerCase(); }
-function slHomeHTML(){ return slCan()?'<div class="sl-slot" id="slSlot">'+(SL.shown=slCardHTML())+'</div>':''; }
-function slCardHTML(){
-  const who=SL.ready?slWho():null, r=who?slRows(who):[];
-  if(!r.length)return SL.err?'<button class="os-home sl-home" onclick="slPrime()"><span class="os-home-ic">💵</span><span class="os-home-txt"><b>Service charge</b><br><small>Couldn’t load your earnings. Tap to try again.</small></span></button>':'';
-  const n=r[0], last=n.date===slYesterday(), fresh=attnGet(slSeenKey(who))!==n.date;
-  return '<button class="os-home sl-home'+(fresh?' sl-new':'')+'" onclick="slOpen()"><span class="os-home-ic">💵</span><span class="os-home-txt"><b>'
-    +(last?'Last night':'Last shift')+'</b> <span class="sl-amt">'+scwsMoney(n.total)+'</span><br><small>'+slDay(n.date)+(n.tip>0?' · with card tips':'')+(n.final?'':' · pending')+(SL.err?' · may be out of date':'')
-    +' · Tap for your pay period'+(slDemo()?' · demo, showing '+esc(who):'')+'</small></span></button>';
+function mpEdit(v){ MP.edit=v; MP.err=''; MP.draft={t:MP.rep?MP.rep.t:'',n:''}; mpRender(); }
+function mpOk(){ if(!MP.rep||MP.rep.state!=='sent')return; MP.rep.final=MP.rep.t; MP.rep.state='okd'; mpRender(); }
+function mpOkOther(){ if(!MP.rep||MP.rep.state!=='sent')return; mpKeep(); MP.err=mpCheck(MP.draft.t)||(MP.draft.t!==MP.rep.t&&!MP.draft.n.trim()?'Add a short reason.':''); if(!MP.err){ MP.rep.final=MP.draft.t; MP.rep.why=MP.draft.n.trim(); MP.rep.state='okd'; MP.edit=false; } mpRender(); }
+function mpFixed(){ if(MP.rep&&MP.rep.state==='okd'){ MP.rep.state='fixed'; mpRender(); } }
+
+/* LOCK TEST (step 1 of the pay lock). One question: does a Google sign-in, from the home-screen icon on Sam's phone, open a locked
+   record that the portal's own sign-in can't? Reads one made-up record, pay/lock-test. Writes nothing. The sign-in lives in this page's memory
+   only and is dropped as soon as the answer is in, so nothing stays signed in on the phone. */
+function mpGuard(){ if(!mpCan())mpDrop(); }   // ODO-3: the session changed in another tab, ran out, or a saved page came back
+['pageshow','storage'].forEach(function(e){ window.addEventListener(e,mpGuard); }); document.addEventListener('visibilitychange',mpGuard);
+let MPL={app:null,auth:null,db:null,run:0,ready:'',pend:false,leaving:0,stuck:false,busy:false,slow:false,res:null,tm:null};
+function mpLockBoot(){   // on drawing the tab, not on the tap: Safari only lets a pop-up open straight from the tap
+  if(MPL.app)return true; if(!window.firebase||!firebase.initializeApp||!window.FIREBASE_CONFIG)return false;
+  try{ const a=firebase.initializeApp(window.FIREBASE_CONFIG,'mypay'); MPL.auth=a.auth(); MPL.db=a.firestore(); MPL.app=a; MPL.ready='wait';   // ODO-1: no test until Google's side has agreed to keep nothing on the phone
+    MPL.auth.setPersistence(firebase.auth.Auth.Persistence.NONE).then(function(){ MPL.ready='yes'; mpLockPaint(); },function(){ MPL.ready='no'; mpLockPaint(); }); }catch(e){ return false; }
+  return true; }
+function mpLockDrop(){ MPL.run++; MPL.busy=MPL.slow=false; MPL.res=null; clearTimeout(MPL.tm); mpLockOut(); }
+function mpLockOut(){ if(!MPL.auth)return Promise.resolve(true); MPL.leaving++;
+  return MPL.auth.signOut().then(function(){ return !MPL.auth.currentUser; },function(){ return false; }).then(function(ok){ MPL.leaving--; MPL.stuck=!ok; mpLockPaint(); return ok; }); }   // true only when Google agrees nobody is signed in
+function mpLockPaint(){ const v=$('mypay'); if(MP.side==='lock'&&v&&v.classList.contains('active'))mpRender(); }
+function mpLockRead(db){ return db.collection('pay').doc('lock-test').get({source:'server'}).then(function(s){return !s.exists?'missing':(s.data()||{}).test===true?'open':'error wrong record';},function(e){return e&&e.code==='permission-denied'?'refused':'error '+(e&&e.code||'unknown');}); }
+function mpLockGo(){
+  if(MPL.pend||MPL.leaving||MPL.stuck||!mpCan())return;   // ODO: one sign-in at a time, and never while an old one is still open
+  if(!mpLockBoot()||MPL.ready==='no'){ MPL.res={err:'The page couldn’t load Google sign-in. Check the connection and reload.'}; mpRender(); return; }
+  if(MPL.ready!=='yes')return;
+  const run=++MPL.run, g=new firebase.auth.GoogleAuthProvider(); g.setCustomParameters({prompt:'select_account'});
+  MPL.pend=MPL.busy=true; MPL.slow=false; MPL.res=null; clearTimeout(MPL.tm); MPL.tm=setTimeout(function(){ if(MPL.run===run&&MPL.busy){ MPL.slow=true; mpLockPaint(); } },20000);
+  const done=function(res){ mpLockOut().then(function(out){ MPL.pend=false; if(MPL.run!==run){ mpLockPaint(); return; } clearTimeout(MPL.tm); MPL.busy=MPL.slow=false; res.out=out; MPL.res=res; mpLockPaint(); }); };
+  MPL.auth.signInWithPopup(g).then(function(c){
+    if(MPL.run!==run){ done({}); return; }
+    const u=(typeof fbDb!=='undefined'&&fbDb)?firebase.auth().currentUser:null;   // the portal's ordinary sign-in, the one every visitor gets
+    return Promise.all([mpLockRead(MPL.db), u&&u.isAnonymous?mpLockRead(fbDb):Promise.resolve('error not signed in')]).then(function(r){ done({who:c.user&&c.user.email||'',mine:r[0],anon:r[1]}); });
+  }).catch(function(e){ done({err:'Google sign-in didn’t finish ('+String(e&&e.code||'unknown').replace('auth/','')+').'}); });
+  mpRender();
 }
-function slPaint(){ const el=$('slSlot'); if(!el)return; const h=slCan()?slCardHTML():''; if(SL.shown!==h){ el.innerHTML=h; SL.shown=h; } }   // unchanged = leave it, so a tap in progress is not dropped
-function slFor(){ return (me&&me.name)+'|'+(slDemo()?'demo':slWho()); }
-function slPrime(){ if(!slCan()){ slClose(); slPaint(); return; } if(SL.openFor&&SL.openFor!==slFor())slClose(); if(!fbReady||!fbDb)return; slLoad().then(function(){ slPaint(); slFresh(); }); }
-function slFresh(){   // new numbers landed while the pop-up is open: same period, same scroll spot; unchanged = leave it alone
-  const m=$('slModal'); if(!m||!SL.openFor||m.contains(document.activeElement)&&document.activeElement.tagName==='SELECT')return;
-  const h=slModalHTML(); if(h===SL.drawn)return; const c=m.querySelector('.ann-card'), y=c?c.scrollTop:0;
-  m.innerHTML=SL.drawn=h; const n=m.querySelector('.ann-card'); if(n)n.scrollTop=y;
+function mpLockHTML(){
+  const r=MPL.res, icon=!!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)), ln=function(a,b,ok){return '<div class="mp-ln"><span>'+a+'</span><span class="mp-tag '+(ok?'f':'p')+'">'+b+'</span></div>';};
+  mpLockBoot();
+  let h='<div class="mp-panel"><h3 class="mp-h">Does the lock work on this phone?</h3><p class="mp-note">Sign in with your Google account. The page then tries to open one made-up record that is locked to you, once as you and once as the portal’s normal sign-in. No real pay is stored there.</p>'
+    +ln('Opened from',icon?'Home-screen icon':'Browser, not the icon',icon);
+  if(r&&r.err)h+='<p class="mp-err" role="alert">'+esc(r.err)+'</p>';
+  if(MPL.stuck)h+='<p class="mp-err" role="alert">Google didn’t confirm the sign-out. Close the portal all the way and open it again.</p>';
+  if(r&&!r.err){ const m={open:'Opened',refused:'Refused',missing:'Record isn’t there'}, a={refused:'Refused, as it should be',open:'Opened. That’s wrong',missing:'Not locked. That’s wrong'}, ok=r.mine==='open'&&r.anon==='refused'&&r.out===true;
+    h+=ln('Signed in as',esc(r.who),true)+ln('You',esc(m[r.mine]||r.mine),r.mine==='open')+ln('The portal’s normal sign-in',esc(a[r.anon]||r.anon),r.anon==='refused')
+      +'<p class="mp-note" role="status"><b>'+(!ok?'Not a pass. Take a screenshot of this.</b>':(icon?'The lock works on this phone.</b>':'The lock works in the browser.</b> Now run it again from the home-screen icon. That’s the one that counts.')+' If the address above isn’t yours, it’s not a pass.')+(r.out?' You’re already signed out of Google here.':'')+'</p>'; }
+  if(MPL.busy)h+='<p class="mp-note" role="status">'+(MPL.slow?'<b>Still waiting on Google.</b> If no sign-in window opened, that’s the answer we need. Take a screenshot, then close the portal and open it again.':'Waiting for Google.')+'</p>';
+  else if(MPL.pend||MPL.leaving)h+='<p class="mp-note" role="status">Still closing the last Google sign-in. If this stays, close the portal all the way and open it again.</p>';
+  return h+'<div class="mp-btns"><button class="mp-btn" onclick="mpLockGo()"'+(MPL.pend||MPL.leaving||MPL.stuck||MPL.ready==='wait'?' disabled':'')+'>'+(r?'Test again':'Sign in and test')+'</button></div></div>';
 }
-window.addEventListener('storage',function(){ if(me)slPrime(); });
-window.addEventListener('pageshow',function(){ if(me)slPrime(); });
-document.addEventListener('visibilitychange',function(){ if(!document.hidden&&me)slPrime(); });
-function slModalHTML(){
-  const who=slWho(), r=who?slRows(who):[], avail=slPeriods();
-  if(avail.indexOf(SL.per)<0)SL.per=r.length?slKeyOf(r[0].date):avail[0];   // opens on the period of the night the card shows
-  const i=avail.indexOf(SL.per), mine=r.filter(function(x){return slKeyOf(x.date)===SL.per;});
-  const sum=function(k){return scwsR2(mine.reduce(function(a,x){return a+x[k];},0));}, pend=mine.filter(function(x){return !x.final;}).length;
-  let h='<div class="ann-card sl-card"><div class="ann-title serif">Service charge earnings</div>';
-  if(slDemo())h+='<div class="sl-demo"><b>Demo.</b> Only Sam and Tim can see this. Pick someone to see exactly what they would see.<select onchange="slPick(this.value)" onblur="setTimeout(slFresh,0)" aria-label="Show as">'
-    +slNames().map(function(n){return '<option'+(n===who?' selected':'')+'>'+esc(n)+'</option>';}).join('')+'</select></div>';
-  if(SL.err)h+='<div class="sl-demo">Couldn’t refresh just now, so this may be out of date.</div>';
-  h+='<div class="sl-per"><button onclick="slStep(1)" aria-label="Previous pay period"'+(i>=avail.length-1?' disabled':'')+'>‹</button><span>'+scwsPeriodRange(SL.per).label
-    +'</span><button onclick="slStep(-1)" aria-label="Next pay period"'+(i<=0?' disabled':'')+'>›</button></div>';
-  if(!mine.length)return h+'<div class="sl-sub">No shifts yet in this pay period.</div><button class="ann-dismiss" onclick="slClose()">Close</button></div>';
-  h+='<div class="sl-tot">'+scwsMoney(sum('total'))+'</div><div class="sl-sub">'+mine.length+' night'+(mine.length===1?'':'s')+' · '+scwsMoney(sum('amt'))+' service charge'
-    +(sum('tip')>0?' + '+scwsMoney(sum('tip'))+' card tips':'')+'</div>';
-  h+='<div>'+mine.map(function(x){return '<div class="sl-row"><span><b>'+slDay(x.date)+'</b><small>'+scwsMoney(x.amt)+' service charge'+(x.tip>0?' + '+scwsMoney(x.tip)+' card tips':'')
-    +'</small></span><span><b>'+scwsMoney(x.total)+'</b><small class="'+(x.final?'sl-fin':'sl-pend')+'">'+(x.final?'final':'pending')+'</small></span></div>';}).join('')+'</div>';
-  if(pend)h+='<div class="sl-sub">Pending nights can still change until a manager approves them.</div>';
-  return h+'<div class="sl-sub">Before taxes. Hourly pay isn’t included.</div><button class="ann-dismiss" onclick="slClose()">Close</button></div>';
-}
-/* The page behind must not move while this is open. iOS scrolls it when a swipe starts on the dark area, when the
-   card is too short to scroll, or at the card's own top/bottom edge, so only swipes the card can use get through.
-   Nothing on <body> changes, so there is no lock to get stuck if the pop-up goes away some other way. */
-function slHold(m){
-  let y0=0;
-  const spent=function(t,dy){   // dy>0 = reading further down
-    const c=t&&t.closest?t.closest('.ann-card'):null, room=c?c.scrollHeight-c.clientHeight:0;
-    return room<=1||(dy<0&&c.scrollTop<=0)||(dy>0&&c.scrollTop>=room-1);
-  };
-  m.addEventListener('touchstart',function(e){ y0=e.touches[0].clientY; },{passive:true});
-  m.addEventListener('touchmove',function(e){
-    if(e.touches.length>1||!e.cancelable)return;   // leave pinch zoom alone
-    const y=e.touches[0].clientY, dy=y0-y; y0=y; if(spent(e.target,dy))e.preventDefault();
-  },{passive:false});
-  m.addEventListener('wheel',function(e){ if(!e.ctrlKey&&e.cancelable&&spent(e.target,e.deltaY))e.preventDefault(); },{passive:false});
-}
-function slOpen(){
-  if(!slCan())return; SL.per=null; const who=slWho(), r=who?slRows(who):[]; if(r.length)attnSet(slSeenKey(who),r[0].date);
-  let m=$('slModal'); if(!m){ m=document.createElement('div'); m.id='slModal'; m.className='comp-modal ann-modal'; m.onclick=function(e){if(e.target===m)slClose();}; slHold(m); document.body.appendChild(m); }
-  SL.openFor=slFor(); m.innerHTML=SL.drawn=slModalHTML(); m.style.display='flex'; slPaint();
-}
-function slRedraw(){ const m=$('slModal'); if(m&&slCan())m.innerHTML=SL.drawn=slModalHTML(); slPaint(); }
-function slPick(n){ if(!slDemo())return; SL.who=n; SL.per=null; slRedraw(); }
-function slStep(d){ const k=slPeriods(), j=k.indexOf(SL.per)+d; if(j>=0&&j<k.length){ SL.per=k[j]; slRedraw(); } }
-function slClose(){ SL.openFor=null; const m=$('slModal'); if(m){ m.style.display='none'; m.innerHTML=''; } }
 
 function scwsCardHTML(){ return wideCardHTML('scws','⚖','Service Charge','Last night\'s split'); }
 
