@@ -2670,7 +2670,7 @@ select.wb-in option{color:#241f15;}
 </div>
 
 <script>
-const BUILD='1798515202';   // stamped by build-data.py at every deploy
+const BUILD='1798665692';   // stamped by build-data.py at every deploy
 let SF; const $=id=>document.getElementById(id);
 function staleCheck(){
   // iOS home-screen apps cache index.html hard but data.js always loads fresh.
@@ -15092,6 +15092,17 @@ if(typeof document!=='undefined'&&document.addEventListener){
 
 /* MENU-LIVE OVERLAY — manager-posted items that show instantly, baked into the
    canonical JSONs by the 6am run (full Fresh Talk treatment) and cleared. */
+/*REMY-SIGNED (2026-12-30): every call to Remy's AI service carries this page's App Check token and its sign-in. */
+function remyPost(url,body){
+  var h={'Content-Type':'application/json'};
+  function cap(p){ return Promise.race([p,new Promise(function(_,no){setTimeout(function(){no(new Error('slow'));},8000);})]).catch(function(){}); }
+  function user(app){ return new Promise(function(ok,no){ var a=app.auth(), off=a.onAuthStateChanged(function(u){ if(u){ setTimeout(function(){off();},0); ok(u); } else a.signInAnonymously().catch(no); }); }); }
+  var app=null; try{ app=getRemyApp(); }catch(e){}
+  var jobs=app?[
+    cap(new Promise(function(ok){ ok(app.appCheck().getToken()); }).then(function(t){ h['X-Firebase-AppCheck']=t.token; })),
+    cap(user(app).then(function(u){ return u.getIdToken(); }).then(function(t){ h.Authorization='Bearer '+t; }))]:[];
+  return Promise.all(jobs).then(function(){ return fetch(url,{method:'POST',headers:h,body:body}); });
+}
 const GEN_URL='https://remy-outreach.sam-d1f.workers.dev/freshtalk-card';
 const LIVE_TYPES=[['dish','Food'],['wine','Wine'],['cocktail','Cocktail']];
 let MLIVE={}, mliveLoaded=false, mliveUnsub=null;
@@ -15186,8 +15197,7 @@ async function styleLive(){
   const btn=$('lm-style-btn');btn.disabled=true;btn.textContent='Styling…';
   $('lm-status').textContent='Asking Remy…';
   try{
-    const r=await fetch(GEN_URL,{method:'POST',headers:{'content-type':'application/json'},
-      body:JSON.stringify({type:$('lm-type').value,name:name,price:($('lm-price').value||'').trim(),notes:notes})});
+    const r=await remyPost(GEN_URL,JSON.stringify({type:$('lm-type').value,name:name,price:($('lm-price').value||'').trim(),notes:notes}));
     if(!r.ok)throw new Error('worker '+r.status);
     const d=await r.json();
     if(!d.card)throw new Error(d.error||'no card returned');
@@ -15642,7 +15652,7 @@ async function saveEdit(){
     raw:$('em-raw').checked,section:editTarget.section};
   var pron='',story='',ingredients=[],flags=[];
   try{
-    var r=await fetch(EDIT_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)});
+    var r=await remyPost(EDIT_URL,JSON.stringify(payload));
     if(!r.ok)throw new Error('worker '+r.status);
     var d=await r.json();
     if(d.dish){pron=d.dish.pron||'';story=d.dish.story||'';ingredients=d.dish.ingredients||[];}
@@ -15794,9 +15804,8 @@ async function cfProceed(useStd){
   var ed=found?getEditedDish(found.dish):null;
   var note='', failed='';
   try{
-    var r=await fetch(NOTE_URL,{method:'POST',headers:{'content-type':'application/json'},
-      body:JSON.stringify({dish:(ed&&ed.name)||cfTarget.originalName,desc:(ed&&ed.desc)||'',
-        section:cfTarget.section,component:cfTarget.component,composition:text})});
+    var r=await remyPost(NOTE_URL,JSON.stringify({dish:(ed&&ed.name)||cfTarget.originalName,desc:(ed&&ed.desc)||'',
+        section:cfTarget.section,component:cfTarget.component,composition:text}));
     if(!r.ok)throw new Error('worker '+r.status);
     var d=await r.json();
     note=(d&&d.note||'').trim();
