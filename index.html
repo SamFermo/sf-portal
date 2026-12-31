@@ -2557,7 +2557,7 @@ select.wb-in option{color:#241f15;}
 </section>
 
 <section class="view" id="scws">
-  <div class="view-head"><p class="view-eyebrow" id="scwsEyebrow">Draft &middot; Sam, Tim &amp; Sully</p><h2 class="view-title">Service Charge</h2>
+  <div class="view-head"><p class="view-eyebrow" id="scwsEyebrow">Draft &middot; Sam &amp; Tim</p><h2 class="view-title">Service Charge</h2>
     <p class="view-sub">The nightly service charge worksheet, rebuilt from Revel. Not the system of record until Tim signs off.</p></div>
   <div id="scwsBody"></div>
 </section>
@@ -2670,7 +2670,7 @@ select.wb-in option{color:#241f15;}
 </div>
 
 <script>
-const BUILD='1798665692';   // stamped by build-data.py at every deploy
+const BUILD='1798746326';   // stamped by build-data.py at every deploy
 let SF; const $=id=>document.getElementById(id);
 function staleCheck(){
   // iOS home-screen apps cache index.html hard but data.js always loads fresh.
@@ -3231,7 +3231,7 @@ function applyAuthGate(){
    does nothing when it is the same person with the same role. */
 let authWho='';
 function authSwitch(){
-  const k=me?[me.name,!!me.admin,!!me.mgr,me.area||''].join('|'):''; if(k===authWho)return; authWho=k; if(typeof mpDrop==='function')mpDrop();
+  const k=me?[me.name,!!me.admin,!!me.mgr,me.area||''].join('|'):''; if(k===authWho)return; authWho=k; if(typeof mpDrop==='function')mpDrop(); if(typeof slForget==='function')slForget();
   if(typeof pcClose==='function')pcClose(); if($('consentModal')&&$('consentModal').classList.contains('open'))closeConsent();   // CONTACT CARD (Odo 7 #2)
   annShownSession=false; osShownSession=false;
   dsSub='day'; dsEditStaff=false; dsChg=null; dsPickupOpen=false; dsCovSide=null; dsContactSel=new Set(); dsCovSel=new Set();
@@ -3265,7 +3265,7 @@ function renderAccountBar(){
 
 /* login (blocking gate when signed out) */
 let loginName=null;
-function openLogin(){DEMO=false;nnDrop();if(typeof rcpSignOut==='function')rcpSignOut();if(typeof ccSignOut==='function')ccSignOut();if(typeof mpDrop==='function')mpDrop();if(typeof pcClose==='function')pcClose();closeConsent();if($('consentBody'))$('consentBody').innerHTML='';loginName=null;renderLogin();$('loginGate').classList.add('open');}
+function openLogin(){DEMO=false;nnDrop();if(typeof slDrop==='function')slDrop();if(typeof rcpSignOut==='function')rcpSignOut();if(typeof ccSignOut==='function')ccSignOut();if(typeof mpDrop==='function')mpDrop();if(typeof pcClose==='function')pcClose();closeConsent();if($('consentBody'))$('consentBody').innerHTML='';loginName=null;renderLogin();$('loginGate').classList.add('open');}
 function renderLogin(){
   if(!loginName){
     $('loginBody').innerHTML=`<input class="who-search" id="loginSearch" placeholder="Find your name…"><div class="who-list" id="loginList"></div><div class="login-demo"><button class="login-demo-btn" onclick="investorLogin()">Investor sign-in</button><button class="login-demo-btn" onclick="enterDemo()">View as guest (demo)</button></div>`;
@@ -16174,26 +16174,69 @@ function scwsPeriodRange(key){
     : {from:`${y}-${m}-16`, to:`${y}-${m}-${last}`, label:`${MON[mm-1]} 16–${last}`};
 }
 
-/* ---------- load ---------- */
-/* Crew rides on the nightly revel doc — revel/<date>.crew — so there's no second
-   collection to keep in sync and no extra Firestore rule to maintain. */
+/* ---------- the lock (pay lock step 3) ----------
+   Names, hours, splits, Adjust and Approve come from `pay_nights`, which only answers Sam's and Tim's own Google sign-ins. The portal's
+   ordinary sign-in is refused there. The night's pool and covers still come from `revel`. Plan: specs/2026-12-28-pay-lock-plan.md
+   The Google sign-in stays on this phone until someone logs out of the portal, and it only counts for the person it belongs to:
+   sam@ for Sam, tim@ for Tim. The rules are the lock; the check here is so the page says something useful. */
+const SL={app:null,auth:null,db:null,user:undefined,drop:false,busy:false,run:0,msg:'',wait:[]};
+function slBoot(){
+  if(SL.app)return true; if(!window.firebase||!firebase.initializeApp||!window.FIREBASE_CONFIG)return false;
+  try{ const a=firebase.initializeApp(window.FIREBASE_CONFIG,'scws'); SL.auth=a.auth(); SL.db=a.firestore(); SL.app=a;
+    SL.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){});
+    SL.auth.onAuthStateChanged(function(u){
+      if(SL.drop){ SL.drop=false; if(u){ SL.auth.signOut().catch(function(){}); u=null; } }
+      const was=SL.user; SL.user=u&&u.email?u:null; slForget(); SL.wait.splice(0).forEach(function(f){f();}); if(was!==undefined||u)slPaint(); });
+  }catch(e){ SL.app=null; return false; }
+  return true;
+}
+function slForget(){ SL.run++; SCWS.clock={}; SCWS.ready=false; SCWS.at=0; SCWS.err=''; SCWS.need=''; SCWS.miss=[]; SCWS.pending=null; SCWS_ED=null;
+  ['scwsBody','scwsEdBody','scwsEdSub'].forEach(function(i){ const e=$(i); if(e)e.innerHTML=''; }); const m=$('scwsModal'); if(m)m.classList.remove('open');
+  document.querySelectorAll('[data-numline="scws"] .hc-num-val,.home-card[data-card="scws"] .hc-sub').forEach(function(e){ e.textContent='Last night\'s split'; }); }   // off the screen and out of memory
+function slPaint(){ const v=$('scws'); if(v&&v.classList.contains('active'))scwsRender(); if(typeof scwsHomePrime==='function')scwsHomePrime(); }
+function slSettled(){ return SL.user!==undefined?Promise.resolve():new Promise(function(res){ SL.wait.push(res); setTimeout(res,8000); }); }   // Google is still restoring the last sign-in
+function slMine(){ return !!(SL.user&&me&&String(SL.user.email).toLowerCase().split('@')[0]===scwsFirst(me.name).toLowerCase()); }
+function slDrop(){ slForget(); SL.msg=''; if(!SL.app&&!slBoot())return; if(SL.user===undefined){ SL.drop=true; return; } if(SL.user){ SL.user=null; SL.auth.signOut().catch(function(){}); } }   // portal logout, even before the last sign-in was restored
+function slSignIn(){   // straight from the tap, or Safari blocks the pop-up
+  if(SL.busy)return; SL.msg=''; if(!slBoot()){ SL.msg='Google sign-in didn’t load. Check the connection and reload.'; slPaint(); return; }
+  const g=new firebase.auth.GoogleAuthProvider(); g.setCustomParameters({prompt:'select_account'}); SL.busy=true;
+  SL.auth.signInWithPopup(g).then(function(){ SL.busy=false; if(!me||!scwsCanTab())slDrop(); else slPaint(); },
+    function(e){ SL.busy=false; const c=String(e&&e.code||'').replace('auth/',''); if(c!=='popup-closed-by-user'&&c!=='cancelled-popup-request')SL.msg='Sign-in didn’t work'+(c?' ('+c+')':'')+'. Try again.'; slPaint(); });
+}
+function slSignOut(){ const u=SL.user; slForget(); SL.user=null; slPaint(); if(SL.auth)SL.auth.signOut().catch(function(){ SL.user=u; SL.msg='Google didn’t confirm the sign-out. Close the portal all the way and open it again.'; slPaint(); }); }
+function slGateHTML(){
+  const who=SL.user?esc(SL.user.email):'', first=esc(scwsFirst(me&&me.name)), again='<button class="to-newbtn" onclick="slSignIn()">'+(who?'Use a different account':'Sign in with Google')+'</button>';
+  return '<div class="scws-gate" style="text-align:center;padding:26px 12px"><p style="font-weight:700;margin:0 0 6px">'
+    +(SCWS.need==='denied'?'That account can’t open this.':SCWS.need==='other'?'That isn’t '+first+'’s account.':'Sign in to see service charge.')+'</p><p style="margin:0 auto 14px;max-width:34em;line-height:1.5">'
+    +(who?'Signed in to Google as '+who+'. Use '+first+'’s San Fermo account.':'Use your San Fermo Google account. You do this once on each phone or computer, and again after you log out of the portal.')+'</p>'+again
+    +(who?' <button class="to-newbtn" onclick="slSignOut()">Sign out of Google</button>':'')+(SL.msg?'<p role="alert" style="margin:12px 0 0">'+esc(SL.msg)+'</p>':'')+'</div>'; }
+function scwsDoc(iso){ return SL.db.collection('pay_nights').doc(iso); }   // Adjust and Approve save here. The rules check the shape and the name
+function scwsSave(iso,patch,undo,done,say){   // a slow answer only touches the screen it was asked from
+  const run=SL.run;
+  return scwsDoc(iso).update(patch).then(function(){ if(run===SL.run)done(); },function(e){
+    if(run!==SL.run)return; if(e&&e.code==='permission-denied')slForget(); else undo(); scwsRender();
+    alert(say+(e&&e.message?e.message:'write failed')); });
+}
 function scwsLoad(soft){
   // soft (home card): reuse for 10 minutes; the tab itself refreshes after 60 s. One read in flight at a time.
-  if(SCWS.ready&&Date.now()-(SCWS.at||0)<(soft?HOME_PRIME_TTL:60000))return Promise.resolve();
-  if(!(fbReady&&fbDb))return Promise.resolve();
+  if(SCWS.ready&&slMine()&&Date.now()-(SCWS.at||0)<(soft?HOME_PRIME_TTL:60000))return Promise.resolve();
+  if(!(fbReady&&fbDb)||!scwsCanTab())return Promise.resolve();
   if(SCWS.pending)return SCWS.pending;
-  return SCWS.pending=fbDb.collection('revel').get().then(snap=>{ SCWS.pending=null;
-    SCWS.clock={}; SCWS.err=''; SCWS.at=Date.now();
-    snap.forEach(doc=>{
-      const d=doc.data()||{};
-      if(d.crew&&d.crew.length)SCWS.clock[doc.id]={shifts:d.crew,trainees:d.crew_trainees||[],
-                                                  pool:d.service_fees,covers:d.covers,
-                                                  sheet:d.scws_sheet||null,
-                                                  over:d.scws_override||null,
-                                                  appr:d.scws_approved||null};
-    });
-    SCWS.ready=true;
-  }).catch(e=>{ SCWS.pending=null; SCWS.err=(e&&e.message)||'read failed'; });   // LOUD: render says so; next open retries
+  if(!slBoot()){ SCWS.err='Google sign-in didn’t load'; return Promise.resolve(); }
+  const p=slSettled().then(function(){
+    if(!slMine()){ const need=SL.user?'other':'signin'; if(SCWS.ready)slForget(); SCWS.need=need; return; }
+    const run=SL.run;
+    return Promise.all([fbDb.collection('revel').get(),SL.db.collection('pay_nights').get({source:'server'})]).then(function(r){
+      if(run!==SL.run||!slMine())return;   // signed out, or someone else, while it was loading
+      const open={}, clock={}; r[0].forEach(function(doc){ open[doc.id]=doc.data()||{}; });
+      r[1].forEach(function(doc){ const d=doc.data()||{}, o=open[doc.id]||{};
+        if(d.crew&&d.crew.length)clock[doc.id]={shifts:d.crew,trainees:d.crew_trainees||[],pool:o.service_fees,covers:o.covers,
+          sheet:d.scws_sheet||null,over:d.scws_override||null,appr:d.scws_approved||null}; });
+      SCWS.miss=Object.keys(open).sort().slice(-14).filter(function(k){ return open[k].service_fees>0&&!clock[k]; });
+      SCWS.clock=clock; SCWS.err=''; SCWS.need=''; SCWS.at=Date.now(); SCWS.ready=true;
+    },function(e){ if(run!==SL.run)return; if(e&&e.code==='permission-denied'){ slForget(); SCWS.need='denied'; return; } SCWS.need=''; SCWS.err=(e&&e.message)||'read failed'; });   // LOUD: render says so; next open retries
+  }).then(function(){ if(SCWS.pending===p)SCWS.pending=null; });
+  return SCWS.pending=p;
 }
 
 /* A stored sheet wins over recomputing here. The nightly pipeline reads the manager log —
@@ -16329,8 +16372,10 @@ function scwsNights(){
 function scwsRender(){
   const body=$('scwsBody'); if(!body)return;
   if(!scwsCanTab()){body.innerHTML='<p class="board-empty">Not available.</p>';return;}
-  body.innerHTML='<p class="board-empty">Loading…</p>';
-  scwsLoad().then(()=>{
+  body.innerHTML='<p class="board-empty">Loading…</p>'; const draw=SCWS.draw=(SCWS.draw||0)+1;
+  scwsLoad().then(()=>{ if(draw!==SCWS.draw)return;   // only the newest draw paints
+    if(!scwsCanTab())return;
+    if(SCWS.need){body.innerHTML=slGateHTML();return;}
     if(SCWS.err&&!SCWS.ready){body.innerHTML='<p class="board-empty">Couldn\'t load the service charge data ('+esc(SCWS.err)+'). Nothing here is current. <button class="to-newbtn" onclick="SCWS.err=\'\';scwsRender()">Try again</button></p>';return;}
     const all=scwsNights();
     if(!all.length){body.innerHTML='<p class="board-empty">No clock data yet. The nightly feed hasn\'t been wired up — see the handoff note.</p>';return;}
@@ -16456,6 +16501,8 @@ function scwsPaint(all,periods){
       <b>Draft — not the system of record until Tim signs off.</b></p>`;
 
   body.innerHTML=h;
+  if((SCWS.miss||[]).length)body.insertAdjacentHTML('afterbegin','<p class="board-empty" role="alert" style="border:1px solid currentColor;border-radius:8px;padding:10px">Not in the locked copy yet: '+SCWS.miss.map(fmtShort).join(', ')+'. Totals below leave '+(SCWS.miss.length>1?'them':'it')+' out.</p>');
+  body.insertAdjacentHTML('beforeend','<p class="scws-foot">Signed in to Google as '+esc(SL.user&&SL.user.email||'')+'. <button style="background:none;border:0;padding:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer" onclick="slSignOut()">Sign out</button></p>');
   if(SCWS.err)body.insertAdjacentHTML('afterbegin','<p class="board-empty" style="border:1px solid currentColor;border-radius:8px;padding:10px">These numbers may be out of date: the last refresh failed ('+esc(SCWS.err)+'). <button class="to-newbtn" onclick="SCWS.err=\'\';SCWS.at=0;scwsRender()">Try again</button></p>');   // stale warning survives subtab/period changes
   const sel=$('scwsPeriod'); if(sel)sel.onchange=()=>{SCWS.period=sel.value;scwsPaint(all,periods);};
   const tabs=$('scwsTabs');
@@ -16607,12 +16654,9 @@ function scwsSaveOverride(){
   const ov={split:split,comm:comm,mult:mult,seen:E.seen||[],by:scwsFirst(me&&me.name),at:new Date().toISOString()};
   const prevOv=SCWS.clock[E.iso]?SCWS.clock[E.iso].over:null;
   if(SCWS.clock[E.iso])SCWS.clock[E.iso].over=ov;
-  const done=()=>{ $('scwsModal').classList.remove('open'); scwsRender(); };
+  const done=()=>{ if(SCWS_ED===E)$('scwsModal').classList.remove('open'); scwsRender(); };   // not an editor opened since
   if(fbReady&&fbDb&&!DEMO){
-    /* update() replaces scws_override whole; set(...,{merge:true}) deep-merged mult, so a person
-       restored to 100% kept their old cut in the stored record. */
-    fbDb.collection('revel').doc(E.iso).update({scws_override:ov}).then(done)
-      .catch(function(e){ if(SCWS.clock[E.iso])SCWS.clock[E.iso].over=prevOv; alert('Could not save, nothing changed: '+(e&&e.message?e.message:'write failed')); });
+    scwsSave(E.iso,{scws_override:ov},function(){ if(SCWS.clock[E.iso])SCWS.clock[E.iso].over=prevOv; },done,'Could not save, nothing changed: ');
   } else done();
 }
 
@@ -16620,10 +16664,9 @@ function scwsResetOverride(){
   const E=SCWS_ED; if(!E)return;
   const prevOv=SCWS.clock[E.iso]?SCWS.clock[E.iso].over:null;
   if(SCWS.clock[E.iso])SCWS.clock[E.iso].over=null;
-  const done=()=>{ $('scwsModal').classList.remove('open'); scwsRender(); };
+  const done=()=>{ if(SCWS_ED===E)$('scwsModal').classList.remove('open'); scwsRender(); };   // not an editor opened since
   if(fbReady&&fbDb&&!DEMO){
-    fbDb.collection('revel').doc(E.iso).set({scws_override:null},{merge:true}).then(done)
-      .catch(function(e){ if(SCWS.clock[E.iso])SCWS.clock[E.iso].over=prevOv; alert('Could not reset, nothing changed: '+(e&&e.message?e.message:'write failed')); });
+    scwsSave(E.iso,{scws_override:null},function(){ if(SCWS.clock[E.iso])SCWS.clock[E.iso].over=prevOv; },done,'Could not reset, nothing changed: ');
   } else done();
 }
 
@@ -16639,8 +16682,7 @@ function scwsApprove(iso){
   if(SCWS.clock[iso])SCWS.clock[iso].appr=ap;
   const done=()=>scwsRender();
   if(fbReady&&fbDb&&!DEMO){
-    fbDb.collection('revel').doc(iso).set({scws_approved:ap},{merge:true}).then(done)
-      .catch(function(e){ if(SCWS.clock[iso])SCWS.clock[iso].appr=prevAp; scwsRender(); alert('Could not approve, still open: '+(e&&e.message?e.message:'write failed')); });
+    scwsSave(iso,{scws_approved:ap},function(){ if(SCWS.clock[iso])SCWS.clock[iso].appr=prevAp; },done,'Could not approve, still open: ');
   } else done();
 }
 
@@ -16650,8 +16692,7 @@ function scwsUnapprove(iso){
   if(SCWS.clock[iso])SCWS.clock[iso].appr=null;
   const done=()=>scwsRender();
   if(fbReady&&fbDb&&!DEMO){
-    fbDb.collection('revel').doc(iso).set({scws_approved:null},{merge:true}).then(done)
-      .catch(function(e){ if(SCWS.clock[iso])SCWS.clock[iso].appr=prevAp; scwsRender(); alert('Could not reopen, still approved: '+(e&&e.message?e.message:'write failed')); });
+    scwsSave(iso,{scws_approved:null},function(){ if(SCWS.clock[iso])SCWS.clock[iso].appr=prevAp; },done,'Could not reopen, still approved: ');
   } else done();
 }
 
