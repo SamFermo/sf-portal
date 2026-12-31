@@ -2673,7 +2673,7 @@ select.wb-in option{color:#241f15;}
 </div>
 
 <script>
-const BUILD='1798755819';   // stamped by build-data.py at every deploy
+const BUILD='1798756645';   // stamped by build-data.py at every deploy
 let SF; const $=id=>document.getElementById(id);
 function staleCheck(){
   // iOS home-screen apps cache index.html hard but data.js always loads fresh.
@@ -3233,8 +3233,10 @@ function applyAuthGate(){
 /* AUDIT-2026-12-16 (Odo): a shared iPad must not hand one person's half-finished screen to the next. Runs on every sign-in;
    does nothing when it is the same person with the same role. */
 let authWho='';
+/* ONCE-ONLY: a card left open never carries over to the next person, and hiding it here is not a close */
+function onceSwitch(){ onceRetried=false; ['announceModal','osModal','alertModal','kqModal'].forEach(function(i){ const m=$(i); if(m)m.style.display='none'; }); }
 function authSwitch(){
-  const k=me?[me.name,!!me.admin,!!me.mgr,me.area||''].join('|'):''; if(k===authWho)return; authWho=k; if(typeof mpDrop==='function')mpDrop(); if(typeof slForget==='function')slForget();
+  const k=me?[me.name,!!me.admin,!!me.mgr,me.area||''].join('|'):''; if(k===authWho)return; authWho=k; onceSwitch(); if(typeof mpDrop==='function')mpDrop(); if(typeof slForget==='function')slForget();
   if(typeof pcClose==='function')pcClose(); if($('consentModal')&&$('consentModal').classList.contains('open'))closeConsent();   // CONTACT CARD (Odo 7 #2)
   annShownSession=false; osShownSession=false;
   dsSub='day'; dsEditStaff=false; dsChg=null; dsPickupOpen=false; dsCovSide=null; dsContactSel=new Set(); dsCovSel=new Set();
@@ -3268,7 +3270,7 @@ function renderAccountBar(){
 
 /* login (blocking gate when signed out) */
 let loginName=null;
-function openLogin(){DEMO=false;nnDrop();if(typeof slDrop==='function')slDrop();if(typeof rcpSignOut==='function')rcpSignOut();if(typeof ccSignOut==='function')ccSignOut();if(typeof mpDrop==='function')mpDrop();if(typeof pcClose==='function')pcClose();closeConsent();if($('consentBody'))$('consentBody').innerHTML='';loginName=null;renderLogin();$('loginGate').classList.add('open');}
+function openLogin(){DEMO=false;onceSwitch();nnDrop();if(typeof slDrop==='function')slDrop();if(typeof rcpSignOut==='function')rcpSignOut();if(typeof ccSignOut==='function')ccSignOut();if(typeof mpDrop==='function')mpDrop();if(typeof pcClose==='function')pcClose();closeConsent();if($('consentBody'))$('consentBody').innerHTML='';loginName=null;renderLogin();$('loginGate').classList.add('open');}
 function renderLogin(){
   if(!loginName){
     $('loginBody').innerHTML=`<input class="who-search" id="loginSearch" placeholder="Find your name…"><div class="who-list" id="loginList"></div><div class="login-demo"><button class="login-demo-btn" onclick="investorLogin()">Investor sign-in</button><button class="login-demo-btn" onclick="enterDemo()">View as guest (demo)</button></div>`;
@@ -3616,6 +3618,7 @@ function afterLogin(){
   if(!me)return;
   setTimeout(dlApply,400);   // deep link, once per hash (2026-10-06)
   stampLastSeen();
+  if(oncePerson()&&!onceRetried){ onceRetried=true; onceClose([]); }   // ONCE-ONLY: send any close an earlier save missed
   if(!me.contactSet){openConsent();return;}
   if(tourPending()){setTimeout(welcomeOpen,400);return;}
   setTimeout(maybeShowAnnounce,300);
@@ -4103,11 +4106,25 @@ function annDoneFor(A){ if(!me)return false;
   if(A.requiresPolicy&&!DEMO&&!annPolicyLocked(A))return true;   // DOCLOOP-2026-11-06: read/signed = done, no extra Got it next login
   if(A.kind==='info'||A.kind==='calloff')return me.noticeAck===A.id||(Array.isArray(me.noticeAcks)&&me.noticeAcks.indexOf(A.id)>=0);
   const r=me.announceRsvp; return !!(r&&r.id===A.id); }
-function annPendingCount(){ const t=todayISO(); return annAll().filter(function(A){return t<=A.showUntil&&annForMe(A)&&!annDoneFor(A);}).length; }
+function annPendingCount(){ const t=todayISO(); return annAll().filter(function(A){return t<=A.showUntil&&annForMe(A)&&!annDoneFor(A)&&!onceHas(A.id);}).length; }
 function annPick(){ const t=todayISO();
   const live=annAll().filter(function(A){return t<=A.showUntil&&annForMe(A);});
   const pend=live.filter(function(A){return !annDoneFor(A)&&!annDismissedFor(A.id);});   // closed today = parked until 3am (2026-11-03)
   ANNOUNCE=pend[0]||live[0]||ANNOUNCES[ANNOUNCES.length-1]; return ANNOUNCE; }
+/* ONCE-ONLY 2026-12-31 (Sam): for the people named here a pop-up shows at most once. Got it or any way of closing it
+   ends it for good, on every device. Closes go to staff.popClosed, never to noticeAcks or policyAcks, so closing a
+   policy card is never a record of reading it. Also kept on the device in case the save fails. */
+const ONCE_ONLY=['Tim Baker'];
+function oncePerson(){ return !!me&&!DEMO&&ONCE_ONLY.indexOf(me.name)>=0; }
+function onceLs(){ try{ const a=JSON.parse(localStorage.getItem('sf-popclosed|'+me.name)||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+function onceHas(id){ return oncePerson()&&((Array.isArray(me.popClosed)&&me.popClosed.indexOf(id)>=0)||onceLs().indexOf(id)>=0); }
+function onceClose(ids){ if(!oncePerson())return;
+  const had=Array.isArray(me.popClosed)?me.popClosed:[], all=onceLs(); ids.forEach(function(id){ if(id&&all.indexOf(id)<0)all.push(id); });
+  try{ localStorage.setItem('sf-popclosed|'+me.name,JSON.stringify(all)); }catch(e){}
+  const send=all.filter(function(id){ return had.indexOf(id)<0; }); if(!send.length)return;   // includes any an earlier save missed
+  const who=me; who.popClosed=had.concat(send);
+  if(fbReady&&fbDb&&me.id)fbDb.collection('staff').doc(me.id).update({popClosed:firebase.firestore.FieldValue.arrayUnion.apply(firebase.firestore.FieldValue,send)}).catch(function(){ who.popClosed=had; }); }   // tried again at the next close or sign-in
+let onceRetried=false, osDrawn=[], kqDrawn=[];   // the ids on the card as last drawn: only those are closed
 let annShownSession=false, annGuests=0;
 /* Non-staff RSVPs (family/friends Sam adds by hand — no staff profile to hang a
    record on) live in board/announceGuests as {id, entries:[{name,count,rsvp}]},
@@ -4128,8 +4145,8 @@ function startAnnounceGuestsSync(){
 function annKey(id){return 'sf-announce-'+id+'|'+(me?me.name:'');}   // per person, not per iPad
 function annBind(){ const m=$('announceModal'); if(m&&m.style.display==='flex')ANNOUNCE=annShownCard(); }   // act on the card being read, not one that arrived since
 function annDismissKey(){return annKey(ANNOUNCE.id);}
-function annDismissedFor(id){ try{const s=JSON.parse(localStorage.getItem(annKey(id))||'null'); return !!(s&&s.exp&&Date.now()<s.exp);}catch(e){return false;} }
-function annDismissedNow(){ try{const s=JSON.parse(localStorage.getItem(annDismissKey())||'null'); return !!(s&&s.exp&&Date.now()<s.exp);}catch(e){return false;} }
+function annDismissedFor(id){ if(onceHas(id))return true; try{const s=JSON.parse(localStorage.getItem(annKey(id))||'null'); return !!(s&&s.exp&&Date.now()<s.exp);}catch(e){return false;} }
+function annDismissedNow(){ if(onceHas(ANNOUNCE.id))return true; try{const s=JSON.parse(localStorage.getItem(annDismissKey())||'null'); return !!(s&&s.exp&&Date.now()<s.exp);}catch(e){return false;} }
 function annDismiss(){ annBind(); try{localStorage.setItem(annDismissKey(),JSON.stringify({exp:next3am(Date.now())}));}catch(e){} annClose(); }
 function annActive(){ return todayISO()<=ANNOUNCE.showUntil && annForMe(ANNOUNCE); }
 function annMyRsvp(){ const r=me&&me.announceRsvp; return (r&&r.id===ANNOUNCE.id)?r:null; }
@@ -4155,22 +4172,25 @@ function annSendAnswer(){
   if(!v){ if(box)box.focus(); return; }
   if(!(fbReady&&fbDb&&me.id)||!alertOnline()){ annShowEscape(); alert('Not connected right now. Your answer was NOT sent. It is still in the box; try again in a moment.'); return; }
   const btn=$('ann-answer-go'); if(btn){btn.disabled=true; btn.textContent='Sending\u2026';}
-  let done=false; setTimeout(function(){ if(!done){ if(btn){btn.disabled=false; btn.textContent='Send';} annShowEscape(); } },8000);   // stalled write: let them out
-  const id=A.id, rec={text:v,at:Date.now()}, patch={noticeAck:id,noticeAcks:firebase.firestore.FieldValue.arrayUnion(id)};
+  let done=false; setTimeout(function(){ if(!done&&me&&me.name===from&&!(oncePerson()&&($('announceModal').style.display!=='flex'||annShownCard().id!==id))){ if(btn){btn.disabled=false; btn.textContent='Send';} annShowEscape(); } },8000);   // stalled write: let them out
+  const from=me.name, id=A.id, rec={text:v,at:Date.now()}, patch={noticeAck:id,noticeAcks:firebase.firestore.FieldValue.arrayUnion(id)};
   patch['noticeReplies.'+id]=rec;
   fbDb.collection('staff').doc(me.id).update(patch).then(function(){
-    done=true; annEscape=false;
+    done=true; if(!me||me.name!==from)return; annEscape=false;
     me.noticeAck=id; if(!Array.isArray(me.noticeAcks))me.noticeAcks=[]; if(me.noticeAcks.indexOf(id)<0)me.noticeAcks.push(id);
     me.noticeReplies=Object.assign({},me.noticeReplies||{}); me.noticeReplies[id]=rec;
+    if(oncePerson()&&($('announceModal').style.display!=='flex'||annShownCard().id!==id))return;   // ONCE-ONLY: closed while it was sending
     annPick();
     if(annShouldShow()){ annOpen(); try{ renderHome(); }catch(e){} return; }
     annClose(); try{ renderHome(); }catch(e){}
   }).catch(function(err){
-    done=true; if(btn){btn.disabled=false; btn.textContent='Send';} annShowEscape();
+    done=true; if(!me||me.name!==from)return;
+    if(oncePerson()&&($('announceModal').style.display!=='flex'||annShownCard().id!==id)){ alert('Your answer did NOT send.'); return; }
+    if(btn){btn.disabled=false; btn.textContent='Send';} annShowEscape();
     alert('Your answer did NOT send ('+((err&&err.code)||'connection error')+'). It is still in the box. Tap Send to retry.');
   });
 }
-function annBackdrop(){ if(annAvBusy)return; const A=annShownCard(); if(annNeedsAnswer(A)){ if(annEscape||!alertOnline())annLater(); return; } annClose(); }
+function annBackdrop(){ if(annAvBusy)return; const A=annShownCard(); if(annNeedsAnswer(A)&&!oncePerson()){ if(annEscape||!alertOnline())annLater(); return; } annClose(); }
 function annShowEscape(){ annEscape=true; const el=$('ann-later'); if(el)el.style.display='block'; }
 /* MUSTREPLY-ODO: connection drops while a locked pop-up is up -> show the way out in place */
 try{ window.addEventListener('offline',function(){ annShowEscape(); alertEscape=true; const l=$('al-later'); if(l)l.style.display='block'; }); }catch(e){}
@@ -4178,7 +4198,7 @@ function annAck(){
   annBind();
   if(annPolicyLocked(ANNOUNCE))return;
   if(annNeedsAnswer(ANNOUNCE))return;
-  if(me){ const _id=ANNOUNCE.id; me.noticeAck=_id;
+  if(me){ const _id=ANNOUNCE.id; me.noticeAck=_id; onceClose([_id]);
     if(!Array.isArray(me.noticeAcks))me.noticeAcks=[]; if(me.noticeAcks.indexOf(_id)<0)me.noticeAcks.push(_id);
     if(fbReady&&fbDb&&me.id&&!DEMO)fbDb.collection('staff').doc(me.id).update({noticeAck:_id,noticeAcks:firebase.firestore.FieldValue.arrayUnion(_id)}).catch(function(){}); }
   /* queue: if another card is waiting for this person, swap it in without closing */
@@ -4321,7 +4341,7 @@ function annCoRefresh(){ const m=$('announceModal'); if(!m||m.style.display!=='f
 /* Close the card without acknowledging and jump inside the portal (2026-11-03). The card
    comes back at the next login until Got it, which waits on requiresPolicy. */
 function annGo(h){ annClose(); if(location.hash==='#'+h)dlApply(true); else location.hash=h; }
-function annClose(){ annBind(); const m=$('announceModal'); if(m)m.style.display='none';
+function annClose(){ annBind(); const m=$('announceModal'); if(m&&m.style.display==='flex'&&ANNOUNCE)onceClose([m.getAttribute('data-ann-id')||ANNOUNCE.id]); if(m)m.style.display='none';
   /* closing is not acking, but it is 'not now': park this card until the next 3am so a reload
      (swipe-back after an hour, pull-to-refresh) does not bounce it straight back (2026-11-03) */
   try{ if(ANNOUNCE&&ANNOUNCE.id&&!annDoneFor(ANNOUNCE)&&!annNeedsAnswer(ANNOUNCE))localStorage.setItem(annKey(ANNOUNCE.id),JSON.stringify({exp:next3am(Date.now())})); }catch(e){}
@@ -4341,7 +4361,9 @@ function annCardHTML(existing){
       ${annAvOn(A)
         ?annAvPickHTML()
         :annNeedsAnswer(A)
-        ?`<textarea id="ann-answer" class="ann-answer" placeholder="${esc(A.answerHint||'Your answer')}"></textarea><div class="to-submit"><button class="to-go" id="ann-answer-go" onclick="annSendAnswer()">Send</button></div><div class="ann-more">Sam needs an answer before this closes.</div><button id="ann-later" class="al-later" style="display:${(annEscape||!alertOnline())?'block':'none'}" onclick="annLater()">Not connected. Close for now</button>`
+        ?`<textarea id="ann-answer" class="ann-answer" placeholder="${esc(A.answerHint||'Your answer')}"></textarea><div class="to-submit"><button class="to-go" id="ann-answer-go" onclick="annSendAnswer()">Send</button></div>${oncePerson()?'<button class="al-later" style="display:block" onclick="annClose()">Close</button>':`<div class="ann-more">Sam needs an answer before this closes.</div><button id="ann-later" class="al-later" style="display:${(annEscape||!alertOnline())?'block':'none'}" onclick="annLater()">Not connected. Close for now</button>`}`
+        :annPolicyLocked(A)&&oncePerson()
+        ?`<div class="to-submit"><button class="to-go" onclick="annClose()">Close</button></div><div class="ann-more">You can read it any time under Standards, Documents.</div>`
         :annPolicyLocked(A)
         ?`<div class="to-submit"><button class="to-go" disabled style="opacity:.45;cursor:not-allowed">${esc(A.lockLabel||'Sign the protocols first')}</button></div><div class="ann-more">${esc(A.lockNote||'Got it unlocks once your signature is on file.')}</div>`
         :`<div class="to-submit"><button class="to-go" onclick="annAck()">${annPendingCount()>1?'Got it, next':'Got it'}</button></div>`}
@@ -4714,7 +4736,7 @@ function osAskHTML(ask){
     '<div class="os-roster">'+rosterAll+'</div>'+youLine+(puFor(ask.side,ask.date,ask.shift)?'<div class="os-you">'+esc(puNote(puFor(ask.side,ask.date,ask.shift)))+'</div>':'')+actions+'</div>';
 }
 function osCardHTML(){
-  const vis=osVisibleAsks();
+  const vis=osVisibleAsks(); osDrawn=vis.map(function(a){return a.id;});
   const body = vis.length ? vis.map(osAskHTML).join('') : '<div class="os-roster" style="text-align:center">Nothing open right now.</div>';
   return '<div class="ann-card">'+
     '<div class="ann-emoji">'+OS_EMOJI+'</div>'+
@@ -4731,14 +4753,15 @@ function osOpen(){
   if(!m){ m=document.createElement('div'); m.id='osModal'; m.className='comp-modal ann-modal'; m.onclick=function(e){if(e.target===m)osClose();}; document.body.appendChild(m); }
   m.innerHTML=osCardHTML(); m.style.display='flex';
 }
-function osClose(){ const m=$('osModal'); if(m)m.style.display='none'; }
+function osClose(){ const m=$('osModal'); if(m&&m.style.display==='flex')onceClose(osDrawn); if(m)m.style.display='none'; }
 /* Dismiss is scoped to the EXACT set of open asks (a signature of their ids). A newly
    added needed shift changes the signature, so the pop-up returns even if you dismissed
    yesterday's; dismissing only silences the set you actually saw, until the next 3am. */
 function osDismissSig(){ return osAsks().map(function(a){return a.id;}).sort().join('|'); }
 function osDismissKey(){ return 'sf-openshifts'; }
-function osDismissedNow(){ try{const s=JSON.parse(localStorage.getItem(osDismissKey())||'null'); return !!(s&&s.sig===osDismissSig()&&s.exp&&Date.now()<s.exp);}catch(e){return false;} }
-function osDismiss(){ try{localStorage.setItem(osDismissKey(),JSON.stringify({sig:osDismissSig(),exp:next3am(Date.now())}));}catch(e){} osClose(); }
+function osDismissedNow(){ if(oncePerson())return !osAsks().some(function(a){ return osOpenForMe(a)&&!onceHas(a.id); });   // ONCE-ONLY: only a shift they haven't been shown
+  try{const s=JSON.parse(localStorage.getItem(osDismissKey())||'null'); return !!(s&&s.sig===osDismissSig()&&s.exp&&Date.now()<s.exp);}catch(e){return false;} }
+function osDismiss(){ if(oncePerson()){ osClose(); return; } try{localStorage.setItem(osDismissKey(),JSON.stringify({sig:osDismissSig(),exp:next3am(Date.now())}));}catch(e){} osClose(); }
 function maybeShowOpenShifts(){ if(typeof pcConsentOpen==='function'&&pcConsentOpen())return;   // CONTACT CARD
   if(osShownSession)return;
   if(!(me&&me.contactSet&&osActive()&&osLoaded&&!osDismissedNow()))return;
@@ -5765,6 +5788,7 @@ function kqMaybeShow(){ if(typeof pcConsentOpen==='function'&&pcConsentOpen())re
   if(KQ.shown||!KQ.loaded||!KQ.medits||!IAUTH.loaded)return;
   const pv=kqPreview(); if(!(kqForMe()||pv))return;
   if(!kqPending().length)return;
+  if(!pv&&oncePerson()&&kqPending().every(function(i){return onceHas('kq:'+i.id);}))return;   // ONCE-ONLY
   const busy=document.body.classList.contains('locked')||['announceModal','alertModal','ckpModal'].some(function(id){ const m=$(id); return m&&m.style.display==='flex'; });
   if(busy){ if(KQ.tries++<90)setTimeout(kqMaybeShow,2000); return; }
   KQ.shown=true; kqOpen();
@@ -5774,7 +5798,7 @@ function kqOpen(){
   if(!m){ m=document.createElement('div'); m.id='kqModal'; m.className='comp-modal'; document.body.appendChild(m); }
   kqRender(); m.style.display='flex';
 }
-function kqClose(){ const m=$('kqModal'); if(m)m.style.display='none'; }
+function kqClose(){ const m=$('kqModal'); if(m&&m.style.display==='flex')if(!kqPreview())onceClose(kqDrawn); if(m)m.style.display='none'; }
 /* BATCH-E-2026-11-06: the chips are the dish's CURRENT allergens plus only what Chris tapped.
    A cached copy let a stale checklist save over a newer allergen added by someone else. */
 function kqAlgTouch(dish){ if(!KQ.alg[dish]||!KQ.alg[dish].add)KQ.alg[dish]={add:new Set(),rm:new Set()}; return KQ.alg[dish]; }
@@ -5787,6 +5811,7 @@ function kqToggleAlg(el){ const d=el.getAttribute('data-dish'), a=el.getAttribut
   if(kqAlgSet(d).has(a)){ t.add.delete(a); t.rm.add(a); } else { t.rm.delete(a); t.add.add(a); }
   el.classList.toggle('on',kqAlgSet(d).has(a)); }
 function kqRender(){
+  kqDrawn=kqPending().map(function(i){return 'kq:'+i.id;});
   const m=$('kqModal'); if(!m)return;
   const items=kqItems(), left=kqPending().length, pv=kqPreview();
   let h='<div class="ann-card ckp-card"><div class="ann-emoji">🍳</div><div class="ann-title serif">The floor has questions for the kitchen</div>'
@@ -7800,9 +7825,10 @@ const OS_ALERT_FROM=Date.parse('2026-12-16T21:00:00Z');   // confirmations from 
 function alertFresh(at){ return !!at && at>=ALERT_EPOCH && (Date.now()-at)<21*864e5; }
 let alertsShownSession=false, toLoaded=false;
 function alertAckMap(){ return (me&&me.alertAck)||{}; }
-function alertIsAcked(k){ return !!alertAckMap()[k]; }
+function alertIsAcked(k){ return !!alertAckMap()[k]||onceHas('al:'+k); }
 function alertAck(keys){
   if(!me||!keys||!keys.length)return;
+  onceClose(keys.map(function(k){return 'al:'+k;}));
   const m=Object.assign({},alertAckMap()),now=Date.now();
   keys.forEach(function(k){m[k]=now;});
   const ks=Object.keys(m).sort(function(a,b){return (m[b]||0)-(m[a]||0);}).slice(0,50);
@@ -7850,7 +7876,7 @@ function myAlerts(){
    person has to write back. Admins are exempt so staff answering Sam never locks Sam. If the
    portal can't reach the server, they may close it for now (not acked; it comes back). */
 function alertByMgr(n){ const p=PROFILES[n]; return !!(p&&(p.admin||p.mgr)); }
-function alertNeedsReply(a){ return !!(a&&a.kind==='note'&&!isAdmin()&&alertByMgr(a.by)); }
+function alertNeedsReply(a){ return !!(a&&a.kind==='note'&&!isAdmin()&&!oncePerson()&&alertByMgr(a.by)); }
 let alertEscape=false;   // MUSTREPLY-ODO
 function alertOnline(){ return !!(fbReady&&fbDb)&&!toSyncErr&&navigator.onLine!==false; }
 /* Badge: everything clears on acknowledge ("Got it"), notes included. Replying
