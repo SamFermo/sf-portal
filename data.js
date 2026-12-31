@@ -9561,8 +9561,8 @@ window.SF = {
      "",
      "",
      "",
-     "",
-     "",
+     "Sup Server",
+     "3:30 Bar",
      ""
     ],
     "covNotes": [
@@ -9663,12 +9663,12 @@ window.SF = {
       "name": "Katie",
       "shifts": [
        "",
-       "",
-       "3:30 Bar",
-       "3:30 Bar",
        "Sup Server",
        "3:30 Bar",
-       "MD"
+       "3:30 Bar",
+       "R/O",
+       "R/O",
+       "R/O"
       ]
      },
      {
@@ -9711,12 +9711,12 @@ window.SF = {
       "name": "Sully",
       "shifts": [
        "",
-       "Sup Server",
+       "",
        "MD",
        "MD",
        "MD",
        "MD",
-       ""
+       "MD"
       ]
      }
     ]
@@ -9840,8 +9840,8 @@ window.SF = {
      {
       "name": "Katie",
       "shifts": [
-       "",
-       "",
+       "R/O",
+       "R/O",
        "3:30 Bar",
        "3:30 Bar",
        "Sup Server",
@@ -20539,5 +20539,5 @@ window.SF = {
    }
   ]
  },
- "build": "1798746326"
+ "build": "1798747750"
 };
