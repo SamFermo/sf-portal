@@ -971,6 +971,9 @@ body.tour-on{padding-bottom:230px;}
 /* 2026-10-01: a card taller than the phone screen hid its Done button (Denise, patio card). Cards now scroll inside the screen. */
 .ann-card{max-height:calc(100vh - 36px); max-height:calc(100dvh - 36px); overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain;} .ann-card > *{flex-shrink:0;}
 .ann-emoji{font-size:40px; line-height:1;}
+.ann-av .cc-av{width:76px; height:76px; font-size:27px; color:#141a2e;} .ann-av .cc-av.cc-av-emo{font-size:42px;} .ann-av{display:flex; height:76px;} .ann-av + .ann-title{font-size:20px; line-height:1.35; margin-top:4px;}   /* JACKIE-AVATAR */
+.ann-avgrid{width:100%; margin-top:4px;} .ann-avgrid button{touch-action:manipulation; padding:0; font-family:inherit;} .ann-avgrid button.on{border:2px solid var(--gold-deep);}
+.ann-averr{font-size:13px; font-weight:700; color:#a5301f;} .ann-averr:empty{display:none;}
 .ann-title{font-size:25px; font-weight:700; color:var(--wood); margin:0;}
 .ann-lines{display:flex; flex-direction:column; gap:4px; margin:4px 0;}
 .ann-line{font-size:13px; color:var(--card-soft); line-height:1.4;}
@@ -2670,7 +2673,7 @@ select.wb-in option{color:#241f15;}
 </div>
 
 <script>
-const BUILD='1798752436';   // stamped by build-data.py at every deploy
+const BUILD='1798755447';   // stamped by build-data.py at every deploy
 let SF; const $=id=>document.getElementById(id);
 function staleCheck(){
   // iOS home-screen apps cache index.html hard but data.js always loads fresh.
@@ -3650,6 +3653,20 @@ const ANNOUNCES=[
   go:{hash:'schedule/boh',label:'See the kitchen schedule'},
   note:"Sam"
   },
+  /* JACKIE-AVATAR 2026-12-31 (Sam): poplog, Jackie only. Keep the locked picture or pick from the
+     avatar list. Keep this card second or later (annAll puts card alerts after the first one). */
+  {
+  kind:'info',
+  aud:'foh',
+  forName:'Jackie Hanley',
+  id:'jackie-avatar-2026-12',
+  showUntil:'2027-01-31',
+  avatarPick:true,
+  emoji:'\uD83C\uDF2E',
+  title:"I personally love the tacosquatch, but if you want to change it, it's up to you.",   /* Sam's own words, 2026-12-31. The whole card: no other text. */
+  lines:[],
+  note:""
+  },
   /* Crew Chat launch, 2026-12-18 (Sam). Everyone. Info only, Got it closes. */
   {
   kind:'info',
@@ -4153,7 +4170,7 @@ function annSendAnswer(){
     alert('Your answer did NOT send ('+((err&&err.code)||'connection error')+'). It is still in the box. Tap Send to retry.');
   });
 }
-function annBackdrop(){ const A=annShownCard(); if(annNeedsAnswer(A)){ if(annEscape||!alertOnline())annLater(); return; } annClose(); }
+function annBackdrop(){ if(annAvBusy)return; const A=annShownCard(); if(annNeedsAnswer(A)){ if(annEscape||!alertOnline())annLater(); return; } annClose(); }
 function annShowEscape(){ annEscape=true; const el=$('ann-later'); if(el)el.style.display='block'; }
 /* MUSTREPLY-ODO: connection drops while a locked pop-up is up -> show the way out in place */
 try{ window.addEventListener('offline',function(){ annShowEscape(); alertEscape=true; const l=$('al-later'); if(l)l.style.display='block'; }); }catch(e){}
@@ -4227,8 +4244,51 @@ function annRsvp(going){
   if(fbReady&&fbDb&&me.id&&!DEMO){ fbDb.collection('staff').doc(me.id).update({announceRsvp:rec}).catch(function(){}); }
   annClose(); if($('home')&&$('home').classList.contains('active'))renderHome();
 }
+/* JACKIE-AVATAR 2026-12-31: avatar choice inside a poplog. A tap only marks a choice; the button saves it.
+   Values: 'pic' = the locked picture, '' = initials, or an emoji from CC_AVATARS. */
+let annAvSel=null, annAvBusy=false, annAvTok=0, annAvPend=null;   // annAvPend {name,was,v,tok}: a save the server hasn't confirmed; it outlives closing the card
+function annAvOn(A){ return !!(A&&A.avatarPick&&A.kind==='info'&&me&&A.forName===me.name&&CC_FIXED_AV[me.name]&&ccCanUse()); }
+function annAvMine(){ return !!(annAvPend&&me&&annAvPend.name===me.name); }
+function annAvHas(){ if(annAvMine())return annAvPend.was; const n=me.name, p=CP[n]||{}; return ccFixed(n)?'pic':(CC_AVATARS.indexOf(p.emoji)>=0?p.emoji:''); }
+function annAvCur(){ return annAvSel!==null?annAvSel:(annAvMine()?annAvPend.v:annAvHas()); }
+function annAvFace(v){ return ccAvatarAs(me.name,v,true); }
+function annAvBtn(){ return annAvBusy?'Saving\u2026':(!annAvMine()&&annAvCur()===annAvHas()?'Keep this one':'Use this one'); }
+function annAvPickHTML(){ const cur=annAvCur();
+  return '<div class="cc-avgrid ann-avgrid" id="annAvGrid">'+['pic',''].concat(CC_AVATARS).map(function(v){
+      return '<button type="button" data-v="'+esc(v)+'" aria-label="'+(v==='pic'?'The picture you have now':v===''?'Your initials':v)+'" aria-pressed="'+(v===cur)+'" class="'+(v===cur?'on':'')+'" onclick="annAvTap(this)">'+(v==='pic'||v===''?ccAvatarAs(me.name,v):v)+'</button>'; }).join('')+'</div>'
+    +'<div class="ann-averr" id="annAvErr" role="alert"></div>'
+    +'<div class="to-submit"><button class="to-go" id="annAvGo" onclick="annAvSave()">'+annAvBtn()+'</button></div>'; }
+/* repaint in place, never the whole card, so the list doesn't jump under a finger */
+function annAvPaint(){ const g=$('annAvGrid'), m=$('announceModal'); if(!g||!m||m.style.display!=='flex'||!annAvOn(annShownCard()))return;
+  const cur=annAvCur(), top=$('annAvNow'), go=$('annAvGo');
+  g.querySelectorAll('button').forEach(function(b){ const on=b.getAttribute('data-v')===cur; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); b.disabled=annAvBusy; });
+  const face=annAvFace(cur); if(top&&top._v!==cur){ top.innerHTML=face; top._v=cur; }
+  if(go){ go.textContent=annAvBtn(); go.disabled=annAvBusy; } }
+function annAvErr(t){ const e=$('annAvErr'); if(e)e.textContent=t||''; }
+function annAvTap(b){ if(annAvBusy)return;  annAvSel=b.getAttribute('data-v'); annAvErr(''); annAvPaint(); }
+/* Only the server's answer closes the card. Using a new one: save, then close. Keeping: read this person's
+   record from the server first, so a stale copy on this device is never what gets kept. */
+function annAvSave(){
+  const A=annShownCard(); if(annAvBusy||!annAvOn(A))return;
+  if(!alertOnline()||!ccWrite()){ annAvErr('Not connected, so nothing was saved. Try again in a moment.'); return; }
+  const v=annAvCur(), n=me.name, keep=!annAvMine()&&v===annAvHas(), tok=++annAvTok, ref=fbDb.collection('crewpeople').doc(n);
+  const here=function(){ const m=$('announceModal'); return !!me&&me.name===n&&!!m&&m.style.display==='flex'&&!!$('annAvGrid')&&annShownCard().id===A.id; };
+  const slow=setTimeout(function(){ if(tok!==annAvTok)return; annAvBusy=false; if(here()){ annAvErr('This is taking a while. Check your connection and try again.'); annAvPaint(); } },8000);
+  const end=function(msg){ annAvBusy=false; if(!here())return; if(msg){ annAvErr(msg); annAvPaint(); } else if(annAvCur()===v)annAck(); else{ annAvErr(''); annAvPaint(); } };
+  if(!keep)annAvPend={name:n,was:annAvHas(),v:v,tok:tok};
+  annAvBusy=true; annAvErr(''); annAvPaint();
+  const job=keep?ref.get({source:'server'}).then(function(d){ clearTimeout(slow); if(tok!==annAvTok)return;
+      if(d.exists)CP[n]=d.data(); else delete CP[n];
+      if(annAvHas()===v){ end(''); return; }
+      if(annAvCur()!==v){ end(''); return; }   // picked something else meanwhile: leave it alone
+      annAvSel=null; end('Your avatar was changed on another device. Here it is now.'); })
+    :ref.set(ccAvPatch(n,v),{merge:true}).then(function(){ clearTimeout(slow); if(tok!==annAvTok)return;
+      annAvPend=null; CP[n]=Object.assign({},CP[n]||{},ccAvPatch(n,v)); try{ ccAtticAvatars(); ccSnap(); const h=document.querySelector('.cc-me .cc-av'); if(h&&ccMe()===n)h.outerHTML=ccAvatar(n,true); }catch(e){} end(''); });
+  job.catch(function(){ clearTimeout(slow); if(tok!==annAvTok)return; if(!keep)annAvPend=null; end(keep?'Could not reach the portal. Try again.':'That did not save. Try again.'); });
+}
 function annOpen(){
   if(!me)return;
+  annAvSel=null; if(annAvBusy&&!annAvMine()){ annAvBusy=false; annAvTok++; }   // JACKIE-AVATAR: opens on what the person has, or on a save still on its way
   const existing=annMyRsvp(); annGuests=existing?(+existing.guests||0):0;
   let m=$('announceModal');
   if(!m){ m=document.createElement('div'); m.id='announceModal'; m.className='comp-modal ann-modal'; m.onclick=function(e){if(e.target===m)annBackdrop();}; document.body.appendChild(m); }
@@ -4272,13 +4332,15 @@ function annCardHTML(existing){
   if(A.kind==='calloff')return annCalloffHTML(A);
   if(annIsInfo()){
     return `<div class="ann-card">
-      <div class="ann-emoji">${A.emoji}</div>
+      ${annAvOn(A)?`<div class="ann-av" id="annAvNow">${annAvFace(annAvCur())}</div>`:`<div class="ann-emoji">${A.emoji}</div>`}
       <div class="ann-title serif">${esc(A.title)}</div>
       <div class="ann-lines">${A.lines.map(l=>`<div class="ann-line">${esc(l)}</div>`).join('')}</div>
       ${A.link?`<div class="ann-linkwrap"><a class="ann-link" href="${esc(A.link.href)}" target="_blank" rel="noopener">${esc(A.link.label||'Open')} →</a></div>`:''}
       ${A.go?`<div class="ann-linkwrap"><button class="ann-link" style="border:0;cursor:pointer;" onclick="annGo('${esc(A.go.hash)}')">${esc(A.go.label||'Open')} →</button></div>`:''}
       ${A.note?`<div class="ann-note">${esc(A.note)}</div>`:''}
-      ${annNeedsAnswer(A)
+      ${annAvOn(A)
+        ?annAvPickHTML()
+        :annNeedsAnswer(A)
         ?`<textarea id="ann-answer" class="ann-answer" placeholder="${esc(A.answerHint||'Your answer')}"></textarea><div class="to-submit"><button class="to-go" id="ann-answer-go" onclick="annSendAnswer()">Send</button></div><div class="ann-more">Sam needs an answer before this closes.</div><button id="ann-later" class="al-later" style="display:${(annEscape||!alertOnline())?'block':'none'}" onclick="annLater()">Not connected. Close for now</button>`
         :annPolicyLocked(A)
         ?`<div class="to-submit"><button class="to-go" disabled style="opacity:.45;cursor:not-allowed">${esc(A.lockLabel||'Sign the protocols first')}</button></div><div class="ann-more">${esc(A.lockNote||'Got it unlocks once your signature is on file.')}</div>`
@@ -14029,8 +14091,8 @@ const CC_COLORS=['#e6b85c','#6fb7e8','#e57f6a','#8fd17a','#c79bf2','#f29bc4','#5
   '#9fb0ff','#ffa25c','#b7d66b','#e88fa0','#7ad3f0','#d9a37a','#a8e6cf','#ff8fd0'];
 const CC_AVATARS=['😀','😎','🤓','🥳','😇','🤠','👻','🤖','👽','😺','🐶','🦊','🐻','🐼','🐨','🐸','🐙','🦉','🐝','🦄',
   '🍕','🍝','🍷','🍸','🍋','🍅','🧄','🌶️','🧀','🥖','🍰','☕','🔪','🔥','🌙','⭐','🌵','🍄','🎸','⚽'];
-/* LOCKED AVATARS (Sam 2026-12-18, Jackie's in on the joke): these people get this picture, everywhere,
-   and no avatar picker. Same-origin files only (data/*.webp ships with every deploy). */
+/* PICTURE AVATARS (Sam 2026-12-18, Jackie's in on the joke): these people get this picture, everywhere,
+   until they pick something else (Sam 2026-12-31). Same-origin files only (data/*.webp ships with every deploy). */
 const CC_FIXED_AV={'Jackie Hanley':'data/crew-jackie.webp'};
 let CC={}, ccLoaded=false, ccUnsub=null, ccLimit=CC_PAGE, ccFull=false, ccOn=false;
 let CT={}, CTo={}, CTc={}, ctLoaded=false, ctUnsub=null, ctcUnsub=null;
@@ -14082,7 +14144,7 @@ function startCrewSync(){
   if(cpUnsub)cpUnsub();
   cpUnsub=fbDb.collection('crewpeople').onSnapshot(function(s){
     CP={}; s.docs.forEach(function(d){CP[d.id]=d.data();}); cpLoaded=true; if(ccActive())ccEnsureMe(); ccSnap();
-    ccAtticAvatars();
+    ccAtticAvatars(); annAvPaint();   // JACKIE-AVATAR
   },function(){ ccSnap(); });
   if(ccActive())ccViewListeners(true);
 }
@@ -14154,10 +14216,14 @@ document.addEventListener('pointerdown',function(e){ if(e&&e.target&&e.target.cl
 function ccHash(s){ let h=0; s=String(s||''); for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0; return Math.abs(h); }
 function ccColor(n){ const p=CP[n]; const i=(p&&p.color!=null&&CC_COLORS[p.color])?p.color:(ccHash(n)%CC_COLORS.length); return CC_COLORS[i]; }
 function ccInitials(n){ const w=String(n||'?').trim().split(/\s+/); return ((w[0]||'?')[0]+(w.length>1?w[w.length-1][0]:'')).toUpperCase(); }
-function ccAvatar(n,big){
-  const fx=CC_FIXED_AV[n];
-  if(fx)return '<span class="cc-av cc-av-img'+(big?' cc-av-big':'')+'" style="--cc:'+ccColor(n)+'"><img src="'+esc(fx)+'" alt=""></span>';
-  const p=CP[n]||{}, emo=(p.emoji&&CC_AVATARS.indexOf(p.emoji)>=0)?p.emoji:'';
+/* JACKIE-AVATAR 2026-12-31: a picture in CC_FIXED_AV shows until that person picks something else
+   (own:true on their crewpeople doc). An emoji saved without own:true never replaces the picture. */
+function ccFixed(n){ const p=CP[n]; return (CC_FIXED_AV[n]&&!(p&&p.own===true))?CC_FIXED_AV[n]:''; }
+function ccAvPatch(n,v){ return CC_FIXED_AV[n]?{emoji:v==='pic'?'':(v||''),own:v!=='pic'}:{emoji:v||''}; }
+function ccAvatar(n,big){ const p=CP[n]||{}; return ccAvatarAs(n,ccFixed(n)?'pic':(p.emoji||''),big); }
+function ccAvatarAs(n,v,big){
+  if(v==='pic'&&CC_FIXED_AV[n])return '<span class="cc-av cc-av-img'+(big?' cc-av-big':'')+'" style="--cc:'+ccColor(n)+'"><img src="'+esc(CC_FIXED_AV[n])+'" alt=""></span>';
+  const emo=CC_AVATARS.indexOf(v)>=0?v:'';
   return '<span class="cc-av'+(big?' cc-av-big':'')+(emo?' cc-av-emo':'')+'" style="--cc:'+ccColor(n)+'">'+(emo||esc(ccInitials(n)))+'</span>';
 }
 /* First visit: take the least-used color so no two people share one until there are more people than colors. */
@@ -14170,10 +14236,10 @@ function ccEnsureMe(){
   fbDb.collection('crewpeople').doc(n).set({color:best},{merge:true}).catch(function(){});
 }
 function ccSetAvatar(emo){
-  const n=ccMe(); if(!n||CC_FIXED_AV[n])return;
-  if(emo&&CC_AVATARS.indexOf(emo)<0)return;
-  CP[n]=Object.assign({},CP[n]||{},{emoji:emo||''}); ccAvOpen=false; ccPaintAll();
-  if(ccWrite())fbDb.collection('crewpeople').doc(n).set({emoji:emo||''},{merge:true}).catch(function(){ ccErrs.write=true; ccPaintWarn(); });
+  const n=ccMe(); if(!n)return;
+  if(emo&&CC_AVATARS.indexOf(emo)<0&&!(emo==='pic'&&CC_FIXED_AV[n]))return;
+  CP[n]=Object.assign({},CP[n]||{},ccAvPatch(n,emo)); ccAvOpen=false; ccPaintAll();
+  if(ccWrite())fbDb.collection('crewpeople').doc(n).set(ccAvPatch(n,emo),{merge:true}).catch(function(){ ccErrs.write=true; ccPaintWarn(); });
 }
 
 /* ---------- lists ---------- */
@@ -14514,10 +14580,12 @@ function ccPaintAll(){
   let h='<div class="cc-top"><div class="subtabs" id="ccTabs"><span class="subpill"></span>'+
     '<button type="button" class="subtab'+(ccSub==='chat'?' active':'')+'" data-cc="sub" data-v="chat">Chat <span class="cc-pc" id="ccPillChat"></span></button>'+
     '<button type="button" class="subtab'+(ccSub==='threads'?' active':'')+'" data-cc="sub" data-v="threads">Threads <span class="cc-pc" id="ccPillThreads"></span></button></div>'+
-    (CC_FIXED_AV[meN]?'<span class="cc-me">'+ccAvatar(meN,true)+'</span>':'<button type="button" class="cc-me" data-cc="av" aria-label="Change your avatar">'+ccAvatar(meN,true)+'</button>')+'</div>';
-  if(ccAvOpen&&!CC_FIXED_AV[meN])h+='<div class="cc-avpick"><div class="cc-avpick-h">Your avatar</div><div class="cc-avgrid">'+
-    '<button type="button" data-cc="setav" data-emo="" class="'+(!(CP[meN]&&CP[meN].emoji)?'on':'')+'"><span class="cc-av" style="--cc:'+ccColor(meN)+'">'+esc(ccInitials(meN))+'</span></button>'+
-    CC_AVATARS.map(function(e){return '<button type="button" data-cc="setav" data-emo="'+e+'" class="'+((CP[meN]||{}).emoji===e?'on':'')+'">'+e+'</button>';}).join('')+'</div></div>';
+    '<button type="button" class="cc-me" data-cc="av" aria-label="Change your avatar">'+ccAvatar(meN,true)+'</button></div>';
+  const meFx=!!ccFixed(meN);
+  if(ccAvOpen)h+='<div class="cc-avpick"><div class="cc-avpick-h">Your avatar</div><div class="cc-avgrid">'+
+    (CC_FIXED_AV[meN]?'<button type="button" data-cc="setav" data-emo="pic" aria-label="Your picture" class="'+(meFx?'on':'')+'">'+ccAvatarAs(meN,'pic')+'</button>':'')+
+    '<button type="button" data-cc="setav" data-emo="" class="'+(!meFx&&!(CP[meN]&&CP[meN].emoji)?'on':'')+'"><span class="cc-av" style="--cc:'+ccColor(meN)+'">'+esc(ccInitials(meN))+'</span></button>'+
+    CC_AVATARS.map(function(e){return '<button type="button" data-cc="setav" data-emo="'+e+'" class="'+(!meFx&&(CP[meN]||{}).emoji===e?'on':'')+'">'+e+'</button>';}).join('')+'</div></div>';
   h+='<div id="ccWarn"></div>';
   let place='', canType=true, ph='Message the crew…', btn='Send', act='send';
   if(ccSub==='threads'){
@@ -14612,7 +14680,7 @@ document.addEventListener('click',function(e){
   else if(a==='loadolder')ccLoadOlder();
   else if(a==='close')ccSetClosed(id,true);
   else if(a==='reopen')ccSetClosed(id,false);
-  else if(a==='av'){ if(CC_FIXED_AV[ccMe()])return; ccAvOpen=!ccAvOpen; ccPaintAll(); }
+  else if(a==='av'){ ccAvOpen=!ccAvOpen; ccPaintAll(); }
   else if(a==='setav')ccSetAvatar(b.getAttribute('data-emo')||'');
   else if(a==='mention')ccInsertMention(b.getAttribute('data-name'));
   else if(a==='retry')ccRetry(id);
