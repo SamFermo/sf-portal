@@ -2672,8 +2672,112 @@ select.wb-in option{color:#241f15;}
   </div>
 </div>
 
+<script id="sfGuard">
+/* ===== THE GUARD (2027-01-01) =====
+   Almost everything in the database can be written by anyone with the portal's address, and this page builds its screens
+   as HTML text. A name or a photo field holding code would run on whoever looks at it, and on Sam's or Tim's phone it could
+   ask for the locked pay records as them. So every piece of HTML passes here before it reaches the screen:
+     - no script, frame (but Remy), style or other element that can carry code
+     - no address but web, mail, phone, text, and plain pictures
+     - a button may only do what this page's own buttons do: call a page function that appears in a handler in this
+       file, with plain values, or one of the few set lines below. Anything else loses its handler.
+   What is refused is taken out, the rest shows. And no record may bring markup at all, so a planted button can't borrow
+   one of the page's real actions: text from the database that looks like HTML, or like the end of a button's code, has
+   those characters swapped for wide look-alikes as it is read (tame). The page's own esc() and jq() put the real ones back,
+   safely coded, and so does every save, so nothing stored is ever changed. Ordinary text is untouched. NEW KIND OF HANDLER? tests/guard.test.js says so before it ships. */
+(function(){ 'use strict';
+  function bar(t){ const go=()=>{ if(document.getElementById('sfGuardBar'))return; const d=document.createElement('div'); d.id='sfGuardBar'; d.textContent=t;
+      d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99999;background:#a8311e;color:#fff;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 12px;font:600 15px/1.35 -apple-system,sans-serif;text-align:center'; document.body.appendChild(d); };
+    if(document.body)go(); else document.addEventListener('DOMContentLoaded',go); }
+  const STOP='The portal could not start its safety check, so nothing is loaded. Close it and open it again. If this stays, tell Sam.';
+  try{
+  const E=Element.prototype, own=(p,k)=>Object.getOwnPropertyDescriptor(p,k), IN=own(E,'innerHTML'), OUT=own(E,'outerHTML'), ADJ=E.insertAdjacentHTML;
+  const inert=document.implementation.createHTMLDocument(''), G=window.SF_GUARD={blocked:0,last:[]};
+  const BAD=new Set('script,object,embed,applet,base,meta,link,style,frame,frameset,noscript,noframes,noembed,xmp,plaintext,template,portal,math,foreignobject,use,animate,animatemotion,animatetransform,set,handler,listener'.split(','));
+  const URLS=new Set('href,xlink:href,src,action,formaction,poster,data,background,cite,longdesc,manifest'.split(','));
+  // These fire by themselves, with no tap, so they are held to the exact lines this page uses.
+  const AUTO={onload:/^rcpImgEv\(this,[01]\)$/,onerror:/^rcpImgEv\(this,[01]\)$/,ontoggle:/^WB\.prevOpen=this\.open$/,onfocus:/^wbLoadCat\(\)$/,onblur:/^acRender\(\)$/};
+  const TAP=new Set(['onclick','oninput','onchange','onkeydown']);
+  const SET=/^(loginName|algTags|gifDraft|REC_PAST_OPEN|acState\.saved|WE\.\w+|(CKE|FOE)(\.rows\[\d+\])?\.\w+|WB\.(draft\.)?\w+|WI\.(modal\.)?\w+|SCWS\.\w+)=$/;
+  const LINES=new Set(["event.stopPropagation()","event.preventDefault()","this.select()","this.parentElement.remove()","this.classList.toggle('expanded')",
+    "$('liveModal').classList.remove('open')","$('editModal').classList.remove('open')","gifSearch(document.getElementById('gif-q').value)","atpOpen(atpState().open)","REC_PAST_OPEN=!REC_PAST_OPEN"]);
+  const IF=/^if\((event\.target===this|event\.key==='Enter'|this\.value)\)/;
+  const STR="'(?:[^'\\\\\\n\\r\\u2028\\u2029]|\\\\['\\\\])*'", VAL="(?:"+STR+"|-?\\d+(?:\\.\\d+)?|true|false|null|event|this(?:\\.(?:value|checked|open|dataset\\.\\w+))?)";
+  const LIST="(?:"+VAL+"(?:\\s*,\\s*"+VAL+")*)?", ARG="(?:"+VAL+"|\\["+LIST+"\\])", re=x=>new RegExp(x,'y');
+  const CALL=re("([A-Za-z_$][\\w$]*)\\((?:\\s*"+ARG+"(?:\\s*,\\s*"+ARG+")*)?\\s*\\)"), PUT=re("([A-Za-z_$][\\w$.\\[\\]]*=)(?:"+VAL+"|\\[\\])");
+  let names=null;
+  function known(n){
+    if(!names){ names=new Set(); for(const s of document.scripts){ if(s.src||s.id==='sfGuard')continue;
+      for(const m of s.textContent.matchAll(/\bon(?:click|input|change|keydown)=\\?"([^"]*)/g))for(const c of m[1].matchAll(/(?:^|[;){'`\s])([A-Za-z_$][\w$]*)\(/g))names.add(c[1]);
+      const d=s.textContent.match(/GUARD-ALSO:([\w$ ]+)/); if(d)d[1].trim().split(/ +/).forEach(x=>names.add(x)); } }
+    if(!names.has(n))return false;
+    const f=window[n]; return f===undefined||typeof f==='function'&&!/\{\s*\[native code\]\s*\}\s*$/.test(Function.prototype.toString.call(f)); }
+  function lines(s,i,end){                       // one or more plain lines from i; the index after the last, or -1
+    for(;;){ while(s[i]===';'||s[i]===' ')i++; if(i>=s.length||s[i]===end)return i;
+      const f=IF.exec(s.slice(i)); if(f){ i+=f[0].length; if(s[i]==='{'){ i=lines(s,i+1,'}'); if(i<0||s[i]!=='}')return -1; i++; continue; } }
+      let n=0; for(const l of LINES)if(s.startsWith(l,i)&&l.length>n)n=l.length;
+      if(!n){ CALL.lastIndex=PUT.lastIndex=i; let m=CALL.exec(s); if(m&&known(m[1]))n=m[0].length; else if((m=PUT.exec(s))&&SET.test(m[1]))n=m[0].length; }
+      if(!n)return -1; i+=n; if(i<s.length&&s[i]!==';'&&s[i]!==end)return -1; } }
+  const memo=new Map();
+  function plain(s){ let r=memo.get(s); if(r===undefined){ r=!/(java|vb)script\s*:/i.test(s.replace(/[\s\\]/g,''))&&lines(s.trim(),0)===s.trim().length; if(memo.size>5000)memo.clear(); memo.set(s,r); } return r; }
+  function url(tag,v){ const u=v.replace(/[\u0000-\u0020\u007f-\u00a0]/g,'').toLowerCase(), m=/^([a-z][a-z0-9+.-]*):/.exec(u); if(!m)return true;
+    return /^(https?|mailto|tel|sms)$/.test(m[1])||(tag==='img'&&(m[1]==='blob'||u.startsWith('data:image/'))); }
+  // (a drawing inside an <img> can't run anything)
+  function frame(el){ return el.getAttribute('src')==='/remy/?embed=sfportal'&&!el.hasAttribute('srcdoc'); }
+  function scrub(box){ let n=0; const no=(w,v)=>{ n++; G.blocked++; if(G.last.length<50)G.last.push(w+' '+String(v).slice(0,160)); };
+    for(const el of [...box.querySelectorAll('*')]){ const t=el.localName.toLowerCase();
+      if(BAD.has(t)||(t==='iframe'&&!frame(el))){ no('<'+t+'>',''); el.remove(); continue; }
+      for(const a of [...el.attributes]){ const k=a.name.toLowerCase(), v=a.value; let ok=true;
+        if(k.startsWith('on'))ok=AUTO[k]?AUTO[k].test(v):TAP.has(k)&&plain(v); else if(k==='srcdoc')ok=false; else if(URLS.has(k)&&t!=='iframe')ok=url(t,v);
+        if(!ok){ no(k,v); el.removeAttributeNode(a); } } }
+    return n; }
+  // The text is read the way the real place would read it. Cleaned text is read again until nothing more comes out.
+  function clean(el,html){ let s=html===null?'':String(html); if(s.indexOf('<')<0)return s;
+    try{ for(let i=0;i<5;i++){ const box=inert.createElementNS(el.namespaceURI,el.localName); IN.set.call(box,s); if(!scrub(box))return s; s=IN.get.call(box); } }
+    catch(e){ G.blocked++; G.last.push('error '+(e&&e.message)); }
+    // never expected: say so, in words, rather than leave a hole
+    const t='This part could not be shown safely. Please tell Sam.'; if(G.bar)G.bar(t); return el.namespaceURI==='http://www.w3.org/1999/xhtml'?t:''; }
+  const body=()=>inert.createElement('body');
+  function def(p,k,set,get){ Object.defineProperty(p,k,{configurable:false,enumerable:true,get:get,set:set}); if(own(p,k).set!==set)throw new Error('guard '+k); }
+  function put(p,k,f){ if(typeof p[k]!=='function')throw new Error('no '+k); Object.defineProperty(p,k,{configurable:true,enumerable:false,writable:true,value:f}); if(p[k]!==f)throw new Error('guard '+k); }
+  def(E,'innerHTML',function(v){ IN.set.call(this,clean(this,v)); },IN.get);
+  def(E,'outerHTML',function(v){ OUT.set.call(this,clean(this.parentElement||body(),v)); },OUT.get);
+  put(E,'insertAdjacentHTML',function(w,v){ return ADJ.call(this,w,clean(/^(before|after)/i.test(w)&&!/^(beforeend|afterbegin)$/i.test(w)?(this.parentElement||body()):this,v)); });
+  const S=window.ShadowRoot&&own(ShadowRoot.prototype,'innerHTML'); if(S)def(ShadowRoot.prototype,'innerHTML',function(v){ S.set.call(this,clean(body(),v)); },S.get);
+  const F=Range.prototype.createContextualFragment; put(Range.prototype,'createContextualFragment',function(v){ const c=this.startContainer; return F.call(this,clean(c.nodeType===1?c:c.parentElement||body(),v)); });
+  ['write','writeln'].forEach(k=>{ const w=document[k]; put(document,k,function(){ return w.call(document,clean(body(),[].join.call(arguments,''))); }); });
+  // ---- records, as they are read
+  const ODD=/\ufdd0|<[a-z\/!?]|["'`\s]\/*on[a-z]+\s*=|"\s*\/*\s*[a-z][a-z-]*\s*=|&(?:#|quot|apos|lt|gt|newline|tab|lpar|rpar|comma|semi|bsol|grave|equals)|'\s*[,)+\]}]\s*[^\s]|javascript\s*:/i;
+  // Each swapped character is written as a mark plus its look-alike. The mark is U+FDD0, a code set aside as never being a
+  // character, so no one can type it; wide characters someone really typed have no mark and are left alone.
+  const MARK='\ufdd0', SWAP={'<':'\uff1c','>':'\uff1e',"'":'\uff07','`':'\uff40','=':'\uff1d',';':'\uff1b','&':'\uff06',[MARK]:MARK}, BACK={}; for(const k in SWAP)BACK[SWAP[k]]=k;
+  const real=s=>s.indexOf(MARK)<0?s:s.replace(/\ufdd0([\uff1c\uff1e\uff07\uff40\uff1d\uff1b\uff06\ufdd0])/g,(m,c)=>BACK[c]);
+  const text=s=>s.startsWith('data:image/')&&!/[\s"'<>&`]/.test(s)||!ODD.test(s)?s:(G.tamed++,s.replace(/[<>'`=;\ufdd0]|&(?=[#a-z])/gi,c=>MARK+SWAP[c]));
+  function tame(v){ if(typeof v==='string')return text(v); if(!v||typeof v!=='object')return v;
+    if(Array.isArray(v)){ for(let i=0;i<v.length;i++)v[i]=tame(v[i]); return v; }
+    const p=Object.getPrototypeOf(v); if(p!==Object.prototype&&p!==null)return v;
+    for(const k of Object.keys(v)){ const w=tame(v[k]), n=text(k); if(n!==k)delete v[k]; if(n!==k||w!==v[k])v[n]=w; } return v; }
+  // what is about to be saved, with the real characters back; anything that isn't plain data goes through as it is
+  function whole(v){ if(typeof v==='string')return real(v); if(!v||typeof v!=='object')return v; if(Array.isArray(v))return v.map(whole);
+    const p=Object.getPrototypeOf(v); if(p!==Object.prototype&&p!==null)return v; const o={}; for(const k of Object.keys(v))o[real(k)]=whole(v[k]); return o; }
+  // Both kinds of record (fetched by name, or from a list), for both sign-ins. If this can't be put in place, no record is read at all.
+  G.tamed=0; G.tame=tame; G.real=real; G.reads=false; G.bar=bar;
+  if(window.firebase){ const S=firebase.firestore; let n=0;
+    for(const C of [S.DocumentSnapshot,S.QueryDocumentSnapshot]){ const D=C.prototype;
+      for(const k of ['data','get']){ const f=own(D,k)&&D[k]; if(f){ n++; put(D,k,function(){ const g=G.in; G.in=true; let v; try{ v=f.apply(this,arguments); }finally{ G.in=g; } return g?v:tame(v); }); } }
+      const id=own(D,'id'); if(id){ n++; const g=function(){ return text(id.get.call(this)); }; Object.defineProperty(D,'id',{configurable:true,get:g}); if(own(D,'id').get!==g)throw new Error('guard id'); } }
+    if(n<4)throw new Error('reads '+n);
+    for(const [C,ks] of [[S.DocumentReference,['set','update']],[S.CollectionReference,['add','doc']],[S.WriteBatch,['set','update']],[S.Transaction,['set','update']]])for(const k of ks){ const f=C.prototype[k]; put(C.prototype,k,function(){ return f.apply(this,[].map.call(arguments,whole)); }); }
+    G.reads=true; }
+  // a picture that can't be opened says so, in words, where it would have been
+  document.addEventListener('error',function(e){ const t=e.target; if(!t||t.localName!=='img'||t.hasAttribute('onerror')||!/^data:/.test(t.getAttribute('src')||'')||!t.parentNode)return;
+    const m=document.createElement('span'); m.textContent='Saved, but this picture can\u2019t be opened.'; m.style.cssText='font-size:12px;line-height:1.3'; t.parentNode.replaceChild(m,t); },true);
+  G.ok=plain; G.clean=s=>clean(body(),s);
+  }catch(e){ window.SF_GUARD=Object.assign(window.SF_GUARD||{},{reads:false,real:x=>x,why:String(e&&e.message)}); bar(STOP); }
+})();
+</script>
 <script>
-const BUILD='1798812396';   // stamped by build-data.py at every deploy
+const BUILD='1798829992';   // stamped by build-data.py at every deploy
 let SF; const $=id=>document.getElementById(id);
 function staleCheck(){
   // iOS home-screen apps cache index.html hard but data.js always loads fresh.
@@ -2701,7 +2805,11 @@ function resumeCheck(){
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')resumeCheck();});
 window.addEventListener('pageshow',e=>{if(e.persisted)resumeCheck();});
-const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function sfStart(c,n){ if(!(window.SF_GUARD&&SF_GUARD.reads===true))throw new Error('The safety check is not in place'); return n===undefined?firebase.initializeApp(c):firebase.initializeApp(c,n); }
+/* esc: for words on the screen and in boxes, with the real characters back. sfKeep and jq: for a record's name inside an
+   id, a data- attribute, a choice or a button, exactly as the page holds it, so it still finds its record. Saves put the real one back. */
+const sfKeep=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc=s=>SF_GUARD.real(String(s==null?'':s)).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function todayISO(){const d=new Date(),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;}
 const DOW=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function fmtLong(iso){const[y,m,d]=iso.split('-').map(Number);const dt=new Date(y,m-1,d);return `${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][dt.getDay()]}, ${MON[m-1]} ${d}`;}
@@ -2789,7 +2897,7 @@ function numSwitchRender(id){
   let el=sec.querySelector('.num-switch');
   if(nv.length<2){ if(el)el.remove(); return; }
   if(!el){ el=document.createElement('div'); el.className='num-switch'; sec.insertBefore(el,sec.firstChild); }
-  el.innerHTML=nv.map(function(v){return '<button class="num-seg'+(v[0]===id?' on':'')+'" onclick="go(\''+v[0]+'\')">'+v[1]+'</button>';}).join('');
+  el.innerHTML=nv.map(function(v){return '<button class="num-seg'+(v[0]===id?' on':'')+'" onclick="go(\''+jq(v[0])+'\')">'+v[1]+'</button>';}).join('');
 }
 function numbersCardHTML(){
   const lines=[];
@@ -2799,7 +2907,7 @@ function numbersCardHTML(){
   if(typeof srvCanTab==='function'&&srvCanTab())lines.push(['servers','By server','Sales, checks and wine by person']);
   return '<button class="home-card home-card-wide home-card-num" data-card="numbers" onclick="go(\'numbers\')">'+
     '<div class="glance-card-top"><div class="glance-card-head"><span class="hc-icon">'+hcIcon('numbers','◐')+'</span><span class="hc-title">Numbers</span></div></div>'+
-    lines.map(function(l){return '<div class="hc-num-line" data-numline="'+l[0]+'" onclick="event.stopPropagation();go(\''+l[0]+'\')"><span class="hc-num-lab">'+l[1]+'</span><span class="hc-num-val">'+l[2]+'</span></div>';}).join('')+
+    lines.map(function(l){return '<div class="hc-num-line" data-numline="'+l[0]+'" onclick="event.stopPropagation();go(\''+jq(l[0])+'\')"><span class="hc-num-lab">'+l[1]+'</span><span class="hc-num-val">'+l[2]+'</span></div>';}).join('')+
     '</button>';
 }
 /* BATCH-B-2026-11-06: views are gated by the signed-in person's own nav, so a shared iPad never
@@ -2859,9 +2967,9 @@ Object.assign(HC_IMG,{"frontdesk": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUg
 const HC_MAP={board:'attic',schedule:'schedule',compliance:'compliance',standards:'standards',directory:'directory',wineinv:'wine',fresh:'menu',today:'glance',
   frontdesk:'frontdesk',orders:'farm',numbers:'numbers',recap:'numbers',lastnight:'numbers',servers:'numbers',scws:'scales',study:'study',access:'access'};
 function hcIcon(id,glyph){ const k=HC_MAP[id]||id; return HC_IMG[k]?'<img class="hc-img" alt="" src="'+HC_IMG[k]+'">':(glyph||''); }
-function stdCardHTML(c){return `<button class="home-card" data-card="${c[0]}" onclick="go('${c[0]}')"><span class="hc-icon">${hcIcon(c[0],c[1])}</span><div class="hc-title">${c[2]}</div><div class="hc-sub">${c[3]}</div></button>`;}
+function stdCardHTML(c){return `<button class="home-card" data-card="${c[0]}" onclick="go('${jq(c[0])}')"><span class="hc-icon">${hcIcon(c[0],c[1])}</span><div class="hc-title">${c[2]}</div><div class="hc-sub">${c[3]}</div></button>`;}
 function wideCardHTML(id,ic,title,detail){
-  return `<button class="home-card home-card-wide" data-card="${id}" onclick="go('${id}')">
+  return `<button class="home-card home-card-wide" data-card="${id}" onclick="go('${jq(id)}')">
     <div class="glance-card-top"><div class="glance-card-head"><span class="hc-icon">${hcIcon(id,ic)}</span><span class="hc-title">${title}</span></div></div>
     <div class="hc-sub hc-sub-wide">${detail}</div></button>`;
 }
@@ -2878,7 +2986,7 @@ function freshCardHTML(){
   let dishes=0; ((SF.menu&&SF.menu.food)||[]).forEach(s=>dishes+=(s.items||[]).length);
   const wines=(SF.wines||[]).length, cks=((SF.bar&&SF.bar.cocktails)||[]).length;
   const sub=(n,dflt)=>n?(unseen?`<b>${n} new</b>`:`${n} new`):dflt;
-  const mini=(ft,title,line)=>`<button class="ft-mini" onclick="goFresh('${ft}')"><span class="ft-mini-t">${title}</span><span class="ft-mini-s">${line}</span></button>`;
+  const mini=(ft,title,line)=>`<button class="ft-mini" onclick="goFresh('${jq(ft)}')"><span class="ft-mini-t">${title}</span><span class="ft-mini-s">${line}</span></button>`;
   return `<div class="home-card home-card-wide ft-trio" data-card="fresh">
     <div class="glance-card-head ft-trio-head"><span class="hc-icon">${hcIcon('fresh','✦')}</span><span class="hc-title">Fresh Talk</span></div>
     <div class="ft-trio-row">`
@@ -3005,7 +3113,7 @@ function renderHome(){
     if(typeof crewCardHTML==='function')html+=crewCardHTML();   // CREW-CHAT-2026-12-18
     const more=std.filter(function(c){return c[0]!=='board';});
     if(more.length)moreRow='<div class="home-more"><div class="home-more-lab">More</div><div class="home-more-grid">'+more.map(function(c){
-      return '<button class="home-card hm-btn" data-card="'+c[0]+'" onclick="go(\''+c[0]+'\')"><span class="hc-icon">'+hcIcon(c[0],c[1])+'</span><span class="hc-title">'+c[2]+'</span>'+(c[0]==='mypay'?mpTileExtra():'')+'</button>'; }).join('')+'</div></div>';
+      return '<button class="home-card hm-btn" data-card="'+c[0]+'" onclick="go(\''+jq(c[0])+'\')"><span class="hc-icon">'+hcIcon(c[0],c[1])+'</span><span class="hc-title">'+c[2]+'</span>'+(c[0]==='mypay'?mpTileExtra():'')+'</button>'; }).join('')+'</div></div>';
   }
   if(!isInvestor() && typeof wiCanTab==='function' && wiCanTab()) html += wiCardHTML();   // full width (Sam 9/30)
   if(!isInvestor() && typeof studyCanSee==='function' && studyCanSee()) html += studyCardHTML();   // Study deck (Sam 10/6)
@@ -3304,7 +3412,7 @@ function renderLogin(){
 function renderLoginNames(q){q=(q||'').toLowerCase();
   const list=activeProfiles().filter(p=>!q||p.name.toLowerCase().includes(q)||(p.role||'').toLowerCase().includes(q));
   $('loginList').innerHTML = list.length
-    ? list.map(p=>`<div class="who-item" onclick="pickLogin('${esc(p.name).replace(/'/g,"\\'")}')"><div><div class="who-name serif">${esc(p.name)}</div><div class="who-role">${esc(p.role||'')}</div></div></div>`).join('')
+    ? list.map(p=>`<div class="who-item" onclick="pickLogin('${jq(p.name)}')"><div><div class="who-name serif">${esc(p.name)}</div><div class="who-role">${esc(p.role||'')}</div></div></div>`).join('')
     : (profilesArr().length?'<p class="req-empty">No names match.</p>'
       : profilesLoaded==='failed'?'<p class="req-empty">Can\'t reach the server. Check your connection; this screen updates on its own once it connects.</p>'
       : profilesLoaded==='slow'?'<p class="req-empty">Still connecting\u2026 first open on a phone can take a moment.</p>'
@@ -4324,9 +4432,9 @@ function annCalloffHTML(A){ const t=todayISO(), side=A.aud||'foh', mySide=!!(me&
     const avail=mySide?osAvailOn(side,iso):null, day=fmtLong(iso).split(',')[0].slice(0,3)+' '+fmtShort(iso), sk=dsSickList(iso);
     let ctl;
     if(k>=0&&list[k].sick)ctl='<span class="acn-you">🤒 Out sick</span>';
-    else if(k>=0)ctl='<span class="acn-you">You\'re #'+(k+1)+'</span><button class="co-leave" onclick="coLeave(\''+iso+'\')">Take me off</button>';
+    else if(k>=0)ctl='<span class="acn-you">You\'re #'+(k+1)+'</span><button class="co-leave" onclick="coLeave(\''+jq(iso)+'\')">Take me off</button>';
     else if(!mySide)ctl='<span class="acn-na">Floor team only</span>';
-    else if(avail==='working')ctl='<button class="acn-go" onclick="coJoin(\''+side+'\',\''+iso+'\')">Put me down</button>';
+    else if(avail==='working')ctl='<button class="acn-go" onclick="coJoin(\''+jq(side)+'\',\''+jq(iso)+'\')">Put me down</button>';
     else ctl='<span class="acn-na">'+(avail==='ro'?'Already off':'Not on')+'</span>';
     rows+='<div class="acn-row'+(k>=0?' me':'')+'"><div class="acn-day"><b>'+esc(day)+(iso===t?' · tonight':'')+'</b><span>'+n+' going · '+(list.length-sk.length)+' asked'+(sk.length?' · 🤒 '+esc(sk.map(function(a){return dsFirst(a.name);}).join(', '))+' out sick':'')+'</span></div><div class="acn-ctl">'+ctl+'</div></div>'; });
   if(!rows)rows='<div class="co-hint">These nights have passed.</div>';
@@ -4356,7 +4464,7 @@ function annCardHTML(existing){
       <div class="ann-title serif">${esc(A.title)}</div>
       <div class="ann-lines">${A.lines.map(l=>`<div class="ann-line">${esc(l)}</div>`).join('')}</div>
       ${A.link?`<div class="ann-linkwrap"><a class="ann-link" href="${esc(A.link.href)}" target="_blank" rel="noopener">${esc(A.link.label||'Open')} →</a></div>`:''}
-      ${A.go?`<div class="ann-linkwrap"><button class="ann-link" style="border:0;cursor:pointer;" onclick="annGo('${esc(A.go.hash)}')">${esc(A.go.label||'Open')} →</button></div>`:''}
+      ${A.go?`<div class="ann-linkwrap"><button class="ann-link" style="border:0;cursor:pointer;" onclick="annGo('${jq(A.go.hash)}')">${esc(A.go.label||'Open')} →</button></div>`:''}
       ${A.note?`<div class="ann-note">${esc(A.note)}</div>`:''}
       ${annAvOn(A)
         ?annAvPickHTML()
@@ -4486,7 +4594,7 @@ let OSRAW=null;   // the last full pickup list, so a late schedule overlay can b
 function osIngest(d){
   d=d||{}; OSRAW=d; const valid=osValidAskIds();
   OSCLAIMS={}; (d.entries||[]).forEach(function(e){
-    if(e&&e.key&&e.askId&&valid[e.askId])OSCLAIMS[e.key]=Object.assign({_id:e.key},e);   // drop orphans
+    if(e&&e.key&&e.askId&&valid[e.askId])OSCLAIMS[e.key]=Object.assign({},e,{_id:e.key});   // drop orphans
   });
 }
 function osTx(mutate){
@@ -4667,13 +4775,13 @@ function puChoiceHTML(){
       let txt, btns;
       if(!ch){
         txt='<b>Your call for '+esc(day)+'</b> — '+esc(pk.join(' and '))+' picked up the '+esc(c.ask)+'. Keep your '+esc(c.mine)+' or take the night off?';
-        btns='<button onclick="puDecide(\''+c.id+'\',\'keep\')"'+busy+'>Keep my shift</button><button class="pu-off" onclick="puDecide(\''+c.id+'\',\'off\')"'+busy+'>Take the night off</button>';
+        btns='<button onclick="puDecide(\''+jq(c.id)+'\',\'keep\')"'+busy+'>Keep my shift</button><button class="pu-off" onclick="puDecide(\''+jq(c.id)+'\',\'off\')"'+busy+'>Take the night off</button>';
       } else if(ch.choice==='off'){
         txt='<b>'+esc(day)+'</b> — you’re taking the night off. Enjoy it.';
-        btns='<button onclick="puDecide(\''+c.id+'\',\'keep\')"'+busy+'>Actually, keep my shift</button>';
+        btns='<button onclick="puDecide(\''+jq(c.id)+'\',\'keep\')"'+busy+'>Actually, keep my shift</button>';
       } else {
         txt='<b>'+esc(day)+'</b> — you’re keeping your '+esc(c.mine)+'.';
-        btns='<button class="pu-off" onclick="puDecide(\''+c.id+'\',\'off\')"'+busy+'>Actually, take the night off</button>';
+        btns='<button class="pu-off" onclick="puDecide(\''+jq(c.id)+'\',\'off\')"'+busy+'>Actually, take the night off</button>';
       }
       html+='<div class="os-home pu-home"><span class="os-home-ic">🔁</span><span class="os-home-txt">'+txt+'</span><span class="pu-btns">'+btns+'</span>'+(PUC.err?'<span class="pu-err">'+esc(PUC.err)+'</span>':'')+'</div>';
     } else if(puMyPickup(c)){
@@ -4713,12 +4821,12 @@ function osAskHTML(ask){
   const roster = list.length ? list.map(function(c){
       const nm=esc(String(c.by).split(' ')[0]);
       if(c.status==='confirmed')return '<span class="os-conf">'+nm+' ✓ on</span>';
-      const cbtn=mgr&&conf<ask.need?' <button class="os-btn confirm" onclick="osConfirm(\''+esc(c._id)+'\')">Confirm</button>':'';
+      const cbtn=mgr&&conf<ask.need?' <button class="os-btn confirm" onclick="osConfirm(\''+jq(c._id)+'\')">Confirm</button>':'';
       return '<span class="os-pend">'+nm+' · pending</span>'+cbtn;
     }).join('<br>') : '';
   const gridL=cvGridClaims(ask.side,ask.date,ask.shift).map(function(c){ const gk=claimKey(c.side,c.date,'cv-'+c.shift+'-'+(c.slot||0));
     return '<span class="'+(claimPending(c)?'os-pend':'os-conf')+'">'+esc(String(c.claimedBy).split(' ')[0])+(claimPending(c)?' · claimed on the schedule':' ✓ on (schedule)')+'</span>'
-      +(claimPending(c)&&mgr&&CLAIMS[gk]?' <button class="os-btn confirm" onclick="approveClaim(\''+esc(gk)+'\');osRenderModal();renderHome();">Confirm</button>':''); }).join('<br>');
+      +(claimPending(c)&&mgr&&CLAIMS[gk]?' <button class="os-btn confirm" onclick="approveClaim(\''+jq(gk)+'\');osRenderModal();renderHome();">Confirm</button>':''); }).join('<br>');
   const rosterAll=[roster,gridL].filter(Boolean).join('<br>')||'<span style="color:var(--card-mute);font-style:italic">No one yet.</span>';
   const mine=osMine(ask.id), osRule=osOnlyRule(ask.side,ask.shift), onMySide=osRule?(isAdmin()||osAllowedMe(ask.side,ask.shift)):osMyArea()===ask.side, avail=osAvailOn(ask.side,ask.date), working=avail==='working', ro=avail==='ro';
   let youLine='';
@@ -4726,8 +4834,8 @@ function osAskHTML(ask){
   else if(onMySide && working) youLine='<div class="os-you working">You’re on the schedule this day.</div>';
   else if(onMySide && ro) youLine='<div class="os-you working">You’re off (R/O) this day.</div>';
   let actions='';
-  if(mine) actions='<div class="os-slot-actions"><button class="os-btn release" onclick="osRelease(\''+ask.id+'\')">Release</button></div>';
-  else if(OS_PREVIEW || (!filled && !working && !ro && onMySide)) actions='<div class="os-slot-actions"><button class="os-btn take" onclick="osTake(\''+ask.id+'\')">Pick this up</button></div>';
+  if(mine) actions='<div class="os-slot-actions"><button class="os-btn release" onclick="osRelease(\''+jq(ask.id)+'\')">Release</button></div>';
+  else if(OS_PREVIEW || (!filled && !working && !ro && onMySide)) actions='<div class="os-slot-actions"><button class="os-btn take" onclick="osTake(\''+jq(ask.id)+'\')">Pick this up</button></div>';
   const needTxt = filled ? 'Filled ✓' : (conf+' of '+ask.need+' filled');
   return '<div class="os-slot'+(filled?' filled':'')+'">'+
     '<div class="os-slot-top"><span class="os-slot-date">'+esc(fmtLong(ask.date))+'</span>'+
@@ -4840,9 +4948,9 @@ function recentBlockHTML(items,type){
   let h='<div class="recent-block"><div class="recent-head">Recently Added</div>';
   items.forEach(it=>{
     const id=recentCardId(it,type), jump='<span class="recent-jump">tap to view ›</span>';
-    if(type==='dish')h+=`<div class="recent-item" onclick="jumpToCard('${id}')"><span class="recent-name serif">${esc(it.name)}</span><span class="recent-desc">${esc(it.desc||'')}</span>${jump}</div>`;
-    else if(type==='wine')h+=`<div class="recent-item" onclick="jumpToCard('${id}')"><span class="wine-type ${WTYPE[it.type]||'wt-white'}">${esc(it.type)}</span><span class="recent-name serif">${esc(it.name)}</span><span class="recent-desc">${esc(it.region||'')}</span>${jump}</div>`;
-    else h+=`<div class="recent-item" onclick="jumpToCard('${id}')"><span class="recent-name serif">${esc(it.name)}</span><span class="recent-desc">${esc(it.build||it.tagline||'')}</span>${jump}</div>`;
+    if(type==='dish')h+=`<div class="recent-item" onclick="jumpToCard('${jq(id)}')"><span class="recent-name serif">${esc(it.name)}</span><span class="recent-desc">${esc(it.desc||'')}</span>${jump}</div>`;
+    else if(type==='wine')h+=`<div class="recent-item" onclick="jumpToCard('${jq(id)}')"><span class="wine-type ${WTYPE[it.type]||'wt-white'}">${esc(it.type)}</span><span class="recent-name serif">${esc(it.name)}</span><span class="recent-desc">${esc(it.region||'')}</span>${jump}</div>`;
+    else h+=`<div class="recent-item" onclick="jumpToCard('${jq(id)}')"><span class="recent-name serif">${esc(it.name)}</span><span class="recent-desc">${esc(it.build||it.tagline||'')}</span>${jump}</div>`;
   });
   return h+'</div>';
 }
@@ -4914,7 +5022,7 @@ function reviewBannerHTML(flags){
 }
 function mgrFlagLineHTML(flags,origName){
   if(!flags||!flags.length)return '';
-  const en=esc(origName||'').replace(/'/g,"\\'");
+  const en=jq(origName);
   let h=`<div class="mgr-flag-line"><span class="mfl-head">Manager only — open questions for the kitchen</span>`;
   flags.forEach((f,i)=>{const n=flagNorm(f);
     h+=`<div class="mfl-chip${n.std?' has-std':''}" onclick="event.stopPropagation();openConfirmModal('${en}',${i})"><span class="mfl-comp">${esc(n.component)}</span><span class="mfl-cta">Tap to answer ›</span></div>`;});
@@ -4928,16 +5036,16 @@ function dishCardHTML(baseIt){
   const rpl=replacedByLive(origName);
   if(rpl)return `<div class="card replaced"><div class="card-head"><div class="row-between"><span class="dish-name serif">${esc(it.name)}</span><span class="dish-price serif">${esc(it.price)}</span></div><div class="replaced-banner">Replaced tonight by ${esc(rpl)}</div></div></div>`;
   const out86=foOutToday(origName);
-  if(out86)return `<div class="card replaced" style="pointer-events:auto"><div class="card-head"><div class="row-between"><span class="dish-name serif">${esc(it.name)}</span><span class="dish-price serif">${esc(it.price)}</span></div><div class="out-banner">86'd tonight${out86.by?' by '+esc(String(out86.by).split(' ')[0]):''}</div>${foOutCan()?`<div class="cke-act"><button class="bo-btn" style="margin-left:0" onclick="event.stopPropagation();foToggleOut('${esc(origName).replace(/'/g,"\\'")}')">Back on</button></div>`:''}</div></div>`;
+  if(out86)return `<div class="card replaced" style="pointer-events:auto"><div class="card-head"><div class="row-between"><span class="dish-name serif">${esc(it.name)}</span><span class="dish-price serif">${esc(it.price)}</span></div><div class="out-banner">86'd tonight${out86.by?' by '+esc(String(out86.by).split(' ')[0]):''}</div>${foOutCan()?`<div class="cke-act"><button class="bo-btn" style="margin-left:0" onclick="event.stopPropagation();foToggleOut('${jq(origName)}')">Back on</button></div>`:''}</div></div>`;
   const mgrFlags=(it._flags!==undefined)?it._flags:(it.flags||[]);
   const flagBadge=(isMgr()&&mgrFlags&&mgrFlags.length)?`<span class="flag-badge" title="${mgrFlags.length} component${mgrFlags.length>1?'s':''} to confirm">${mgrFlags.length}</span>`:'';
-  const editBtn=isMgr()?`<button class="edit-btn" onclick="event.stopPropagation();openEditModal('${esc(origName).replace(/'/g,"\\'")}')">&#9998;</button>`:'';
+  const editBtn=isMgr()?`<button class="edit-btn" onclick="event.stopPropagation();openEditModal('${jq(origName)}')">&#9998;</button>`:'';
   const editedChip=((it._edited&&isMgr())?'<span class="edited-chip">edited</span>':'')+((it._qov&&foCan())?'<span class="bo-tag bo-sw">edited live</span>':'');   // managers only (Sam 10/2); live tag editors only
   let h=`<div class="card ${rich?'expandable':''}" id="dcard-${fcSlug(origName)}" ${rich?'onclick="this.classList.toggle(\'expanded\')"':''}>
     <div class="card-head"><div class="row-between">
       <span class="dish-name serif">${isNew(it)?newBadge():''}${esc(it.name)}${it.pron?`<span class="dish-pron">${esc(it.pron)}</span>`:''}${it.raw?'<span class="raw-badge">raw*</span>':''}${editedChip}${flagBadge}${editBtn}</span>
       <span class="dish-price serif">${esc(it.price)}</span></div>
-      <div class="dish-desc serif">${esc(it.desc)}</div>${(foCan()||foOutCan())?`<div class="cke-act">${(foCan()&&!specialsAll().some(s=>s.name===origName))?`<button class="bo-btn" style="margin-left:0" onclick="event.stopPropagation();foeOpen('${boSlug(origName)}')">Edit</button>`:''}${foOutCan()?`<button class="bo-btn" style="margin-left:${foCan()?'6px':'0'}" onclick="event.stopPropagation();foToggleOut('${esc(origName).replace(/'/g,"\\'")}')">86 tonight</button>`:''}</div>`:''}`;
+      <div class="dish-desc serif">${esc(it.desc)}</div>${(foCan()||foOutCan())?`<div class="cke-act">${(foCan()&&!specialsAll().some(s=>s.name===origName))?`<button class="bo-btn" style="margin-left:0" onclick="event.stopPropagation();foeOpen('${boSlug(origName)}')">Edit</button>`:''}${foOutCan()?`<button class="bo-btn" style="margin-left:${foCan()?'6px':'0'}" onclick="event.stopPropagation();foToggleOut('${jq(origName)}')">86 tonight</button>`:''}</div>`:''}`;
   h+=allergenChips(it);
   if(!rich&&it.allergenNote)h+=`<div class="alg-note serif">${esc(it.allergenNote)}</div>`;
   if(rich) h+=`<div class="expand-hint">Tap for the story &amp; ingredients ›</div>`;
@@ -5052,7 +5160,7 @@ function allergenResultHTML(tags){
 function toggleAlgTag(t){var i=algTags.indexOf(t);if(i>=0)algTags.splice(i,1);else algTags.push(t);var a=$('ftAllergens');if(a)a.innerHTML=allergenAskHTML();}
 function clearAlgTags(){algTags=[];var a=$('ftAllergens');if(a)a.innerHTML=allergenAskHTML();}
 function allergenAskHTML(){
-  var chips=ALLERGEN_ORDER.map(function(t){return '<button type="button" class="alg-chip'+(algTags.indexOf(t)>=0?' on':'')+'" onclick="toggleAlgTag(\''+t+'\')">'+esc(ALLERGEN_OPT[t])+'</button>';}).join('');
+  var chips=ALLERGEN_ORDER.map(function(t){return '<button type="button" class="alg-chip'+(algTags.indexOf(t)>=0?' on':'')+'" onclick="toggleAlgTag(\''+jq(t)+'\')">'+esc(ALLERGEN_OPT[t])+'</button>';}).join('');
   var none='<div class="alg-none">Tap one or more allergies to see what’s safe, what can be modified, and what’s off limits.</div>';
   if(!algOpen&&!algTags.length)return '<button type="button" class="alg-box alg-closed" onclick="algToggle()"><span class="alg-title" style="margin:0">Guest has an allergy?</span><span class="alg-open-hint">Check the menu \u203a</span></button>';
   return '<div class="alg-box"><div class="alg-title alg-title-row"><span>Allergy check · food menu</span><button type="button" class="alg-hide" onclick="algTags=[];algToggle()">Close</button></div>'+allergenKeyHTML()+
@@ -5701,11 +5809,11 @@ function ckpRender(){
     h+='<div class="ckp-row'+(a?' done':'')+'"><div class="ckp-name serif">'+esc(it.name)+'</div><div class="ckp-drink">'+esc(it.drink)+'</div>';
     if(ed){
       h+='<textarea id="ckp-t-'+it.id+'" class="ckp-ta" rows="3">'+esc(txt)+'</textarea>'
-        +'<div class="ckp-btns"><button class="to-go" onclick="ckpSave(\''+it.id+'\',true)">Save</button><button class="to-cancel" onclick="ckpEdit(\''+it.id+'\',false)">Cancel</button></div>';
+        +'<div class="ckp-btns"><button class="to-go" onclick="ckpSave(\''+jq(it.id)+'\',true)">Save</button><button class="to-cancel" onclick="ckpEdit(\''+jq(it.id)+'\',false)">Cancel</button></div>';
     } else {
       h+='<div class="ckp-guess">'+esc(txt)+'</div>';
-      h+=a?'<div class="ckp-ok">✓ '+(a.status==='confirmed'?'Confirmed':'Updated')+'<button class="ckp-link" onclick="ckpEdit(\''+it.id+'\',true)">change</button></div>'
-          :'<div class="ckp-btns"><button class="to-go" onclick="ckpSave(\''+it.id+'\',false)">That’s right</button><button class="to-cancel" onclick="ckpEdit(\''+it.id+'\',true)">Change it</button></div>';
+      h+=a?'<div class="ckp-ok">✓ '+(a.status==='confirmed'?'Confirmed':'Updated')+'<button class="ckp-link" onclick="ckpEdit(\''+jq(it.id)+'\',true)">change</button></div>'
+          :'<div class="ckp-btns"><button class="to-go" onclick="ckpSave(\''+jq(it.id)+'\',false)">That’s right</button><button class="to-cancel" onclick="ckpEdit(\''+jq(it.id)+'\',true)">Change it</button></div>';
     }
     h+='</div>';
   });
@@ -5826,11 +5934,11 @@ function kqRender(){
       h+='<div class="kq-q">'+esc(it.q)+'</div>';
       if(a){ h+='<div class="ckp-guess">'+esc(a.text)+'</div><div class="ckp-ok">✓ Saved to the card</div>'; }
       else { h+='<textarea id="kq-t-'+it.id+'" class="ckp-ta" rows="2" placeholder="e.g. onion, garlic, red wine. Yes, it can go dairy-free."></textarea>'
-             +'<div class="ckp-btns"><button class="to-go" onclick="kqSave(\''+it.id+'\')">Save</button></div>'; }
+             +'<div class="ckp-btns"><button class="to-go" onclick="kqSave(\''+jq(it.id)+'\')">Save</button></div>'; }
     });
     const s=kqAlgSet(dish);
     h+='<div class="kq-alg"><div class="cf-alg-head">Allergens on this dish</div><div class="em-alg-grid">'+ALL_ALLERGENS.map(function(a){
-      return '<div class="em-alg-item'+(s.has(a)?' on':'')+'" data-dish="'+esc(dish)+'" data-alg="'+a+'" onclick="kqToggleAlg(this)"><span>'+(ALG[a]||a)+'</span> <span style="font-size:10px">'+a+'</span></div>'; }).join('')+'</div></div>';
+      return '<div class="em-alg-item'+(s.has(a)?' on':'')+'" data-dish="'+sfKeep(dish)+'" data-alg="'+a+'" onclick="kqToggleAlg(this)"><span>'+(ALG[a]||a)+'</span> <span style="font-size:10px">'+a+'</span></div>'; }).join('')+'</div></div>';
     h+='</div>';
   });
   if(!order.length)h+='<div class="ckp-row"><div class="ckp-guess">Nothing open. Every question on tonight\'s menu has an answer.</div></div>';
@@ -6038,7 +6146,7 @@ function adGroupedHTML(list){
   AD_GROUPS.concat(['More']).forEach(g=>{ if(!by[g])return;
     h+=`<div class="ad-group">${esc(g)}</div>`;
     by[g].forEach(n=>{ const sl=boSlug(n.name), o=BO.out['ad:'+sl];
-      h+=`<div class="ad-item${o?' bo-out':''}" id="adcard-${sl}"><div class="ad-row"><span class="ad-name"><span class="bo-nm">${esc(n.name)}</span>${o?'<span class="bo-tag">86</span>':''}${boCan()?`<span class="bo-act"><button class="bo-btn" onclick="boToggleAd('${sl}')">${o?'Restore':'86'}</button></span>`:''}</span><span class="ad-price">${esc(n.price)}</span></div>${(n.note&&!o)?`<div class="ad-note">${esc(n.note)}</div>`:''}</div>`; }); });
+      h+=`<div class="ad-item${o?' bo-out':''}" id="adcard-${sl}"><div class="ad-row"><span class="ad-name"><span class="bo-nm">${esc(n.name)}</span>${o?'<span class="bo-tag">86</span>':''}${boCan()?`<span class="bo-act"><button class="bo-btn" onclick="boToggleAd('${jq(sl)}')">${o?'Restore':'86'}</button></span>`:''}</span><span class="ad-price">${esc(n.price)}</span></div>${(n.note&&!o)?`<div class="ad-note">${esc(n.note)}</div>`:''}</div>`; }); });
   return h;
 }
 function renderBar(){
@@ -6079,7 +6187,7 @@ function startFrontDeskSync(){
     if(document.querySelector('#frontdesk.active'))renderFrontDesk();
   },function(){});
 }
-function fdSorted(){return Object.keys(FDDATA).map(k=>Object.assign({id:k},FDDATA[k])).sort((a,b)=>(a.order||99)-(b.order||99)||(a.name||'').localeCompare(b.name||''));}
+function fdSorted(){return Object.keys(FDDATA).map(k=>Object.assign({},FDDATA[k],{id:k})).sort((a,b)=>(a.order||99)-(b.order||99)||(a.name||'').localeCompare(b.name||''));}
 function fdMatchesQuery(e,q){
   if(!q)return true;
   const t=(e.name+' '+e.desc+' '+(e.items||[]).map(d=>d.label+' '+d.value).join(' ')).toLowerCase();
@@ -6114,7 +6222,7 @@ function wbLoad(force){
   if(WB.feed&&!force&&Date.now()-WB.at<5*60*1000)return;
   WB.loading=true;
   wbRef().get().then(function(s){ const d=s.exists?(s.data()||{}):null, out={};
-    if(d)['inventory','sales','reps','catalogs','market'].forEach(function(k){ try{ out[k]=JSON.parse(d[k]); }catch(e){ out[k]=null; } });
+    if(d)['inventory','sales','reps','catalogs','market'].forEach(function(k){ try{ out[k]=SF_GUARD.tame(JSON.parse(SF_GUARD.real(d[k]))); }catch(e){ out[k]=null; } });
     WB.feed=d?out:null; WB.at=Date.now(); WB.err=false; WB.loading=false; wbRender(); })
   .catch(function(){ WB.err=true; WB.loading=false; wbRender(); });
 }
@@ -6139,7 +6247,7 @@ function wbRender(){
   wbLoad(false); wbWatchNotes();
   wbMainShow(WB.sub);
   if(WB.sub==='main'&&(!WI.revel||!WI.loaded)){ if(WB.liveWait<20&&!WB.rt){ WB.liveWait++; WB.rt=setTimeout(function(){ WB.rt=null; if($('wineinv').classList.contains('active')&&WB.sub==='main')wbRender(); },1500); } }
-  let h='<div class="wi-seg wb-seg">'+WB_SUBS.map(function(s){ return '<button class="'+(WB.sub===s[0]?'on':'')+'" onclick="wbSub(\''+s[0]+'\')">'+s[1]+'</button>'; }).join('')+'</div>';
+  let h='<div class="wi-seg wb-seg">'+WB_SUBS.map(function(s){ return '<button class="'+(WB.sub===s[0]?'on':'')+'" onclick="wbSub(\''+jq(s[0])+'\')">'+s[1]+'</button>'; }).join('')+'</div>';
   if(WB.sub==='main')h+='<div id="woPend"></div>';   /* Waiting on (orders) sits right under the tabs, 2026-11-11 */
   if(WB.err&&!WB.feed){ b.innerHTML=h+(WB.sub==='main'||WB.sub==='count'?'':'<p class="wb-warn">This section did not load. Check the connection and open the tab again.</p>'); woPendFill(); return; }
   if(!WB.feed){ b.innerHTML=h+(WB.sub==='main'||WB.sub==='count'?'':'<p class="board-empty">'+(WB.loading||!WB.at?'Opening…':'Nothing here yet. It fills in at the next morning refresh.')+'</p>'); woPendFill(); return; }
@@ -6225,7 +6333,7 @@ function wbReps(){
 }
 /* ---- catalogs */
 function wbLoadCat(){ if(WB.cat||WB.catLoading||!(fbReady&&fbDb))return; WB.catLoading=true;
-  fbDb.collection('board').doc('winebookCat').get().then(function(s){ try{ WB.cat=JSON.parse((s.data()||{}).json).rows; }catch(e){ WB.catErr=true; } WB.catLoading=false; if(WB.sub==='catalogs')wbFillCat(); else if(WB.sub==='notes')wbFillNotes(); })
+  fbDb.collection('board').doc('winebookCat').get().then(function(s){ try{ WB.cat=SF_GUARD.tame(JSON.parse(SF_GUARD.real((s.data()||{}).json))).rows; }catch(e){ WB.catErr=true; } WB.catLoading=false; if(WB.sub==='catalogs')wbFillCat(); else if(WB.sub==='notes')wbFillNotes(); })
   .catch(function(){ WB.catErr=true; WB.catLoading=false; if(WB.sub==='catalogs')wbFillCat(); }); }
 function wbFillCat(){ const box=$('wbCatRes'); if(!box)return; const q=WB.catQ.trim().toLowerCase();
   if(WB.catErr){ box.innerHTML='<p class="wb-warn">The catalogs did not load. Open this tab again.</p>'; return; }
@@ -6257,10 +6365,10 @@ function wbNotes(){
   if(WB.notes.some(function(n){return n.kind==='wish'&&!n.done;}))wbLoadCat();
   return '<div class="fd-cat">Write it down</div><div class="wb-form"><textarea class="wb-in" id="wbNoteText" placeholder="Vajra Langhe Nebbiolo, try again for winter by the glass" oninput="WB.draft.text=this.value">'+esc(D.text)+'</textarea>'
     +'<select class="wb-in" aria-label="Kind" onchange="WB.draft.kind=this.value">'+Object.keys(WB_KINDS).map(function(k){return '<option value="'+k+'"'+(D.kind===k?' selected':'')+'>'+WB_KINDS[k]+'</option>';}).join('')+'</select>'
-    +'<input class="wb-in" aria-label="Wine" list="wbWineList" placeholder="Wine (optional)" value="'+esc(D.wine)+'" oninput="WB.draft.wine=this.value"><datalist id="wbWineList">'+(inv?inv.wines.filter(function(w){return ['glass','bottle','bar'].indexOf(w.group)>=0;}).map(function(w){return '<option value="'+esc(w.short)+'">';}).join(''):'')+'</datalist>'
-    +'<select class="wb-in" aria-label="Rep" onchange="WB.draft.rep=this.value"><option value="">Rep (optional)</option>'+(rp?rp.reps.map(function(r){return '<option value="'+esc(r.vendor)+'"'+(D.rep===r.vendor?' selected':'')+'>'+esc(r.rep)+', '+esc(r.vendor)+'</option>';}).join(''):'')+'</select></div>'
+    +'<input class="wb-in" aria-label="Wine" list="wbWineList" placeholder="Wine (optional)" value="'+esc(D.wine)+'" oninput="WB.draft.wine=this.value"><datalist id="wbWineList">'+(inv?inv.wines.filter(function(w){return ['glass','bottle','bar'].indexOf(w.group)>=0;}).map(function(w){return '<option value="'+sfKeep(w.short)+'">';}).join(''):'')+'</datalist>'
+    +'<select class="wb-in" aria-label="Rep" onchange="WB.draft.rep=this.value"><option value="">Rep (optional)</option>'+(rp?rp.reps.map(function(r){return '<option value="'+sfKeep(r.vendor)+'"'+(D.rep===r.vendor?' selected':'')+'>'+esc(r.rep)+', '+esc(r.vendor)+'</option>';}).join(''):'')+'</select></div>'
     +'<div class="wi-actions" style="align-items:center"><button class="wi-btn" id="wbSave" onclick="wbNoteAdd()">Save note</button><span class="wb-p" id="wbMsg" style="margin:0"></span></div>'
-    +'<div class="fd-cat">Our notes</div><div class="wi-seg wb-tools">'+[['all','All']].concat(Object.keys(WB_KINDS).map(function(k){return [k,WB_KINDS[k]];})).map(function(k){return '<button class="'+(WB.noteFilter===k[0]?'on':'')+'" onclick="WB.noteFilter=\''+k[0]+'\';wbFilterMark(this);wbFillNotes()">'+k[1]+'</button>';}).join('')+'</div><div id="wbNoteList"></div>'
+    +'<div class="fd-cat">Our notes</div><div class="wi-seg wb-tools">'+[['all','All']].concat(Object.keys(WB_KINDS).map(function(k){return [k,WB_KINDS[k]];})).map(function(k){return '<button class="'+(WB.noteFilter===k[0]?'on':'')+'" onclick="WB.noteFilter=\''+jq(k[0])+'\';wbFilterMark(this);wbFillNotes()">'+k[1]+'</button>';}).join('')+'</div><div id="wbNoteList"></div>'
     +(WB.notesErr?'<p class="wb-warn">Notes did not load. Open this tab again.</p>':'');
 }
 function wbHits(n){ if(!WB.cat)return [];
@@ -6403,7 +6511,7 @@ function wiRender(){
   h+='<div class="wi-meta">'+(S.counts.length?cl:(WI.loaded?'No count yet. Start with a full count.':'Loading counts…'))
     +' · '+(WI.revelErr?'<span class="wi-warn">Couldn’t load sales</span>':(S.lastDate?'Sales through '+esc(wiShort(S.lastDate)):'Loading sales…'))+'</div>';
   h+='<div class="wi-actions"><button class="wi-btn" onclick="wiOpen(\'count\')">New count</button></div></div>';
-  h+='<div class="wi-seg">'+[['core','On the list'],['cellar','Cellar'],['all','All']].map(function(f){return '<button class="'+(WI.filter===f[0]?'on':'')+'" onclick="WI.filter=\''+f[0]+'\';wiRender()">'+f[1]+'</button>';}).join('')+'</div>';
+  h+='<div class="wi-seg">'+[['core','On the list'],['cellar','Cellar'],['all','All']].map(function(f){return '<button class="'+(WI.filter===f[0]?'on':'')+'" onclick="WI.filter=\''+jq(f[0])+'\';wiRender()">'+f[1]+'</button>';}).join('')+'</div>';
   const um=Object.keys(S.unmapped);
   if(um.length)h+='<div class="wi-alert"><b>Revel buttons not on the map</b> (last 4 weeks). Their sales aren’t coming off any wine until they’re added to the wine master: '+um.map(function(n){return esc(n)+' ('+S.unmapped[n]+')';}).join(', ')+'</div>';
   WI_TYPES.forEach(function(t){
@@ -6423,7 +6531,7 @@ function wiRender(){
       if(s.wk>0)sub.push(wiNum(s.wk)+'/wk'+(s.weeks!=null&&s.onHand>0?' · ~'+(s.weeks>=10?'10+':wiNum(Math.round(s.weeks*10)/10))+' wks left':''));
       if(WI.pend[w.key])sub.unshift('<b class="wi-saving">saving…</b>');
       const open=WI.adj&&WI.adj.key===w.key; if(open)cls+=' wi-open';
-      h+='<div class="'+cls+'" onclick="wiAdjOpen(\''+w.key+'\')"><div class="wi-main"><div class="wi-name">'+esc(w.name)+'</div><div class="wi-sub">'+(w.status==='core-glass'?'<span class="wi-tag">glass</span>':'')+(w.status==='cellar'?'<span class="wi-tag wi-tag-c">cellar</span>':'')+(w.fridge?'<span class="wi-tag wi-tag-f">fridge</span>':'')+(sub.join(' · ')||(w.vendor?esc(w.vendor):'vendor not on file'))+(w.fridgeNote?'<span class="wi-fnote">'+esc(w.fridgeNote)+'</span>':'')+'</div></div><div class="wi-oh">'+oh+'</div></div>';
+      h+='<div class="'+cls+'" onclick="wiAdjOpen(\''+jq(w.key)+'\')"><div class="wi-main"><div class="wi-name">'+esc(w.name)+'</div><div class="wi-sub">'+(w.status==='core-glass'?'<span class="wi-tag">glass</span>':'')+(w.status==='cellar'?'<span class="wi-tag wi-tag-c">cellar</span>':'')+(w.fridge?'<span class="wi-tag wi-tag-f">fridge</span>':'')+(sub.join(' · ')||(w.vendor?esc(w.vendor):'vendor not on file'))+(w.fridgeNote?'<span class="wi-fnote">'+esc(w.fridgeNote)+'</span>':'')+'</div></div><div class="wi-oh">'+oh+'</div></div>';
       if(open){ const A=WI.adj, base=s.onHand==null?0:s.onHand, d=A.d;
         if(A.ask){ const to=D.wines.find(function(x){return x.key===A.ask;})||{};
           h+='<div class="wi-adj wi-adj-ask" id="wiAdjStrip"><div class="wi-adj-v">Save <b>'+(d>0?'+':'−')+wiNum(Math.abs(d))+'</b> to '+esc(w.short||w.name)+' before opening '+esc(to.short||to.name||'the next wine')+'?</div>'
@@ -6441,7 +6549,7 @@ function wiRender(){
     ev.forEach(function(e){ const nm=e.t==='rec'?((D.wines.find(function(w){return w.key===e.key;})||{}).name||e.key):'';
       const txt=e.t==='count'?'Count of '+e.n+' wine'+(e.n===1?'':'s')+' ('+(e.when==='after'?'after close':'before service')+')':((+e.qty||0)<0?'−':'+')+wiNum(Math.abs(+e.qty||0))+' '+esc(nm)+(e.kind==='adj'?' (adjusted)':'')+(e.note?' · '+esc(e.note):'');
       const armed=WI.armDel===e.id;
-      h+='<div class="wi-ev"><span class="wi-ev-t">'+esc(reqStamp(e.at))+'</span><span class="wi-ev-x">'+txt+(e.by?' <i>'+esc(e.by)+'</i>':'')+'</span><button class="wi-del'+(armed?' armed':'')+'" onclick="wiDel(\''+e.t+'\',\''+e.id+'\')">'+(armed?'Tap to delete':'×')+'</button></div>'; });
+      h+='<div class="wi-ev"><span class="wi-ev-t">'+esc(reqStamp(e.at))+'</span><span class="wi-ev-x">'+txt+(e.by?' <i>'+esc(e.by)+'</i>':'')+'</span><button class="wi-del'+(armed?' armed':'')+'" onclick="wiDel(\''+jq(e.t)+'\',\''+jq(e.id)+'\')">'+(armed?'Tap to delete':'×')+'</button></div>'; });
     h+='</div>';
   }
   h+='<p class="wi-foot">Tap a wine to adjust it by −1, +1 or +6. Glass pours count as 1/'+D.gpb+' of a bottle. Weekly pace is the last 4 weeks of Revel sales. Wines that aren’t counted yet show a dash until their first count.</p>';
@@ -6494,8 +6602,8 @@ function wiModalRender(){
     const S=wiCompute(D,WI.doc||{},WI.revel||{});
     h+='<div class="wi-card-h">New count</div><div class="wi-card-s">Type what’s on the shelf, quarter bottles as decimals (half a bottle = 0.5). The faint number is what the portal expects. Blank keeps the last count. Your numbers stay here until you save or clear them.</div>';
     h+='<div class="wi-count-n" id="wiCountN"></div>';
-    h+='<div class="wi-seg wi-seg-sm">'+[['before','Before tonight’s service'],['after','After close']].map(function(f){return '<button class="'+(M.when===f[0]?'on':'')+'" onclick="wiKeep();WI.modal.when=\''+f[0]+'\';wiModalRender()">'+f[1]+'</button>';}).join('')+'</div>';
-    h+='<div class="wi-seg wi-seg-sm">'+[['core','On the list'],['cellar','Cellar'],['all','All']].map(function(f){return '<button class="'+(M.scope===f[0]?'on':'')+'" onclick="wiKeep();WI.modal.scope=\''+f[0]+'\';wiModalRender()">'+f[1]+'</button>';}).join('')+'</div>';
+    h+='<div class="wi-seg wi-seg-sm">'+[['before','Before tonight’s service'],['after','After close']].map(function(f){return '<button class="'+(M.when===f[0]?'on':'')+'" onclick="wiKeep();WI.modal.when=\''+jq(f[0])+'\';wiModalRender()">'+f[1]+'</button>';}).join('')+'</div>';
+    h+='<div class="wi-seg wi-seg-sm">'+[['core','On the list'],['cellar','Cellar'],['all','All']].map(function(f){return '<button class="'+(M.scope===f[0]?'on':'')+'" onclick="wiKeep();WI.modal.scope=\''+jq(f[0])+'\';wiModalRender()">'+f[1]+'</button>';}).join('')+'</div>';
     h+='<div class="wi-list">';
     WI_TYPES.forEach(function(t){ const rows=D.wines.filter(function(w){return w.type===t&&(M.scope==='all'||(M.scope==='core'?w.status!=='cellar':w.status==='cellar'));}); if(!rows.length)return;
       h+='<div class="wi-lh">'+esc(t)+'</div>';
@@ -6653,8 +6761,8 @@ function woEmail(o){ const v=woMaster().vendors[o.vendor]||{}, pick=(WO.via||{})
   if(pick==='text')return ''; if(pick==='email')return v.email||''; return v.orderBy==='email'&&v.email?v.email:''; }
 function woVia(id,via){ WO.via=WO.via||{}; WO.via[id]=via; woRender(); }
 function woOtherWay(o){ const v=woMaster().vendors[o.vendor]||{}, e=woEmail(o);
-  if(e)return v.phone?'<button class="ann-dismiss" onclick="woVia(\''+o.id+'\',\'text\')">Text instead</button>':'';
-  return v.email?'<button class="ann-dismiss" onclick="woVia(\''+o.id+'\',\'email\')">Email instead</button>':''; }
+  if(e)return v.phone?'<button class="ann-dismiss" onclick="woVia(\''+jq(o.id)+'\',\'text\')">Text instead</button>':'';
+  return v.email?'<button class="ann-dismiss" onclick="woVia(\''+jq(o.id)+'\',\'email\')">Email instead</button>':''; }
 function woMailHref(addr,body){ return 'mailto:'+addr+'?subject='+encodeURIComponent('Fermo Order')+'&body='+encodeURIComponent(body); }
 function woHref(o,body){ const e=woEmail(o); return e?woMailHref(e,body):woSmsHref(woPhone(o),body); }
 function woToLabel(o){ const e=woEmail(o); return e?'Email to '+e:'Text to '+woPhoneShow(woPhone(o)); }
@@ -6875,7 +6983,7 @@ function woBldHTML(){
   let h='<div class="wo-o wo-bld"><div class="wo-rep">'+(B.editId?'Change order':'New order')+'</div>';
   if(!B.editId)h+='<label class="wo-bld-f">Rep<select class="wi-sel" id="woBldV" onchange="woBldVendor(this.value)"><option value="">Choose a rep…</option>'
     +Object.keys(V).sort(function(a,b){return String(V[a].rep||a).localeCompare(String(V[b].rep||b));}).map(function(k){
-      return '<option value="'+esc(k)+'"'+(B.vendor===k?' selected':'')+'>'+esc((V[k].rep?V[k].rep+' · ':'')+k)+'</option>'; }).join('')+'</select></label>';
+      return '<option value="'+sfKeep(k)+'"'+(B.vendor===k?' selected':'')+'>'+esc((V[k].rep?V[k].rep+' · ':'')+k)+'</option>'; }).join('')+'</select></label>';
   else h+='<div class="wo-sub">'+esc((V[B.vendor]||{}).rep||'')+' · '+esc(B.vendor)+'</div>';
   if(B.vendor){
     const opts=woNextDeliveries(B.vendor,3), wines=woBldWines(B.vendor), oh=woOnHand();
@@ -6887,9 +6995,9 @@ function woBldHTML(){
     else h+='<div class="wo-lines">'+wines.map(function(w){ const q=+B.q[w.key]||0, st=woBldStepFor(B,w), s=oh&&oh[w.key];
       const fq=woOrderFreq(B.vendor)[w.key];
       const info=(s&&s.onHand!=null?(wiNum(Math.max(0,s.onHand))+' on hand'+(s.wk>0?' · about '+wiNum(Math.round(Math.max(0,s.onHand)/s.wk*10)/10)+' wks':'')):'')+(fq?((s&&s.onHand!=null)?' · ':'')+'ordered '+fq.n+'×':'');
-      return '<div class="wo-line"><span class="wo-bld-q"><input class="wo-bld-in" id="woBq-'+esc(w.key)+'" type="number" inputmode="numeric" min="0" step="1" placeholder="0" aria-label="'+esc(woBldUnit(w,B))+' of '+esc(w.short||w.name)+'" value="'+(q?Math.round(q/st):'')+'" oninput="woBldType(\''+w.key+'\',this.value)"><button class="wo-bld-u" onclick="woBldUnitToggle(\''+w.key+'\')" aria-label="Switch between cases and bottles">'+woBldUnit(w,B)+'</button></span>'
+      return '<div class="wo-line"><span class="wo-bld-q"><input class="wo-bld-in" id="woBq-'+sfKeep(w.key)+'" type="number" inputmode="numeric" min="0" step="1" placeholder="0" aria-label="'+esc(woBldUnit(w,B))+' of '+esc(w.short||w.name)+'" value="'+(q?Math.round(q/st):'')+'" oninput="woBldType(\''+jq(w.key)+'\',this.value)"><button class="wo-bld-u" onclick="woBldUnitToggle(\''+jq(w.key)+'\')" aria-label="Switch between cases and bottles">'+woBldUnit(w,B)+'</button></span>'
         +'<span class="wo-n">'+esc(w.short||w.name||w.key)+(info?'<span class="wo-why">'+esc(info)+'</span>':'')+'</span>'
-        +'<span class="wo-step"><button onclick="woBldStep(\''+w.key+'\',-1)" aria-label="Less"'+(q?'':' disabled')+'>−</button><button onclick="woBldStep(\''+w.key+'\',1)" aria-label="More">+</button></span></div>'; }).join('')+'</div>';
+        +'<span class="wo-step"><button onclick="woBldStep(\''+jq(w.key)+'\',-1)" aria-label="Less"'+(q?'':' disabled')+'>−</button><button onclick="woBldStep(\''+jq(w.key)+'\',1)" aria-label="More">+</button></span></div>'; }).join('')+'</div>';
     if(typeof wbCanTab==='function'&&wbCanTab())h+='<div class="wo-sub">Not on our list? <a href="#" onclick="event.preventDefault();wbSub(\'catalogs\')">Search the reps’ books</a>, then add it to the wine master.</div>';
     const lines=woBldLines(B), tot=lines.reduce(function(a,l){return a+(l.est_cost||0);},0);
     h+='<div id="woBldMin">'+woBldMinHTML(B,lines)+'</div><div class="wo-sub" id="woBldTot">'+(tot?'About $'+Math.round(tot)+(lines.every(function(l){return l.est_cost!=null;})?'':', some costs missing'):'')+'</div>';
@@ -6906,7 +7014,7 @@ function woLinesHTML(o,editable,stock){
       why=(why?why+' · ':'')+'<span'+(old?' class="wo-stale"':'')+'>'+esc(bits.join(', ')+(old?' · check before sending':''))+'</span>'; }
     return '<div class="wo-line"><span class="wo-q">'+esc(woQtyLabel(l))+'</span><span class="wo-n">'+esc(woWine(l.key).name||l.key)
       +(why?'<span class="wo-why">'+why+'</span>':'')+'</span>'
-      +(editable?'<span class="wo-step"><button onclick="woEditStep(\''+o.id+'\',\''+l.key+'\',-1)" aria-label="Less">−</button><button onclick="woEditStep(\''+o.id+'\',\''+l.key+'\',1)" aria-label="More">+</button></span>':'')+'</div>';
+      +(editable?'<span class="wo-step"><button onclick="woEditStep(\''+jq(o.id)+'\',\''+jq(l.key)+'\',-1)" aria-label="Less">−</button><button onclick="woEditStep(\''+jq(o.id)+'\',\''+jq(l.key)+'\',1)" aria-label="More">+</button></span>':'')+'</div>';
   }).join('')+'</div>';
 }
 function woHead(o,tag){
@@ -6918,7 +7026,7 @@ function woChkHTML(o){
   let h='<div class="wo-chk">';
   WO.chk.lines.forEach(function(c,i){ const l=(o.lines||[])[i]||{};
     h+='<div class="wo-ck"><div class="wo-ck-n"><b>'+esc(woQtyLabel(l))+'</b> '+esc(woWine(c.key).name||c.key)+'</div><div class="wo-ck-b">'
-      +[['short','Short'],['missing','Missing'],['wrong','Wrong wine']].map(function(b){return '<button class="'+(c.issue===b[0]?'on':'')+'" onclick="woChkSet('+i+',\'issue\',\''+b[0]+'\')">'+b[1]+'</button>';}).join('')+'</div>';
+      +[['short','Short'],['missing','Missing'],['wrong','Wrong wine']].map(function(b){return '<button class="'+(c.issue===b[0]?'on':'')+'" onclick="woChkSet('+i+',\'issue\',\''+jq(b[0])+'\')">'+b[1]+'</button>';}).join('')+'</div>';
     if(c.issue==='short')h+='<label class="wo-ck-f">How many bottles came? <input id="wo-got-'+i+'" type="number" inputmode="numeric" min="0" placeholder="bottles" value="'+(c.got===''?'':+c.got)+'" oninput="woChkSet('+i+',\'got\',this.value)"></label>';
     if(c.issue==='wrong')h+='<label class="wo-ck-f">What came instead? <input id="wo-note-'+i+'" type="text" value="'+esc(c.note)+'" placeholder="e.g. 2018 vintage" oninput="woChkSet('+i+',\'note\',this.value)"></label>'
       +'<label class="wo-ck-k"><input id="wo-keep-'+i+'" type="checkbox"'+(c.keep?' checked':'')+' onchange="woChkSet('+i+',\'keep\',this.checked)"> We’re keeping it (count it as stock)</label>'
@@ -6943,9 +7051,9 @@ function woRender(){
     const by=String(o.placedBy||'').replace(/ \(.*\)$/,'');
     const tag=(isToday?'Due today':(late?'Late, was due '+woDayName(o.delivery):'On order'))+(by?' · ordered by '+by:'');
     p+='<div class="wo-o'+(isToday||late||o.unconfirmed?' wo-due':'')+'">'+woHead(o,o.unconfirmed?'Opened '+(o.sent_via==='email'?'Mail':'Messages')+' · not confirmed yet':tag);
-    if(o.unconfirmed)p+=woLinesHTML(o,false)+'<div class="wo-ask">Did this go out to '+esc(o.rep||o.vendor)+'?</div><div class="wo-act">'+(woCanSend()?'<button class="wi-btn" onclick="woSent(\''+o.id+'\',true)">Yes, it went out</button><button class="wi-btn wi-btn2" onclick="woSent(\''+o.id+'\',false)">No, back to To place</button>':'<span class="wo-sub">Waiting for Sam to confirm it went out.</span>')+'</div>';
+    if(o.unconfirmed)p+=woLinesHTML(o,false)+'<div class="wo-ask">Did this go out to '+esc(o.rep||o.vendor)+'?</div><div class="wo-act">'+(woCanSend()?'<button class="wi-btn" onclick="woSent(\''+jq(o.id)+'\',true)">Yes, it went out</button><button class="wi-btn wi-btn2" onclick="woSent(\''+jq(o.id)+'\',false)">No, back to To place</button>':'<span class="wo-sub">Waiting for Sam to confirm it went out.</span>')+'</div>';
     else if(WO.chk&&WO.chk.id===o.id)p+=woChkHTML(o);
-    else p+=woLinesHTML(o,false)+'<div class="wo-act"><button class="wi-btn" onclick="woChkAll(\''+o.id+'\')">'+(WO.armAll===o.id?'Tap again: all received':'All received')+'</button><button class="wi-btn wi-btn2" onclick="woChkOpen(\''+o.id+'\')">Something’s off</button></div>';
+    else p+=woLinesHTML(o,false)+'<div class="wo-act"><button class="wi-btn" onclick="woChkAll(\''+jq(o.id)+'\')">'+(WO.armAll===o.id?'Tap again: all received':'All received')+'</button><button class="wi-btn wi-btn2" onclick="woChkOpen(\''+jq(o.id)+'\')">Something’s off</button></div>';
     p+='</div>'; }); }
   if(issues.length){
     p+='<div class="wo-sec">Delivery problems</div>';
@@ -6953,7 +7061,7 @@ function woRender(){
       p+='<div class="wo-o wo-issue">'+woHead(o,'Checked in by '+esc((o.confirm||{}).by||''))+'<div class="wo-lines">'
         +(o.exceptions||[]).filter(function(e){return !e.resolved;}).map(function(e){
           return '<div class="wo-line"><span class="wo-q wo-q-x">'+esc(e.issue==='short'?'short '+e.owed:(e.issue==='missing'?'missing':'wrong'))+'</span><span class="wo-n">'+esc(woWine(e.key).name||e.key)+(e.note?'<span class="wo-why">'+esc(e.note)+'</span>':'')+'</span>'
-            +'<span class="wo-step"><button onclick="woResolve(\''+o.id+'\',\''+e.key+'\',true)">It came</button><button onclick="woResolve(\''+o.id+'\',\''+e.key+'\',false)">Drop it</button></span></div>'; }).join('')+'</div>'
+            +'<span class="wo-step"><button onclick="woResolve(\''+jq(o.id)+'\',\''+jq(e.key)+'\',true)">It came</button><button onclick="woResolve(\''+jq(o.id)+'\',\''+jq(e.key)+'\',false)">Drop it</button></span></div>'; }).join('')+'</div>'
         +(woCanSend()?'<div class="wo-txt"><span>'+esc(woToLabel(o))+'</span>'+esc(t)+'</div><div class="wo-act"><a class="wi-btn" href="'+esc(woHref(o,t))+'">'+(woEmail(o)?'Email ':'Text ')+esc(o.rep||'')+'</a></div>':'<p class="wo-sub">This stays here for Sam until it’s sorted.</p>')+'</div>'; });
   }
   const pend=p?'<div class="wo-card wo-pend"><div class="wo-title">Waiting on</div>'+p+'</div>':'';
@@ -6972,9 +7080,9 @@ function woRender(){
     if(woBelowMin(o))h+='<div class="wo-warn">Under '+esc(o.rep||o.vendor)+'’s minimum ('+esc(woMinText(o))+').'+(o.hold&&!o.manual&&!o.orig?' Nothing runs out if it waits a week.':'')+'</div>';
     h+=(o.est_total?'<div class="wo-sub">About $'+Math.round(o.est_total)+(o.cost_known===false?', some costs missing':'')+(v.orderPref?' · '+esc(v.orderPref):'')+'</div>':(v.orderPref?'<div class="wo-sub">'+esc(v.orderPref)+'</div>':''))
       +'<details class="wo-txtd"><summary>'+esc(woToLabel(o))+'</summary><div class="wo-txt">'+esc(txt)+'</div></details>'
-      +'<div class="wo-act">'+(woCanSend()?'<a class="wi-btn wo-send" href="'+esc(woHref(o,txt))+'" onclick="event.preventDefault();woSend(\''+o.id+'\')">'+(woEmail(o)?'Send email':'Send text')+'</a><button class="wi-btn wi-btn2" onclick="woBldEdit(\''+o.id+'\')">Edit or add wine</button>':'<span class="wo-sub">Waiting for Sam to send.</span>')
-      +(woCanSend()?woOtherWay(o):'')+'<button class="ann-dismiss" onclick="woChkOpen(\''+o.id+'\')">Already delivered</button>'
-      +(woCanSend()?'<button class="ann-dismiss" onclick="woSkip(\''+o.id+'\')">'+(WO.armSkip===o.id?'Tap again to skip this week':'Skip this week')+'</button>':'')+'</div></div>'; });
+      +'<div class="wo-act">'+(woCanSend()?'<a class="wi-btn wo-send" href="'+esc(woHref(o,txt))+'" onclick="event.preventDefault();woSend(\''+jq(o.id)+'\')">'+(woEmail(o)?'Send email':'Send text')+'</a><button class="wi-btn wi-btn2" onclick="woBldEdit(\''+jq(o.id)+'\')">Edit or add wine</button>':'<span class="wo-sub">Waiting for Sam to send.</span>')
+      +(woCanSend()?woOtherWay(o):'')+'<button class="ann-dismiss" onclick="woChkOpen(\''+jq(o.id)+'\')">Already delivered</button>'
+      +(woCanSend()?'<button class="ann-dismiss" onclick="woSkip(\''+jq(o.id)+'\')">'+(WO.armSkip===o.id?'Tap again to skip this week':'Skip this week')+'</button>':'')+'</div></div>'; });
   if(!placed.length)h+='<p class="wo-empty">Nothing on order right now.</p>';
   if(hist.length){
     h+='<details class="wo-hist"><summary>Last 8 weeks ('+hist.length+')</summary>';
@@ -7036,7 +7144,7 @@ function wrHTML(){
   const due=wrList(); if(!due.length)return '';
   const why={count:'after a count',delivery:'after a delivery',adjusted:'after an adjustment'};
   let h='<div class="wo-card wr-card"><div class="wo-title">Update Revel</div><p class="wo-sub">Set these counts on the bottle buttons in Revel, then tap Done. If any sold tonight, take those off first.</p><div class="wo-lines">';
-  due.forEach(function(d){ h+='<div class="wo-line"><span class="wo-q wr-n">set to '+d.n+'</span><span class="wo-n">'+esc(d.name)+'<span class="wo-why">'+esc(why[d.why]||'')+'</span></span><span class="wo-step"><button onclick="wrDone([\''+d.key+'\'])">Done</button></span></div>'; });
+  due.forEach(function(d){ h+='<div class="wo-line"><span class="wo-q wr-n">set to '+d.n+'</span><span class="wo-n">'+esc(d.name)+'<span class="wo-why">'+esc(why[d.why]||'')+'</span></span><span class="wo-step"><button onclick="wrDone([\''+jq(d.key)+'\'])">Done</button></span></div>'; });
   h+='</div>'+(due.length>1?'<div class="wo-act"><button class="wi-btn wi-btn2" onclick="wrAll()">'+(WR.arm?'Tap again: all '+due.length+' set':'All set')+'</button></div>':'')+'</div>';
   return h;
 }
@@ -7053,7 +7161,7 @@ const WEB_CFG={apiKey:"AIzaSyCLy6F9DQCUb9jc3AC-VWlSvgAlnQFUMIM",authDomain:"sanf
 let WEB={data:null,at:0,loading:false,err:false};
 function webApp(){
   let app=(firebase.apps||[]).find(a=>a.name==='websites');
-  if(!app){ app=firebase.initializeApp(WEB_CFG,'websites');
+  if(!app){ app=sfStart(WEB_CFG,'websites');
     /* 2026-11-08: sanfermo-websites has no App Check; public-read rules cover this. */ }
   return app;
 }
@@ -7124,7 +7232,7 @@ function renderFrontDesk(keepSearch){
       });
       h+=`</div>`;
     }
-    h+=`<div class="fd-actions"><button onclick="fdShowForm('${e.id}')">Edit</button><button class="fd-del" onclick="fdDelete('${e.id}','${esc(e.name).replace(/'/g,"\\'")}')">Delete</button></div></div>`;
+    h+=`<div class="fd-actions"><button onclick="fdShowForm('${jq(e.id)}')">Edit</button><button class="fd-del" onclick="fdDelete('${jq(e.id)}','${jq(e.name)}')">Delete</button></div></div>`;
   });
   $('fdBody').innerHTML=h;
   if(keepSearch&&$('fd-search')){const s=$('fd-search');s.focus();s.setSelectionRange(s.value.length,s.value.length);}
@@ -7139,6 +7247,7 @@ function fdReveal(el){
 function fdShowForm(editId){
   fdEditId=editId||null;
   const e=editId?FDDATA[editId]:null;
+  if(editId&&!e){ fdEditId=null; alert('That entry could not be found. Reload the page and try again. Nothing was changed.'); return; }
   const items=e&&e.items?e.items:[{label:'',value:''}];
   let h=`<div class="fd-form" id="fdForm">
     <label>Category</label><select id="fd-cat">${FD_CATS.map(c=>`<option${e&&e.cat===c?' selected':''}>${c}</option>`).join('')}</select>
@@ -7284,7 +7393,7 @@ function weekTableHTML(w,today){
   if(w.label){const sc=schedEventScope(w.label);h+=`<span class="sched-banner">${esc(w.label)}${sc.span?` · ${sc.span}`:''}</span>`;}
   if(w.notes&&w.notes.length)h+=w.notes.map(n=>{const sc=schedEventScope(n);return `<span class="sched-banner sched-event">${esc(n)}${sc.span?` · ${sc.span}`:''}</span>`;}).join('');
   h+=`<table class="sched-table"><thead><tr><th></th>`;
-  w.dates.forEach((d,i)=>h+=`<th class="sched-dayhead ${d===today?'today':''}" onclick="schedDayPopup('${d}')" title="Staff on ${DOW[i]} ${d.split('-')[2].replace(/^0/,'')}">${DOW[i]}<span class="dnum">${d.split('-')[2].replace(/^0/,'')}</span></th>`);
+  w.dates.forEach((d,i)=>h+=`<th class="sched-dayhead ${d===today?'today':''}" onclick="schedDayPopup('${jq(d)}')" title="Staff on ${DOW[i]} ${d.split('-')[2].replace(/^0/,'')}">${DOW[i]}<span class="dnum">${d.split('-')[2].replace(/^0/,'')}</span></th>`);
   h+=`</tr></thead><tbody>`;
   w.rows.forEach(r=>{const mine=MYN.indexOf(String(r.name).trim().toLowerCase())>=0;
     h+=`<tr class="${mine?'me':''}"><td class="nm">${esc(schedDisp(r.name))}</td>`;
@@ -7296,19 +7405,19 @@ function weekTableHTML(w,today){
     (w.dates||[]).forEach((d0,i)=>{
       const cell=cov[i]||'';
       /* coverage NOTE (e.g. "1 call off"): information, never claimable */
-      const d=w.dates[i]; let inner=String(covN[i]||'').trim()?`<button class="cov-note" onclick="coOpen('${schedState.side}','${d}')">${esc(covN[i])}<small>tap</small></button>`:'';
+      const d=w.dates[i]; let inner=String(covN[i]||'').trim()?`<button class="cov-note" onclick="coOpen('${jq(schedState.side)}','${jq(d)}')">${esc(covN[i])}<small>tap</small></button>`:'';
       const labs=String(cell||'').split(',').map(x=>x.trim()).filter(Boolean);
       labs.forEach((lab,j)=>{
         const k=claimKey(schedState.side,d,'cv-'+lab+'-'+j), c=CLAIMS[k], osT=c?null:cvSlotOsTaker(schedState.side,d,labs,j);
         if(osT){ inner+=`<span class="${osT.status==='confirmed'?'ro-claimed':'ro-claim-pend'}">${esc(lab)}<small>${osT.status==='confirmed'?'✓ ':''}${esc(String(osT.by).split(' ')[0])} · via Shifts needed</small></span>`; return; }
         if(c){
           const nm=esc(String(c.claimedBy).split(' ')[0]);
-          if(!claimPending(c)) inner+=`<span class="ro-claimed" onclick="unclaimByKey('${k}')">${esc(lab)}<small>✓ ${nm}</small></span>`;
-          else if(isAdmin()) inner+=`<span class="ro-claim-pend">${esc(lab)}<small>${nm} · claimed</small><span class="rcp-actions"><button class="rcp-ok" onclick="approveClaim('${k}')">Confirm</button><button class="rcp-x" onclick="unclaimByKey('${k}')">✕</button></span></span>`;
-          else inner+=`<span class="ro-claim-pend" onclick="unclaimByKey('${k}')">${esc(lab)}<small>${nm} · awaiting Sam</small></span>`;
+          if(!claimPending(c)) inner+=`<span class="ro-claimed" onclick="unclaimByKey('${jq(k)}')">${esc(lab)}<small>✓ ${nm}</small></span>`;
+          else if(isAdmin()) inner+=`<span class="ro-claim-pend">${esc(lab)}<small>${nm} · claimed</small><span class="rcp-actions"><button class="rcp-ok" onclick="approveClaim('${jq(k)}')">Confirm</button><button class="rcp-x" onclick="unclaimByKey('${jq(k)}')">✕</button></span></span>`;
+          else inner+=`<span class="ro-claim-pend" onclick="unclaimByKey('${jq(k)}')">${esc(lab)}<small>${nm} · awaiting Sam</small></span>`;
         }
         else if(!isAdmin()&&!osAllowedMe(schedState.side,lab)) inner+=`<span class="ro-claim-pend">${esc(lab)}<small>${esc(osOnlyRule(schedState.side,lab).label)} only</small></span>`;
-        else inner+=`<button class="ro-claim" onclick="claimShiftCv('${schedState.side}','${d}','${jq(lab)}',${j})">${esc(lab)}<small>claim</small></button>`;
+        else inner+=`<button class="ro-claim" onclick="claimShiftCv('${jq(schedState.side)}','${jq(d)}','${jq(lab)}',${j})">${esc(lab)}<small>claim</small></button>`;
       });
       h+=`<td class="${d===today?'today':''}">${inner||'<span class="shift off">·</span>'}</td>`;
     });
@@ -7347,8 +7456,8 @@ function renderSchedClaims(){
   list.forEach(function(c){ const past=(c.date&&c.date<today);
     h+='<div class="claim-row'+(past?' past':'')+'"><div class="claim-main"><span class="claim-who">'+esc(String(c.claimedBy||'—'))+'</span>'+
        '<span class="claim-meta">'+esc(fmtShort(c.date))+' · '+esc(String(c.side||'').toUpperCase())+' · '+esc(String(c.shift||''))+(past?' · <b>past date</b>':'')+'</span></div>'+
-       '<div class="claim-actions"><button class="claim-ok" onclick="approveClaim(\''+c.key+'\')">Approve</button>'+
-       '<button class="claim-rel" onclick="unclaimByKey(\''+c.key+'\')">Release</button></div></div>';
+       '<div class="claim-actions"><button class="claim-ok" onclick="approveClaim(\''+jq(c.key)+'\')">Approve</button>'+
+       '<button class="claim-rel" onclick="unclaimByKey(\''+jq(c.key)+'\')">Release</button></div></div>';
   });
   el.innerHTML=h+'</div>';
 }
@@ -7608,10 +7717,10 @@ function mineOpenHTML(o,today,multi){
   }else if(c){
     const nm=esc(String(c.claimedBy).split(' ')[0]);
     right=claimPending(c)
-      ?'<span class="ro-claim-pend" onclick="unclaimByKey(\''+o.key+'\')">'+esc(o.label)+'<small>'+nm+' · claimed</small></span>'
-      :'<span class="ro-claimed" onclick="unclaimByKey(\''+o.key+'\')">'+esc(o.label)+'<small>✓ '+nm+'</small></span>';
+      ?'<span class="ro-claim-pend" onclick="unclaimByKey(\''+jq(o.key)+'\')">'+esc(o.label)+'<small>'+nm+' · claimed</small></span>'
+      :'<span class="ro-claimed" onclick="unclaimByKey(\''+jq(o.key)+'\')">'+esc(o.label)+'<small>✓ '+nm+'</small></span>';
   }else{
-    right='<button class="ro-claim" onclick="claimShiftCv(\''+o.side+'\',\''+o.iso+'\',\''+jq(o.label)+'\','+o.slot+')">'+esc(o.label)+'<small>claim</small></button>';
+    right='<button class="ro-claim" onclick="claimShiftCv(\''+jq(o.side)+'\',\''+jq(o.iso)+'\',\''+jq(o.label)+'\','+o.slot+')">'+esc(o.label)+'<small>claim</small></button>';
   }
   return '<div class="mine-openrow'+(o.iso===today?' today':'')+'">'+mineWhenHTML(o.iso)+
     '<div class="mine-what">'+right+(multi?'<span class="mine-sidetag">'+esc(o.side)+'</span>':'')+'</div></div>';
@@ -7649,7 +7758,7 @@ function mineCellHTML(iso,dayMap,openMap,today,dnum){
   let inner='<span class="mb-num">'+dnum+'</span>';
   if(ent)inner+='<span class="mb-ab '+shiftClass(ent.shift)+'">'+esc(mineAbbr(ent.shift))+'</span>';
   else if(op)inner+='<span class="mb-ab mb-openlab">open</span>';
-  return '<div class="'+cls.join(' ')+'" onclick="schedDayPopup(\''+iso+'\')">'+inner+'</div>';
+  return '<div class="'+cls.join(' ')+'" onclick="schedDayPopup(\''+jq(iso)+'\')">'+inner+'</div>';
 }
 function mineDowHTML(){return '<div class="mb-dow">'+DOW.map(d=>'<span>'+d.charAt(0)+'</span>').join('')+'</div>';}
 /* Seven columns, Mon to Sun, every day of the week whether you are on it or not. */
@@ -7889,9 +7998,9 @@ function alertLineHTML(a){
     return '<div class="al-item"><div class="al-meta">'+esc(String(a.by).split(' ')[0])+
       ' · on your '+esc(reqDates(a.req))+' request</div>'+
       '<div class="al-text">'+esc(a.text)+'</div>'+
-      '<div class="al-reply"><input id="alert-reply-'+esc(a.reqId)+'" placeholder="Write back…" '+
-      'onkeydown="if(event.key===\'Enter\')alertReply(\''+esc(a.reqId)+'\')">'+
-      '<button onclick="alertReply(\''+esc(a.reqId)+'\')">Send</button></div></div>';
+      '<div class="al-reply"><input id="alert-reply-'+sfKeep(a.reqId)+'" placeholder="Write back…" '+
+      'onkeydown="if(event.key===\'Enter\')alertReply(\''+jq(a.reqId)+'\')">'+
+      '<button onclick="alertReply(\''+jq(a.reqId)+'\')">Send</button></div></div>';
   }
   if(a.kind==='answer'){
     const A=ANNOUNCES.find(function(x){return x.id===a.annId;});
@@ -8063,17 +8172,17 @@ function reqCardHTML(r){
   var canRm=(isAdmin()||r.name===currentUserName())&&!reqLocked(r);
   var h=`<div class="req-card"><div class="req-top"><div><div class="req-who serif">${esc(r.name)}</div><div class="req-dates">${esc(reqDates(r))}</div>${r.createdAt?`<div class="req-when">Requested ${esc(reqStamp(r.createdAt))}</div>`:''}`;
   if(r.reason)h+=`<div class="req-reason serif">"${esc(r.reason)}"</div>`;
-  h+=`</div><div style="display:flex;align-items:center;gap:6px;"><span class="req-status ${sc}">${esc(r.status)}</span>${canRm?`<span class="req-x" onclick="rmTimeoff('${esc(r.id)}')">✕</span>`:''}</div></div>`;
+  h+=`</div><div style="display:flex;align-items:center;gap:6px;"><span class="req-status ${sc}">${esc(r.status)}</span>${canRm?`<span class="req-x" onclick="rmTimeoff('${jq(r.id)}')">✕</span>`:''}</div></div>`;
   if(r.status!=='pending'&&r.decidedBy)h+=`<div class="req-decided">${r.status==='approved'?'Approved':'Denied'} by ${esc(r.decidedBy)}</div>`;
   if(isAdmin()&&!DEMO)h+=acReqLinkHTML(r);
   if(r.status==='pending'){
-    if(isAdmin())h+=`<div class="req-mgr"><button class="btn-approve" onclick="acApproveClick('${esc(r.id)}')">Approve</button><button class="btn-deny" onclick="decideTimeoff('${esc(r.id)}','denied')">Deny</button></div>`;
+    if(isAdmin())h+=`<div class="req-mgr"><button class="btn-approve" onclick="acApproveClick('${jq(r.id)}')">Approve</button><button class="btn-deny" onclick="decideTimeoff('${jq(r.id)}','denied')">Deny</button></div>`;
     else h+=`<div class="req-mgrhint">Awaiting Sam's approval.</div>`;
   }
   h+=`<div class="req-thread"><div class="thread-label">Notes</div>`;
   var cmts=r.comments||[];
   h+= cmts.length? cmts.map(function(c){return `<div class="cmt"><b>${esc(c.by)}</b> ${esc(c.text)}<span class="when">${esc(fmtShort(new Date(c.at).toISOString().slice(0,10)))}</span></div>`;}).join('') : `<div class="cmt-none">No notes yet — offer to cover or leave a heads-up.</div>`;
-  h+=`<div class="cmt-row"><input id="toc-${esc(r.id)}" placeholder="Add a note… (e.g. I can cover Saturday)" onkeydown="if(event.key==='Enter')addToComment('${esc(r.id)}')"><button onclick="addToComment('${esc(r.id)}')">Post</button></div>`;
+  h+=`<div class="cmt-row"><input id="toc-${sfKeep(r.id)}" placeholder="Add a note… (e.g. I can cover Saturday)" onkeydown="if(event.key==='Enter')addToComment('${jq(r.id)}')"><button onclick="addToComment('${jq(r.id)}')">Post</button></div>`;
   return h+`</div></div>`;
 }
 /* REQUEST PARSER (2026-09-18) — reads a time-off request note the way staff already write
@@ -8349,7 +8458,7 @@ function acPeopleOptions(sel,allowNone,side){
   if(sel&&!all.some(function(p){return p.name===sel;})&&PROFILES[sel])all.push(PROFILES[sel]);
   all.sort(function(a,b){ const as=a.area===side?0:1, bs=b.area===side?0:1; return as-bs||a.name.localeCompare(b.name); });
   let h=allowNone?'<option value="">'+allowNone+'</option>':(sel?'':'<option value="">Pick someone</option>');
-  all.forEach(function(p){ h+='<option value="'+esc(p.name)+'"'+(p.name===sel?' selected':'')+'>'+esc(p.name)+(p.area!==side?' ('+String(p.area).toUpperCase()+')':'')+'</option>'; });
+  all.forEach(function(p){ h+='<option value="'+sfKeep(p.name)+'"'+(p.name===sel?' selected':'')+'>'+esc(p.name)+(p.area!==side?' ('+String(p.area).toUpperCase()+')':'')+'</option>'; });
   return h; }
 function acRender(){
   const s=acState; if(!s)return; let m=$('acModal');
@@ -8360,7 +8469,7 @@ function acRender(){
   if(AC_PREVIEW)h+='<div class="ac-preview">Preview on this computer. Nothing here is saved.</div>';
   if(s.saved){ const sum=acSummary(s.saved.extra.effects);
     h+='<div class="ac-saved"><div class="ac-saved-h">This is what Approve would record</div>'+(sum.length?sum.map(function(x){return '<div class="ac-check">'+esc(x)+'</div>';}).join(''):'<div class="ac-check">Approved, with no schedule changes.</div>')+'<details><summary class="ac-mute" style="font-size:11.5px;cursor:pointer;margin-top:6px">Raw record</summary><pre>'+esc(JSON.stringify(s.saved,null,1))+'</pre></details></div><div class="to-submit"><button class="to-cancel" onclick="acState.saved=null;acRender()">Back to the card</button><button class="to-go" onclick="acClose()">Done</button></div></div>'; m.innerHTML=h; m.style.display='flex'; return; }
-  h+='<div class="ac-types">'+[['timeoff','Time off'],['cover','Cover'],['swap','Swap']].map(function(t){return '<button class="ac-type'+(s.type===t[0]?' on':'')+'" onclick="acSetType(\''+t[0]+'\')">'+t[1]+'</button>';}).join('')+'</div>';
+  h+='<div class="ac-types">'+[['timeoff','Time off'],['cover','Cover'],['swap','Swap']].map(function(t){return '<button class="ac-type'+(s.type===t[0]?' on':'')+'" onclick="acSetType(\''+jq(t[0])+'\')">'+t[1]+'</button>';}).join('')+'</div>';
   if(p.notes&&p.notes.length&&s.mode!=='edit')h+='<div class="ac-read">'+p.notes.map(function(n){return '<div>'+esc(n.charAt(0).toUpperCase()+n.slice(1))+'.</div>';}).join('')+'</div>';
   const softDate=(p.soft||[]).indexOf('date')>=0&&s.mode!=='edit', softPartner=(p.soft||[]).indexOf('partner')>=0&&s.mode!=='edit';
   s.legs.forEach(function(l,i){ const info=acLegInfo(l,s.type), off=(s.type==='timeoff');
@@ -8385,10 +8494,10 @@ function acRender(){
 }
 
 function acReqLinkHTML(r){
-  if(r.status!=='approved')return AC_PREVIEW?'<div class="req-mgrhint"><a onclick="acOpen(\''+esc(r.id)+'\',\'approve\')">Preview the approval card</a></div>':'';
+  if(r.status!=='approved')return AC_PREVIEW?'<div class="req-mgrhint"><a onclick="acOpen(\''+jq(r.id)+'\',\'approve\')">Preview the approval card</a></div>':'';
   const n=Array.isArray(r.effects)?r.effects.filter(function(e){return e.kind!=='open';}).length:0;
   const cf=(SCHED_FX.conflicts||{})[r.id]||[];
-  return (cf.length?'<div class="req-mgrhint" style="color:var(--rust)">Not shown on the schedule: '+esc(cf.join('; '))+'</div>':'')+'<div class="req-mgrhint">'+(n?('Schedule changes recorded: '+n+'. '):'')+'<a onclick="acOpen(\''+esc(r.id)+'\',\'edit\')">'+(n?'Edit':'Add schedule changes')+'</a></div>';
+  return (cf.length?'<div class="req-mgrhint" style="color:var(--rust)">Not shown on the schedule: '+esc(cf.join('; '))+'</div>':'')+'<div class="req-mgrhint">'+(n?('Schedule changes recorded: '+n+'. '):'')+'<a onclick="acOpen(\''+jq(r.id)+'\',\'edit\')">'+(n?'Edit':'Add schedule changes')+'</a></div>';
 }
 /* When a request was submitted — shown on every request so overlapping asks for the same
    dates resolve first-come. */
@@ -8403,7 +8512,7 @@ let toAwaitOpen=false;
 function toAwaitToggle(){ toAwaitOpen=!toAwaitOpen; renderTimeoff(); }
 function awaitingHTML(aw){
   let h='<div class="to-awaiting'+(toAwaitOpen?'':' folded')+'"><div class="to-await-head" onclick="toAwaitToggle()"><span>Approved — apply when you build the schedule ('+aw.length+')</span><span class="to-await-chev">▼</span></div><div class="to-await-body">';
-  aw.forEach(function(r){ h+='<div class="to-await-row"><div><span class="to-await-name">'+esc(r.name)+'</span> <span class="to-await-dates">'+esc(reqDates(r))+'</span>'+(r.createdAt?'<div class="to-await-when">requested '+esc(reqStamp(r.createdAt))+'</div>':'')+(r.reason?'<div class="to-await-reason">"'+esc(r.reason)+'"</div>':'')+'</div>'+(isAdmin()?'<span class="req-x" onclick="rmTimeoff(\''+esc(r.id)+'\')">✕</span>':'')+'</div>'; });
+  aw.forEach(function(r){ h+='<div class="to-await-row"><div><span class="to-await-name">'+esc(r.name)+'</span> <span class="to-await-dates">'+esc(reqDates(r))+'</span>'+(r.createdAt?'<div class="to-await-when">requested '+esc(reqStamp(r.createdAt))+'</div>':'')+(r.reason?'<div class="to-await-reason">"'+esc(r.reason)+'"</div>':'')+'</div>'+(isAdmin()?'<span class="req-x" onclick="rmTimeoff(\''+jq(r.id)+'\')">✕</span>':'')+'</div>'; });
   h+='<div class="to-await-note">Past your built schedule ('+esc(fmtShort(schedHorizon()))+'). These stay here until you build that far, then drop off on their own.</div></div></div>';
   return h;
 }
@@ -8433,9 +8542,9 @@ let toOpenIds={};
 function toToggleLine(id){ toOpenIds[id]=!toOpenIds[id]; renderTimeoff(); }
 function reqCardOrLineHTML(r){
   if(r.status==='pending')return reqCardHTML(r);
-  if(toOpenIds[r.id])return '<div class="req-fold" onclick="toToggleLine(\''+esc(r.id)+'\')">▾ Fold</div>'+reqCardHTML(r);
+  if(toOpenIds[r.id])return '<div class="req-fold" onclick="toToggleLine(\''+jq(r.id)+'\')">▾ Fold</div>'+reqCardHTML(r);
   const n=(r.comments||[]).length, sc=r.status==='approved'?'rs-approved':(r.status==='denied'?'rs-denied':'rs-pending');
-  return '<button class="req-line" onclick="toToggleLine(\''+esc(r.id)+'\')"><span class="req-line-who serif">'+esc(r.name)+'</span>'+
+  return '<button class="req-line" onclick="toToggleLine(\''+jq(r.id)+'\')"><span class="req-line-who serif">'+esc(r.name)+'</span>'+
     '<span class="req-line-d">'+esc(reqDates(r))+'</span>'+(n?'<span class="req-line-n">'+n+' note'+(n>1?'s':'')+'</span>':'')+
     '<span class="req-status '+sc+'">'+esc(r.status)+'</span></button>';
 }
@@ -8541,7 +8650,7 @@ function floorMapSVG(){
 function fpLegendHTML(){
   const sec=SF.seating&&SF.seating.sections; if(!sec||!sec.order)return '';
   let h='<div class="fp-legend">'+sec.order.map(function(n){
-    return '<button class="fp-chip'+(fpSec===n?' on':'')+'" style="--c:'+secColor(n)+'" onclick="fpPick(\''+esc(n)+'\')"><span class="fp-dot"></span>'+esc(n)+'</button>';
+    return '<button class="fp-chip'+(fpSec===n?' on':'')+'" style="--c:'+secColor(n)+'" onclick="fpPick(\''+jq(n)+'\')"><span class="fp-dot"></span>'+esc(n)+'</button>';
   }).join('');
   if(fpSec)h+='<button class="fp-chip fp-all" onclick="fpPick(\'\')">Show all</button>';
   return h+'</div>';
@@ -8575,7 +8684,7 @@ function renderDuties(){const D=SF.service.duties;
   const list=D[dutyTab],state=getDute();
   let h=`<div style="display:flex;justify-content:flex-end;margin-bottom:8px;"><button class="reset-btn" onclick="resetDuties()">Reset day</button></div>`;
   list.forEach((d,i)=>{const id=dutyTab+'-'+i,done=state[id];
-    h+=`<div class="duty-item ${done?'done':''}"><div class="duty-main" onclick="toggleDuty('${id}')"><span class="duty-check">${done?'✓':''}</span><span class="duty-task serif">${esc(d.task)}</span></div>`;
+    h+=`<div class="duty-item ${done?'done':''}"><div class="duty-main" onclick="toggleDuty('${jq(id)}')"><span class="duty-check">${done?'✓':''}</span><span class="duty-task serif">${esc(d.task)}</span></div>`;
     if(d.sub&&d.sub.length)h+=`<ul class="duty-sub">${d.sub.map(s=>`<li class="${/poison/i.test(s)?'poison':''}">${esc(s)}</li>`).join('')}</ul>`;
     h+=`</div>`;});
   $('dutyBody').innerHTML=h;
@@ -8611,14 +8720,14 @@ function recSync(){
 function recRow(id,r){
   const v=!!r.void, keep=recKeepUntil(r);
   let dates=r.kind==='shellfish'?('First served '+recShort(r.first)+(r.last?' · last '+recShort(r.last):' · bag open')):('Received '+recShort(r.received));
-  let h='<div class="rec-row'+(v?' void':'')+'"><button class="rec-thumb" onclick="recView(\''+id+'\')">'+(r.thumb?'<img src="'+r.thumb+'" alt="">':'📄')+'</button><div class="rec-main">'
+  let h='<div class="rec-row'+(v?' void':'')+'"><button class="rec-thumb" onclick="recView(\''+jq(id)+'\')">'+(pic(r.thumb)?'<img src="'+pic(r.thumb)+'" alt="">':'📄')+'</button><div class="rec-main">'
     +'<div class="comp-name">'+esc(r.item||(r.kind==='shellfish'?'Shellfish tag':'Wild mushrooms'))+(r.vendor?' <span class="comp-role">· '+esc(r.vendor)+'</span>':'')+'</div>'
     +'<div class="rec-dates">'+esc(dates)+'</div>'
     +'<div class="comp-role">Logged by '+esc(String(r.by||'?').split(' ')[0])+(r.closedBy?' · emptied by '+esc(String(r.closedBy).split(' ')[0]):'')+(keep&&!v?' · keep until '+esc(recShort(keep)):'')+'</div>'
     +(v?'<div class="rec-voidnote">Voided by '+esc(String(r.void.by||'?').split(' ')[0])+': '+esc(r.void.why||'')+'</div>':'')
     +'</div><div class="rec-act">';
-  if(!v&&r.kind==='shellfish'&&!r.last)h+='<button class="cu-btn ok" onclick="recCloseOpen(\''+id+'\')">Bag empty</button>';
-  if(!v&&isMgr())h+='<button class="cu-btn x" onclick="recVoidOpen(\''+id+'\')">Void</button>';
+  if(!v&&r.kind==='shellfish'&&!r.last)h+='<button class="cu-btn ok" onclick="recCloseOpen(\''+jq(id)+'\')">Bag empty</button>';
+  if(!v&&isMgr())h+='<button class="cu-btn x" onclick="recVoidOpen(\''+jq(id)+'\')">Void</button>';
   return h+'</div></div>';
 }
 function recRender(){
@@ -8656,7 +8765,7 @@ function recFormOpen(kind){
    +'<label class="rec-photo" id="recPhotoLbl"><input type="file" accept="image/*" capture="environment" onchange="recPick(this)"><span id="recPhotoTxt">📷 Take photo</span></label><img id="recPrev" class="rec-prev" style="display:none" alt="">'
    +'<label class="rec-lab">'+(sh?'First served':'Received')+'<input type="date" id="recDate" value="'+t+'" max="'+t+'"></label>'
    +'<label class="rec-lab">'+(sh?'What (optional)':'Species')+'<input type="text" id="recItem" '+(sh?'placeholder="e.g. Manila clams"':'list="recSpecies" placeholder="e.g. Chanterelle"')+'></label>'
-   +(sh?'':'<datalist id="recSpecies">'+REC_SPECIES.map(function(s){return '<option value="'+esc(s)+'">';}).join('')+'</datalist>')
+   +(sh?'':'<datalist id="recSpecies">'+REC_SPECIES.map(function(s){return '<option value="'+sfKeep(s)+'">';}).join('')+'</datalist>')
    +'<label class="rec-lab">Vendor (optional)<input type="text" id="recVendor" value="'+(sh?'':'Foraged &amp; Found')+'"></label>'
    +'<div class="rec-msg" id="recMsg"></div>'
    +'<div class="crop-actions"><button class="crop-btn ghost" onclick="recModalClose()">Cancel</button><button class="crop-btn primary" id="recSave" onclick="recSave()">Save</button></div>';
@@ -8695,7 +8804,7 @@ function recSave(){
 function recCloseOpen(id){const r=REC[id];if(!r)return;const t=todayISO();
   recModal('<div class="comp-modal-head">Bag empty</div><p class="rec-help">'+esc(r.item||'Shellfish tag')+', first served '+esc(recShort(r.first))+'. The last served date can’t be changed after this.</p>'
    +'<label class="rec-lab">Last served<input type="date" id="recDate" value="'+t+'" min="'+esc(r.first)+'" max="'+t+'"></label><div class="rec-msg" id="recMsg"></div>'
-   +'<div class="crop-actions"><button class="crop-btn ghost" onclick="recModalClose()">Cancel</button><button class="crop-btn primary" id="recSave" onclick="recCloseSave(\''+id+'\')">Save</button></div>');}
+   +'<div class="crop-actions"><button class="crop-btn ghost" onclick="recModalClose()">Cancel</button><button class="crop-btn primary" id="recSave" onclick="recCloseSave(\''+jq(id)+'\')">Save</button></div>');}
 function recCloseSave(id){const r=REC[id],d=$('recDate').value,msg=$('recMsg');if(!r)return;
   if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||d<r.first||d>todayISO()){msg.textContent='Pick a date between '+recShort(r.first)+' and today.';return;}
   if(!fbReady||!fbDb||DEMO){msg.textContent='Not saved: no connection to the server.';return;}
@@ -8705,7 +8814,7 @@ function recCloseSave(id){const r=REC[id],d=$('recDate').value,msg=$('recMsg');i
 function recVoidOpen(id){const r=REC[id];if(!r||!isMgr())return;
   recModal('<div class="comp-modal-head">Void this record</div><p class="rec-help">It stays in the log, struck through, with your name and reason. Nothing is deleted. Log the right one separately.</p>'
    +'<label class="rec-lab">Reason<input type="text" id="recWhy" placeholder="e.g. wrong photo, logged twice"></label><div class="rec-msg" id="recMsg"></div>'
-   +'<div class="crop-actions"><button class="crop-btn ghost" onclick="recModalClose()">Cancel</button><button class="crop-btn primary" id="recSave" onclick="recVoidSave(\''+id+'\')">Void</button></div>');}
+   +'<div class="crop-actions"><button class="crop-btn ghost" onclick="recModalClose()">Cancel</button><button class="crop-btn primary" id="recSave" onclick="recVoidSave(\''+jq(id)+'\')">Void</button></div>');}
 function recVoidSave(id){const why=$('recWhy').value.trim(),msg=$('recMsg');if(why.length<3){msg.textContent='Say why.';return;}
   if(!fbReady||!fbDb||DEMO){msg.textContent='Not saved: no connection to the server.';return;}
   $('recSave').disabled=true;
@@ -8718,7 +8827,7 @@ function recView(id){const r=REC[id];if(!r)return;
   if(!fbReady||!fbDb){$('recFull').textContent='No connection, so the full photo can’t load.';return;}
   const el=$('recFull');   // this photo goes in this viewer or nowhere
   fbDb.collection('recordImg').doc(id).get().then(function(s){if($('recFull')!==el)return;const d=s.exists?(s.data()||{}).data:null;
-    if(d){el.className='';el.innerHTML='<img class="comp-modal-img" src="'+d+'" alt="">';}else el.textContent='The full photo is missing for this record.';})
+    if(pic(d)){el.className='';el.innerHTML='<img class="comp-modal-img" src="'+pic(d)+'" alt="">';}else el.textContent=d?'A photo is saved for this record, but it can’t be shown.':'The full photo is missing for this record.';})
    .catch(function(){if($('recFull')===el)el.textContent='The photo didn’t load. Check the connection.';});}
 
 /* ===== COMPLIANCE CARD UPLOADS ============================================
@@ -8895,7 +9004,7 @@ function compLoadOcr(){
 function compGetImage(cred,name){
   const key=compKey(cred,name);
   if(!fbReady)return Promise.resolve((COMP_UP[key]||{}).img||null);
-  return fbDb.collection('complianceImg').doc(key).get().then(function(s){ return s.exists?((s.data()||{}).data||null):null; }).catch(function(){return null;});
+  return fbDb.collection('complianceImg').doc(key).get().then(function(s){ return s.exists?((s.data()||{}).data||null):null; }).catch(function(){return '';});
 }
 /* Pull the most likely EXPIRY date out of OCR text: prefer a date sitting just
    after an exp/valid keyword, otherwise the latest plausible date. Returns ISO. */
@@ -8926,7 +9035,7 @@ function compOcrFill(cred,name){
   const key=compKey(cred,name), note=function(t){const el=$('cu-ocr-'+key); if(el)el.textContent=t||'';};
   note('Reading card…');
   compGetImage(cred,name).then(function(url){
-    if(!url){note('No image — enter the date.');return;}
+    if(!url){note(url===''?'The image didn’t load. Check the connection, or enter the date.':'No image — enter the date.');return;}
     return compLoadOcr().then(function(T){ return T.recognize(url,'eng'); }).then(function(r){
       const iso=compParseExpiry((r&&r.data&&r.data.text)||'');
       const el=$('cu-date-'+key);
@@ -8966,15 +9075,16 @@ function compViewImage(cred,name){
   compShowModal('loading',name,cred);
   fbDb.collection('complianceImg').doc(key).get().then(function(s){
     compShowModal(s.exists?((s.data()||{}).data||null):null,name,cred);
-  }).catch(function(){ compShowModal(null,name,cred); });
+  }).catch(function(){ compShowModal('failed',name,cred); });
 }
 function compShowModal(dataUrl,name,cred){
   let m=$('compModal');
   if(!m){ m=document.createElement('div'); m.id='compModal'; m.className='comp-modal';
     m.onclick=function(e){ if(e.target===m)compCloseModal(); }; document.body.appendChild(m); }
   const body = dataUrl==='loading' ? '<p class="comp-modal-msg">Loading…</p>'
-    : dataUrl ? '<img class="comp-modal-img" src="'+dataUrl+'" alt="'+esc(cred)+' card">'
-    : '<p class="comp-modal-msg">Image not available.</p>';
+    : dataUrl==='failed' ? '<p class="comp-modal-msg">The image didn’t load. Check the connection and try again.</p>'
+    : pic(dataUrl) ? '<img class="comp-modal-img" src="'+pic(dataUrl)+'" alt="'+esc(cred)+' card">'
+    : '<p class="comp-modal-msg">'+(dataUrl?'An image is saved, but it can’t be shown.':'Image not available.')+'</p>';
   m.innerHTML='<div class="comp-modal-inner"><div class="comp-modal-head">'+esc(name)+' · '+esc(cred)+'</div>'+body+'<button class="comp-modal-x" onclick="compCloseModal()">Close</button></div>';
   m.style.display='flex';
 }
@@ -9012,18 +9122,18 @@ function crRender(list,sig){
     list.map(function(c){
       const when=c.at?new Date(c.at).toLocaleDateString('en-US',{month:'short',day:'numeric'}):'';
       return '<div class="cr-item"><div class="al-meta">'+esc(String(c.name).split(' ')[0])+' · '+esc(c.cred)+(when?' · uploaded '+esc(when):'')+'</div>'+
-        '<div class="cr-img" id="cr-img-'+esc(c.key)+'">Loading the card\u2026</div>'+
-        '<div class="cr-row"><span class="cu-datelab">Expires</span><input type="date" id="cr-date-'+esc(c.key)+'" value="'+esc(keep[c.key]!=null?keep[c.key]:c.expires)+'" aria-label="Expiry date on the card">'+
-        '<button class="cr-ok" onclick="crVerify(\''+esc(c.key)+'\')">Verify</button>'+
-        '<button class="cr-x" onclick="crRemove(\''+esc(c.key)+'\')">Wrong card, remove</button></div>'+
-        '<div class="ann-more" id="cr-msg-'+esc(c.key)+'"></div></div>';
+        '<div class="cr-img" id="cr-img-'+sfKeep(c.key)+'">Loading the card\u2026</div>'+
+        '<div class="cr-row"><span class="cu-datelab">Expires</span><input type="date" id="cr-date-'+sfKeep(c.key)+'" value="'+esc(keep[c.key]!=null?keep[c.key]:c.expires)+'" aria-label="Expiry date on the card">'+
+        '<button class="cr-ok" onclick="crVerify(\''+jq(c.key)+'\')">Verify</button>'+
+        '<button class="cr-x" onclick="crRemove(\''+jq(c.key)+'\')">Wrong card, remove</button></div>'+
+        '<div class="ann-more" id="cr-msg-'+sfKeep(c.key)+'"></div></div>';
     }).join('')+
     '<div class="al-lockmsg">Verify each card to close this.</div>'+
     '<button id="cr-later" class="al-later" style="display:'+(crOnline()?'none':'block')+'" onclick="crLater()">Not connected. Close for now</button></div>';
   m.style.display='flex';
   list.forEach(function(c){ compGetImage(c.cred,c.name).then(function(url){ const el=$('cr-img-'+c.key), u=COMP_UP[c.key]; if(!el||!u||(+u.uploadedAt||0)!==c.at)return;   // superseded upload: drop it
-    if(typeof url==='string'&&/^data:image\//.test(url)){ const img=document.createElement('img'); img.alt=c.cred+' card'; img.src=url; el.innerHTML=''; el.appendChild(img); }
-    else el.textContent='Couldn\u2019t load the photo. Open it from Compliance.'; }); });
+    if(pic(url)){ const img=document.createElement('img'); img.alt=c.cred+' card'; img.src=url; el.innerHTML=''; el.appendChild(img); }
+    else el.textContent=url?'An image is saved, but it can\u2019t be shown.':url===''?'Couldn\u2019t load the photo. Open it from Compliance.':'There is no photo on file for this card.'; }); });
   list.forEach(function(c){ const d=$('cr-date-'+c.key); if(d&&!d.value)crOcrFill(c); });   // CARDREVIEW-2026-12-14: read the date off the card
 }
 /* CARDREVIEW-2026-12-14 (Sam: "it never chose the date on the card"). The pop-up's date box
@@ -9080,10 +9190,10 @@ function compRowUploadsHTML(p,noMast){
     if(!up&&!canUp)return;
     let inner='<span class="cu-cred">'+cred+'</span>';
     if(up){
-      inner+='<button class="cu-btn" onclick="compViewImage(\''+cred+'\',\''+jq(p.name)+'\')">View card</button>';
+      inner+='<button class="cu-btn" onclick="compViewImage(\''+jq(cred)+'\',\''+jq(p.name)+'\')">View card</button>';
       if(compVerifyKey===key&&isMgr()){
         inner+='<span class="cu-datelab">Expiry</span><input type="date" class="cu-date" id="cu-date-'+key+'" value="'+esc(up.expires||'')+'">'+
-          '<button class="cu-btn ok" onclick="compConfirmVerify(\''+cred+'\',\''+jq(p.name)+'\')">Save</button>'+
+          '<button class="cu-btn ok" onclick="compConfirmVerify(\''+jq(cred)+'\',\''+jq(p.name)+'\')">Save</button>'+
           '<button class="cu-btn" onclick="compCancelVerify()">Cancel</button>'+
           '<span class="cu-ocr" id="cu-ocr-'+key+'"></span>';
       } else {
@@ -9093,13 +9203,13 @@ function compRowUploadsHTML(p,noMast){
           : '<span class="cu-stat pend">• pending review</span>';
         if(isMgr()&&up.status!=='onfile'){
           inner+= up.status==='verified'
-            ? '<button class="cu-btn" onclick="compStartVerify(\''+cred+'\',\''+jq(p.name)+'\')">'+(up.expires?'Exp '+esc(compNiceDate(up.expires)):'Set expiry')+'</button>'
-            : '<button class="cu-btn ok" onclick="compStartVerify(\''+cred+'\',\''+jq(p.name)+'\')">Verify</button>';
+            ? '<button class="cu-btn" onclick="compStartVerify(\''+jq(cred)+'\',\''+jq(p.name)+'\')">'+(up.expires?'Exp '+esc(compNiceDate(up.expires)):'Set expiry')+'</button>'
+            : '<button class="cu-btn ok" onclick="compStartVerify(\''+jq(cred)+'\',\''+jq(p.name)+'\')">Verify</button>';
         }
-        if(canUp)inner+='<button class="cu-btn" onclick="compPickFile(\''+cred+'\',\''+jq(p.name)+'\')">Replace</button><button class="cu-btn x" onclick="compRemove(\''+cred+'\',\''+jq(p.name)+'\')">Remove</button>';
+        if(canUp)inner+='<button class="cu-btn" onclick="compPickFile(\''+jq(cred)+'\',\''+jq(p.name)+'\')">Replace</button><button class="cu-btn x" onclick="compRemove(\''+jq(cred)+'\',\''+jq(p.name)+'\')">Remove</button>';
       }
     } else {
-      inner+='<button class="cu-btn" onclick="compPickFile(\''+cred+'\',\''+jq(p.name)+'\')">Upload photo</button>';
+      inner+='<button class="cu-btn" onclick="compPickFile(\''+jq(cred)+'\',\''+jq(p.name)+'\')">Upload photo</button>';
     }
     inner+='<span class="cu-msg" id="cu-msg-'+key+'"></span>';
     chunks.push('<div class="cu-item">'+inner+'</div>');
@@ -9309,7 +9419,7 @@ function compGaps(p,cards,onRoster){
 function compPersonHTML(name,role,cards,gaps){
   let h='<div class="comp-card cg-person"><div class="cg-head"><span class="comp-name">'+esc(name)+'</span> <span class="comp-role">'+esc(role||'')+'</span></div>';
   cards.forEach(function(c){ const exp=c.up.expires?' · exp '+compNiceDate(c.up.expires):'';
-    h+='<figure class="cg-card" onclick="compViewImage(\''+c.cred+'\',\''+jq(name)+'\')"><div class="cg-img" id="cg-'+c.key+'"><span class="cg-load">Loading…</span></div><figcaption>'+esc(c.label)+esc(exp)+'</figcaption></figure>'; });
+    h+='<figure class="cg-card" onclick="compViewImage(\''+jq(c.cred)+'\',\''+jq(name)+'\')"><div class="cg-img" id="cg-'+c.key+'"><span class="cg-load">Loading…</span></div><figcaption>'+esc(c.label)+esc(exp)+'</figcaption></figure>'; });
   gaps.forEach(function(t){ h+='<span class="cg-missing">'+esc(t)+'</span>'; });
   return h+'</div>';
 }
@@ -9318,7 +9428,7 @@ function compPersonHTML(name,role,cards,gaps){
 let compCredF='both';
 function compCredSet(v){ compCredF=v; renderCompliance(); }
 function compCredChipsHTML(){ if(!isMgr())return '';
-  return '<div class="cg-credf">'+[['both','Both'],['FWC','Food Worker'],['MAST','MAST']].map(function(a){ return '<button class="cg-credf-b'+(compCredF===a[0]?' on':'')+'" onclick="compCredSet(\''+a[0]+'\')">'+a[1]+'</button>'; }).join('')+'</div>'; }
+  return '<div class="cg-credf">'+[['both','Both'],['FWC','Food Worker'],['MAST','MAST']].map(function(a){ return '<button class="cg-credf-b'+(compCredF===a[0]?' on':'')+'" onclick="compCredSet(\''+jq(a[0])+'\')">'+a[1]+'</button>'; }).join('')+'</div>'; }
 function compGalleryHTML(mode){
   const ix=compRosterIndex(); let h='', people=[];
   const cf=(mode==='tonight'&&isMgr())?compCredF:'both';
@@ -9347,7 +9457,7 @@ function compGalleryHTML(mode){
 function compFillImages(){
   document.querySelectorAll('.cg-img[id^="cg-"]').forEach(function(el){
     const key=el.id.slice(3);
-    const put=function(d,msg){ const cur=document.getElementById('cg-'+key); if(cur)cur.innerHTML=d?'<img src="'+d+'" alt="">':'<span class="cg-load">'+msg+'</span>'; };
+    const put=function(d,msg){ const cur=document.getElementById('cg-'+key); if(cur)cur.innerHTML=pic(d)?'<img src="'+pic(d)+'" alt="">':'<span class="cg-load">'+(d?'Saved, but can’t be shown':msg||'Image not available')+'</span>'; };
     if(COMP_IMG[key]){ put(COMP_IMG[key]); return; }
     if(!fbReady||!fbDb){ const u=COMP_UP[key]; put(u&&u.img, 'Offline, image not loaded'); return; }
     fbDb.collection('complianceImg').doc(key).get().then(function(snap){ const d=snap.exists?((snap.data()||{}).data||null):null; if(d)COMP_IMG[key]=d; put(d,'Image not available'); })
@@ -9526,7 +9636,7 @@ function renderStdSignoffs(){
   let h='<div class="section-label">Sign-offs</div><p class="view-sub" style="margin:0 0 8px;">Who has signed or read each policy. Tap one to see the list.</p>';
   POLICIES.forEach(function(pol){
     const rows=policyRows(pol), all=rows.boh.concat(rows.foh), n=all.filter(function(r){return !!r.ack;}).length, rd=pol.kind==='read';
-    h+='<details class="comp-card" data-pol="'+esc(pol.id)+'" style="padding:12px 15px;"><summary style="cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:center;">'
+    h+='<details class="comp-card" data-pol="'+sfKeep(pol.id)+'" style="padding:12px 15px;"><summary style="cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:center;">'
       +'<span class="comp-name">'+esc(pol.title)+'</span><span class="pill '+(all.length&&n===all.length?'st-good':'st-warn')+'">'+n+' of '+all.length+(rd?' read':' signed')+'</span></summary>'
       +'<div class="comp-role" style="margin:6px 0 2px;">Effective '+esc(fmtShort(pol.dated))+(pol.revised?' · revised '+esc(fmtShort(pol.revised)):'')+'</div>';
     [['Back of House','boh'],['Front of House','foh']].forEach(function(lk){
@@ -9947,9 +10057,9 @@ function coRender(){ const s=coState; if(!s)return; let m=$('coModal');
   h+='<div class="ann-line">'+coWho(coHeads(note))+' '+(side==='foh'?'on the floor':'in the kitchen')+(coHeads(note)>1?' get':' gets')+' called off '+(iso===todayISO()?'tonight':'this night')+(note?' ('+esc(note)+')':'')+'. First to ask is first to go.</div>';
   if(past)h+='<div class="co-hint">This night has passed.</div>';
   else if(onList&&list[mine].sick)h+='<div class="co-you">You\'re marked out sick. Feel better.</div>';
-  else if(onList)h+='<div class="co-you">'+(dsApprEntry(iso,me.name)?'You have this night off ✓':'You\'re #'+(mine+1)+' in line.')+'</div>'+(dsApprEntry(iso,me.name)?'':'<button class="co-leave" onclick="coLeave(\''+iso+'\')">Take me off the list</button>');
+  else if(onList)h+='<div class="co-you">'+(dsApprEntry(iso,me.name)?'You have this night off ✓':'You\'re #'+(mine+1)+' in line.')+'</div>'+(dsApprEntry(iso,me.name)?'':'<button class="co-leave" onclick="coLeave(\''+jq(iso)+'\')">Take me off the list</button>');
   else if(!mySide)h+='<div class="co-hint">'+(isMgr()?'You approve the night off from Day at a Glance on the day.':'This one is for the '+(side==='foh'?'floor':'kitchen')+' team.')+'</div>';
-  else if(avail==='working')h+='<div class="to-submit"><button class="to-go" onclick="coJoin(\''+side+'\',\''+iso+'\')">Yes, consider me for the night off</button></div>';
+  else if(avail==='working')h+='<div class="to-submit"><button class="to-go" onclick="coJoin(\''+jq(side)+'\',\''+jq(iso)+'\')">Yes, consider me for the night off</button></div>';
   else h+='<div class="co-hint">'+(avail==='ro'?'You already have this day off.':"You're not on the schedule this night, so there's nothing to be called off from.")+'</div>';
   if(!past&&!(onList&&list[mine].sick))h+=dsSickNoteHTML(iso,me&&me.name);
   h+='<div class="co-list"><div class="co-list-h">Asked so far</div>';
@@ -10022,6 +10132,7 @@ function dsChgTakers(iso,c){
 }
 function dsChgFormHTML(iso){
   const c=dsChg, first=dsFirst(c.full), spot=dsChgSpot(iso,c)||'their spot';
+  /* GUARD-ALSO: dsChgSet dsChgPick dsChgSave dsChgClose */
   const chip=function(on,js,l,cls){return '<button class="ds-chip ds-chg-chip'+(on?' on':'')+(cls?' '+cls:'')+'" onclick="'+js+'">'+l+'</button>';};
   let h='<div class="ds-chg"><div class="ds-chg-top"><span class="ds-chg-q">'+esc(first)+' · '+esc(spot)+'</span><button class="ds-chg-x" onclick="dsChgClose()" aria-label="Close">✕</button></div>'+
     '<div class="ds-chg-opts">'+chip(c.why==='sick',"dsChgSet('why','sick')",'Home sick')+chip(c.why==='early',"dsChgSet('why','early')",'Home early')+chip(c.why==='move',"dsChgSet('why','move')",'Move spot')+'</div>';
@@ -10036,7 +10147,7 @@ function dsChgFormHTML(iso){
     else { const co=dsCalledOffSet(iso), on={}; t.forEach(function(n){on[n]=1;});
       const rest=activeProfiles().map(function(p){return p.name;}).filter(function(n){return n!==c.full&&!on[n]&&!co.has(n.toLowerCase());});
       h+='<select class="ds-sc-sel" onchange="if(this.value)dsChgPick(this.value)"><option value="">Pick someone not on tonight</option>'+
-        rest.map(function(n){return '<option value="'+esc(n)+'">'+esc(n)+'</option>';}).join('')+'</select>'; }
+        rest.map(function(n){return '<option value="'+sfKeep(n)+'">'+esc(n)+'</option>';}).join('')+'</select>'; }
     if(!c.timeOpen){ h+='<button class="ds-chg-link" onclick="dsChgSet(\'timeOpen\',true)">As of now · change time</button>'; }
     else { h+='<label class="ds-chg-sub">As of <input type="time" class="ds-sc-sel" value="'+esc(c.at)+'" onchange="dsChgSet(\'at\',this.value)"></label>'; }
   }
@@ -10138,7 +10249,7 @@ function dsShiftChangeHTML(iso){
       if(p.name&&!working[p.name]&&!co.has(p.name.toLowerCase())&&PROFILES[p.name])names.push(p.name); }); });
     const uniq=[...new Set(names)].sort();
     h+='<div class="ds-sc-form">';
-    h+='<select id="ds-pick-name" class="ds-sc-sel">'+(uniq.length?uniq.map(function(n){return '<option value="'+esc(n)+'">'+esc(n)+'</option>';}).join(''):'<option value="">(everyone is already on)</option>')+'</select>';
+    h+='<select id="ds-pick-name" class="ds-sc-sel">'+(uniq.length?uniq.map(function(n){return '<option value="'+sfKeep(n)+'">'+esc(n)+'</option>';}).join(''):'<option value="">(everyone is already on)</option>')+'</select>';
     h+='<select id="ds-pick-side" class="ds-sc-sel"><option value="foh">FOH</option><option value="boh">BOH</option></select>';
     h+='<input id="ds-pick-shift" class="board-input ds-sc-shift" placeholder="Shift — e.g. Server 5-close, Bar, Expo">';
     h+='<div class="ds-sc-actions"><button class="dir-msg-btn" onclick="dsPickupSubmit()">Add pickup</button><button class="dir-msg-clear" onclick="dsPickupToggle(false)">Cancel</button></div>';
@@ -10255,7 +10366,7 @@ function dsSideHTML(title,side,iso,idx){
   const day=(side==='boh')?dsBohRowsFiltered(iso,idx):dsDayRows(side,iso);
   const collapsed=dsCollapsed[side], chev=collapsed?'▸':'▾';
   if(!day){
-    return `<div class="ds-side"><div class="ds-side-head ds-side-toggle" onclick="dsCollapseToggle('${side}')"><span class="ds-chev">${chev}</span> ${esc(title)}</div>${collapsed?'':'<div class="ds-empty">No schedule loaded for this week.</div>'}</div>`;
+    return `<div class="ds-side"><div class="ds-side-head ds-side-toggle" onclick="dsCollapseToggle('${jq(side)}')"><span class="ds-chev">${chev}</span> ${esc(title)}</div>${collapsed?'':'<div class="ds-empty">No schedule loaded for this week.</div>'}</div>`;
   }
   const order=(side==='foh')?DS_FOH_ORDER:DS_BOH_ORDER, groups={}, farm=[]; let onCount=0;
   const co=dsCalledOffSet(iso);
@@ -10269,7 +10380,7 @@ function dsSideHTML(title,side,iso,idx){
     (groups[b]=groups[b]||[]).push({res,shift:r.shift,off:off,pickup:r._pickup||null,move:r._move||null});
   });
   if(groups['Kitchen Lead'])groups['Kitchen Lead'].sort((a,b)=>dsKlRank(a.res.role)-dsKlRank(b.res.role));
-  let h=`<div class="ds-side"><div class="ds-side-head ds-side-toggle" onclick="dsCollapseToggle('${side}')"><span class="ds-chev">${chev}</span> ${esc(title)}${isMgr()&&!collapsed?'<span class="ds-side-hint">tap a name to swap</span>':''}<span class="ds-side-count">${onCount} on</span></div>`;
+  let h=`<div class="ds-side"><div class="ds-side-head ds-side-toggle" onclick="dsCollapseToggle('${jq(side)}')"><span class="ds-chev">${chev}</span> ${esc(title)}${isMgr()&&!collapsed?'<span class="ds-side-hint">tap a name to swap</span>':''}<span class="ds-side-count">${onCount} on</span></div>`;
   if(collapsed)return h+`</div>`;
   const personRow=function(x){
     const away=!!(x.move&&x.move.away);
@@ -10288,13 +10399,13 @@ function dsSideHTML(title,side,iso,idx){
       if(x.off&&hm)ctrl=undoHm;
       else if(x.off)ctrl=`<button class="ds-row-btn undo" onclick="event.stopPropagation();dsUndoCallOff('${jq(x.res.full)}')">Undo</button>`;
       else if(away)ctrl=undoMv;
-      else ctrl=(x.pickup?`<button class="ds-row-btn x" onclick="event.stopPropagation();dsRemovePickup('${x.pickup}')" title="Remove pickup">✕</button>`
+      else ctrl=(x.pickup?`<button class="ds-row-btn x" onclick="event.stopPropagation();dsRemovePickup('${jq(x.pickup)}')" title="Remove pickup">✕</button>`
         :`<button class="ds-row-btn" onclick="event.stopPropagation();dsCallOff('${jq(x.res.full)}')">Call off</button>`)+undoMv;
     } else if(mgrNow){ ctrl=(x.off&&hm)?undoHm:undoMv; }
     const meRow=(me&&x.res.full===me.name)?' ds-me':'';
     const isOpen=!!(mgrNow&&dsChg&&dsChg.side===side&&dsChg.full===x.res.full), tapOk=mgrNow&&!(x.off&&hm)&&!away;
     const form=isOpen?dsChgFormHTML(iso):'';
-    const tapAttr=tapOk?` onclick="${isOpen?'dsChgClose()':`dsChgOpen('${side}','${jq(x.res.full)}','${jq(x.shift)}')`}"`:'';
+    const tapAttr=tapOk?` onclick="${isOpen?'dsChgClose()':`dsChgOpen('${jq(side)}','${jq(x.res.full)}','${jq(x.shift)}')`}"`:'';
     return `<div class="${cls}${meRow}${tapOk?' ds-tap':''}${isOpen?' ds-tap-open':''}"${tapAttr}><span class="ds-pname">${esc(x.res.full)}${tag}</span><span class="ds-pshift">${esc(x.shift)}</span>${ctrl}</div>`+form;
   };
   let any=false;
@@ -10862,7 +10973,7 @@ function dsCovNoteHTML(iso,isToday){
   const sides=isMgr()?['foh','boh']:((me&&(me.area==='foh'||me.area==='boh'))?[me.area]:[]); let out='';
   sides.forEach(function(side){ const w=dsWeekFor(side,iso); if(!w)return; const n=String((w.covNotes||[])[w.dates.indexOf(iso)]||'').trim(); if(!n)return;
     const who=side==='foh'?'on the floor':'in the kitchen';
-    out+='<div class="ds-covnote" onclick="coOpen(\''+side+'\',\''+iso+'\')">'+(isToday?coWho(coHeads(n))+' '+who+(coHeads(n)>1?' get':' gets')+' called off tonight. Want to be first? '+(isMgr()?'Volunteers show up below.':'Use the button below, first come first served.')
+    out+='<div class="ds-covnote" onclick="coOpen(\''+jq(side)+'\',\''+jq(iso)+'\')">'+(isToday?coWho(coHeads(n))+' '+who+(coHeads(n)>1?' get':' gets')+' called off tonight. Want to be first? '+(isMgr()?'Volunteers show up below.':'Use the button below, first come first served.')
       :coWho(coHeads(n))+' '+who+' will be called off this night. Tap to get in line or see who has asked.')+'</div>'; });
   return out; }
 function dsOfferBannerHTML(iso){ if(!dsRosterOv(iso).offerOff)return '';
@@ -10992,7 +11103,7 @@ function nnCan(){ return !DEMO&&isMgr()&&sessionValid()&&(getSession()||{}).name
 function nnBoot(){
   if(NN.app||!window.firebase||!firebase.initializeApp||!window.FIREBASE_CONFIG)return !!NN.app;
   try{
-    NN.app=firebase.initializeApp(window.FIREBASE_CONFIG,'nines'); NN.auth=NN.app.auth(); NN.db=NN.app.firestore();
+    NN.app=sfStart(window.FIREBASE_CONFIG,'nines'); NN.auth=NN.app.auth(); NN.db=NN.app.firestore();
     NN.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){});
     NN.auth.getRedirectResult().catch(nnAuthErr);
     NN.auth.onAuthStateChanged(function(u){ nnStop(); if(NN.dropLater){ NN.dropLater=false; if(u&&!nnKeep(u)){ NN.user=null; NN.auth.signOut().catch(function(){}); nnPaint(); return; } }
@@ -11224,7 +11335,9 @@ function renderToday(){
 }
 
 /* ===== STAFF ACCESS — admin-only (add / set PIN / lock out) ===== */
-function jq(s){return esc(s).replace(/'/g,"\\'");}
+function jq(s){return sfKeep(String(s==null?'':s).replace(/\\/g,'\\\\').replace(/'/g,"\\'"));}
+/* a stored photo goes on the page only if it is a plain picture */
+function pic(v){ return typeof v==='string'&&/^data:image\/[a-z0-9.+-]+(;[a-z0-9=.-]+)*;base64,[A-Za-z0-9+\/=\s]+$/i.test(v)?v:''; }
 function slug(n){return String(n).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'');}
 function accUpdate(p,patch){
   if(fbReady&&fbDb&&p.id){ fbDb.collection('staff').doc(p.id).update(patch).catch(function(){}); }
@@ -11419,7 +11532,7 @@ function lnListRender(key){
   let h='<div class="ln-list" id="ln-list-'+key+'">';
   if(!shown.length)h+='<div class="ln-row"><span class="nm">'+esc(d.empty||'No detail posted.')+'</span><span class="qv"></span></div>';
   shown.forEach(function(it){ h+='<div class="ln-row"><span class="nm">'+esc(it.name||'')+'</span><span class="qv">'+lnNum(it.qty)+(it.rev!=null?' · '+lnMoney0(it.rev):'')+'</span></div>'; });
-  if(items.length>d.topN)h+='<div class="ln-showall" onclick="lnToggleExpand(\''+key+'\')">'+(exp?'Show less ▲':'Show all '+items.length+' ▾')+'</div>';
+  if(items.length>d.topN)h+='<div class="ln-showall" onclick="lnToggleExpand(\''+jq(key)+'\')">'+(exp?'Show less ▲':'Show all '+items.length+' ▾')+'</div>';
   return h+'</div>';
 }
 function lnList(items,key,topN,empty){ lnListData[key]={items:items||[],topN:topN,empty:empty}; return lnListRender(key); }
@@ -11708,7 +11821,7 @@ function lnRender(){
   const qr=wantRev?fbDb.collection('revel_rev').get():Promise.resolve(null);
   const qm=fbDb.collection('menu-map').get().catch(function(){return null;});   // Remy plate costs (same Firestore)
   Promise.all([q,qr,qm]).then(function(res){
-    let rows=[]; res[0].forEach(function(d){ rows.push(Object.assign({id:d.id},d.data())); });
+    let rows=[]; res[0].forEach(function(d){ rows.push(Object.assign({},d.data(),{id:d.id})); });
     rows.sort(function(a,b){ return a.id<b.id?1:(a.id>b.id?-1:0); });   // newest first (doc id = YYYY-MM-DD)
     rows=rows.slice(0,N);
     if(res[2])lnBuildCostMap(res[2]);   // build/refresh the plate-cost lookup for the menu-mix block
@@ -11736,7 +11849,7 @@ function lnHomePrime(){
   if(!lnCanTab()||!fbReady||!fbDb)return;
   const tier=lnTier(), wantRev=(tier==='full');
   homePrimeFetch('ln-'+tier,function(){ return Promise.all([fbDb.collection('revel').get(), wantRev?fbDb.collection('revel_rev').get():Promise.resolve(null)]); }).then(function(res){
-    let d=null; res[0].forEach(function(x){ const o=Object.assign({id:x.id},x.data()); if(!d||o.id>d.id)d=o; }); if(!d)return;
+    let d=null; res[0].forEach(function(x){ const o=Object.assign({},x.data(),{id:x.id}); if(!d||o.id>d.id)d=o; }); if(!d)return;
     let rev=null; if(res[1]){ res[1].forEach(function(x){ if(x.id===d.id)rev=x.data(); }); }
     const parts=[];
     if(d.covers!=null)parts.push(lnNum(d.covers)+' covers');
@@ -12821,7 +12934,7 @@ function rcHomePrime(){
   homePrimeFetch('rc',function(){ return Promise.all([fbDb.collection('revel').get(), fbDb.collection('revel_rev').get()]); })
   .then(function(res){
     const rows=[], revById={};
-    res[0].forEach(function(x){ rows.push(Object.assign({id:x.id},x.data())); });
+    res[0].forEach(function(x){ rows.push(Object.assign({},x.data(),{id:x.id})); });
     res[1].forEach(function(x){ revById[x.id]=x.data(); });
     if(!rows.length)return;
     rows.sort(function(a,b){ return a.id<b.id?1:(a.id>b.id?-1:0); });
@@ -12867,7 +12980,7 @@ function rcRender(){
   Promise.all([fbDb.collection('revel').get(), fbDb.collection('revel_rev').get(),
                fbDb.collection('board').get().catch(function(){return null;}), qw, qm])
   .then(function(res){
-    let rows=[]; res[0].forEach(function(d){ rows.push(Object.assign({id:d.id},d.data())); });
+    let rows=[]; res[0].forEach(function(d){ rows.push(Object.assign({},d.data(),{id:d.id})); });
     rows.sort(function(a,b){ return a.id<b.id?1:(a.id>b.id?-1:0); });
     RC.rows=rows.slice(0,400); RC.refreshErr='';   // was 62: September lost its first nights once November started
     RC.rev={}; if(res[1])res[1].forEach(function(d){ RC.rev[d.id]=d.data(); });
@@ -12889,7 +13002,7 @@ let fbReady=false, fbDb=null, boardUnsub=null, boardState=null;
 function initFirebase(){
   if(!window.firebase||!window.FIREBASE_CONFIG) return;
   try{
-    firebase.initializeApp(window.FIREBASE_CONFIG);
+    sfStart(window.FIREBASE_CONFIG);
     fbDb=firebase.firestore();
     // Offline persistence (2026-10-06): returning devices get every listener's first
     // snapshot from IndexedDB at once instead of waiting on the network handshake,
@@ -12995,11 +13108,11 @@ function comboUIHTML(){
     const secT=(SF.seating&&SF.seating.sections&&SF.seating.sections.map&&SF.seating.sections.map[atSec])||null;
     const pool=secT&&secT.length?comboSort(secT.map(String)):allTablesInOrder();   // only this section's tables (Sam 2026-09-28)
     h+=`<div class="tpick-label">Tap the tables being pushed together${secT&&secT.length?' in '+esc(atSec):''}</div><div class="tpick-wrap">`+
-      pool.filter(t=>!taken[String(t).toUpperCase()]).map(t=>`<button class="tpick${comboPick.indexOf(t)>=0?' on':''}" onclick="toggleComboPick('${esc(t)}')">${esc(t)}</button>`).join('')+`</div>`;
+      pool.filter(t=>!taken[String(t).toUpperCase()]).map(t=>`<button class="tpick${comboPick.indexOf(t)>=0?' on':''}" onclick="toggleComboPick('${jq(t)}')">${esc(t)}</button>`).join('')+`</div>`;
     if(comboPick.length>=2){
       const chosen=comboChosenPrimary();
       h+=`<div class="tpick-label">Reference table — the number staff will see for this party</div><div class="tpick-wrap">`+
-        comboSort(comboPick).map(t=>`<button class="tpick tpick-ref${String(t).toUpperCase()===String(chosen).toUpperCase()?' on':''}" onclick="setComboPrimary('${esc(t)}')">${esc(t)}</button>`).join('')+`</div>`;
+        comboSort(comboPick).map(t=>`<button class="tpick tpick-ref${String(t).toUpperCase()===String(chosen).toUpperCase()?' on':''}" onclick="setComboPrimary('${jq(t)}')">${esc(t)}</button>`).join('')+`</div>`;
     }
     h+=`<div class="lm-actions" style="margin-top:8px">`;
     if(comboPick.length>=2)h+=`<button class="lm-post" onclick="saveCombo()">Push ${esc(comboSort(comboPick).join('+'))} → ${esc(comboChosenPrimary())}</button>`;
@@ -13338,7 +13451,7 @@ function atNeedsHTML(){
       :('note from the MD · '+esc(atStamp(it.at)));
     return '<div class="at-need"><div class="at-need-l"><span class="at-need-num">'+esc(it.t)+'</span><span class="at-need-meta">'+meta+'</span>'+
       (it.note?'<span class="at-need-note">'+esc(it.note)+'</span>':'')+'</div>'+
-      '<button class="at-btn at-go at-need-btn" onclick="'+(it.kind==='seat'?'atAckSeat':'atAckNotes')+'(\''+esc(it.t)+'\')">Got it</button></div>';
+      '<button class="at-btn at-go at-need-btn" onclick="'+(it.kind==='seat'?'atAckSeat':'atAckNotes')+'(\''+jq(it.t)+'\')">Got it</button></div>';
   }).join('')+'</div>';
 }
 function atUnflag(t){ const r=atRec(t); if(!r||!r.flag||r.flagAck)return;
@@ -13486,7 +13599,7 @@ function atThreadHTML(t,r){
       '<span class="at-meta">'+esc(String(n.by||'').split(' ')[0])+' · '+esc(atStamp(n.at))+(seenByOther?' · ✓ seen':'')+'</span></div>';
   });
   if(atNotesUnseen(r))
-    h+='<div class="at-acts"><button class="at-btn at-go" onclick="atAckNotes(\''+esc(t)+'\')">Got it</button></div>';
+    h+='<div class="at-acts"><button class="at-btn at-go" onclick="atAckNotes(\''+jq(t)+'\')">Got it</button></div>';
   return h+'</div>';
 }
 function atTileHTML(t,grp){
@@ -13499,12 +13612,12 @@ function atTileHTML(t,grp){
   if(m!=null){if(m<=10)cls+=' at-hot';else if(m<=20)cls+=' at-warm';}
   let sub='';
   if(seated){
-    sub='<span class="at-cd '+atCdCls(m)+'" data-cd="'+esc(t)+'">'+esc(atCdText(m))+'</span>';
+    sub='<span class="at-cd '+atCdCls(m)+'" data-cd="'+sfKeep(t)+'">'+esc(atCdText(m))+'</span>';
     if(r.covers)sub+='<span class="at-pax">'+esc(r.covers)+'p</span>';
   }else if(atMoveFrom){ sub='<span class="at-tsub">move here</span>'; }
   else sub='<span class="at-tsub">open</span>';
   const flag=(r&&r.flag&&!r.flagAck)?'<span class="at-fdot at-f-'+AT_FLAG[r.flag].c+'"></span>':'';
-  return '<button class="'+cls+'"'+((grp&&grp.place)?' style="'+grp.place+'"':(span>1?' style="grid-column:span '+span+'"':''))+' onclick="atTap(\''+esc(t)+'\')">'+flag+
+  return '<button class="'+cls+'"'+((grp&&grp.place)?' style="'+grp.place+'"':(span>1?' style="grid-column:span '+span+'"':''))+' onclick="atTap(\''+jq(t)+'\')">'+flag+
     '<span class="at-num">'+esc(t)+(others.length?'<span class="at-with">+'+others.map(esc).join('+')+'</span>':'')+'</span>'+
     (seated?'<span class="at-syms">'+atSymbols(r.occ)+'</span>':'')+
     '<span class="at-sub">'+sub+'</span></button>';
@@ -13520,7 +13633,7 @@ function atPanelHTML(t){
     h+='<div class="at-flagbar at-f-'+AT_FLAG[r.flag].c+'"><b>'+esc(AT_FLAG[r.flag].l)+'</b>'+
       (r.flagNote?'<span class="at-fn">'+esc(r.flagNote)+'</span>':'')+
       '<span class="at-meta">'+esc(r.flagBy?String(r.flagBy).split(' ')[0]:'')+' · '+esc(atStamp(r.flagAt))+'</span>';
-    if(md)h+='<button class="at-btn at-go" onclick="atAckFlag(\''+esc(t)+'\')">'+(r.flag==='reset'?'ACK &amp; clear table':'ACK')+'</button>';
+    if(md)h+='<button class="at-btn at-go" onclick="atAckFlag(\''+jq(t)+'\')">'+(r.flag==='reset'?'ACK &amp; clear table':'ACK')+'</button>';
     h+='</div>';
   }else if(r&&r.flag&&r.flagAck){
     h+='<div class="at-flagbar at-f-'+AT_FLAG[r.flag].c+' at-done"><b>'+esc(AT_FLAG[r.flag].l)+'</b>'+
@@ -13529,7 +13642,7 @@ function atPanelHTML(t){
 
   if(seated){
     h+='<div class="at-live"><div class="at-live-l">'+
-      '<span class="at-cd big '+atCdCls(atLeft(r))+'" data-cd="'+esc(t)+'">'+esc(atCdText(atLeft(r)))+'</span>'+
+      '<span class="at-cd big '+atCdCls(atLeft(r))+'" data-cd="'+sfKeep(t)+'">'+esc(atCdText(atLeft(r)))+'</span>'+
       '<span class="at-meta">out by '+esc(atClock(r.outAt))+'</span></div>'+
       '<div class="at-live-r">'+atSymbols(r.occ)+
       (r.covers?'<span class="at-pax">'+esc(r.covers)+' cover'+(r.covers>1?'s':'')+'</span>':'')+'</div></div>';
@@ -13541,27 +13654,27 @@ function atPanelHTML(t){
     if(!seated){
       h+=atThreadHTML(t,r);
       h+='<div class="at-lab">Occasion</div><div class="at-row">'+
-        AT_OCC_ORDER.map(function(k){return '<button class="at-oc'+(atDraft&&atDraft.occ[k]?' on':'')+'" data-occ="'+k+'" onclick="atToggleOcc(\''+k+'\')">'+AT_OCC[k].s+' '+esc(AT_OCC[k].l)+'</button>';}).join('')+'</div>';
+        AT_OCC_ORDER.map(function(k){return '<button class="at-oc'+(atDraft&&atDraft.occ[k]?' on':'')+'" data-occ="'+k+'" onclick="atToggleOcc(\''+jq(k)+'\')">'+AT_OCC[k].s+' '+esc(AT_OCC[k].l)+'</button>';}).join('')+'</div>';
       h+='<div class="at-row at-step"><span class="at-lab">Covers</span>'+
         '<button class="at-sb" onclick="atCovers(-1)">−</button><b id="at-dc-covers">'+esc(atDraft?atDraft.covers:2)+'</b><button class="at-sb" onclick="atCovers(1)">+</button></div>';
       h+='<div class="at-row at-step"><span class="at-lab">Out by</span>'+
         '<button class="at-sb" onclick="atBump(-15)">−15</button><b id="at-dc-out">'+esc(atClock(atDraft?atDraft.outAt:0))+'</b><button class="at-sb" onclick="atBump(15)">+15</button>'+
         '<span class="at-meta" id="at-dc-from">'+esc(atCdText(atDraft?Math.round((atDraft.outAt-Date.now())/60000):null))+' from now</span></div>';
       h+='<textarea class="at-note" id="at-note-'+key+'" placeholder="Note for the server" oninput="atDraftNote(this.value)">'+esc(atDraft?atDraft.note:'')+'</textarea>';
-      h+='<div class="at-acts at-acts-stick"><button class="at-btn at-go" onclick="atSeat(\''+esc(t)+'\')">Seat</button>'+
+      h+='<div class="at-acts at-acts-stick"><button class="at-btn at-go" onclick="atSeat(\''+jq(t)+'\')">Seat</button>'+
         '<button class="at-btn at-cancel" onclick="atClose()">Cancel</button></div>';
     }else{
       h+='<div class="at-row at-step"><span class="at-lab">Out by</span>'+
-        '<button class="at-sb" onclick="atAdjust(\''+esc(t)+'\',-15)">−15</button><b>'+esc(atClock(r.outAt))+'</b><button class="at-sb" onclick="atAdjust(\''+esc(t)+'\',15)">+15</button></div>';
+        '<button class="at-sb" onclick="atAdjust(\''+jq(t)+'\',-15)">−15</button><b>'+esc(atClock(r.outAt))+'</b><button class="at-sb" onclick="atAdjust(\''+jq(t)+'\',15)">+15</button></div>';
       h+=atThreadHTML(t,r);
       h+='<textarea class="at-note" id="at-nt-'+key+'" placeholder="Note to the server"></textarea>';
-      h+='<div class="at-acts"><button class="at-btn at-go" onclick="atPostNote(\''+esc(t)+'\')">Send note</button>'+
-        '<button class="at-btn" onclick="atStartMove(\''+esc(t)+'\')">Move…</button>'+
-        '<button class="at-btn at-cancel" onclick="atUnseat(\''+esc(t)+'\')">Unseat</button></div>';
+      h+='<div class="at-acts"><button class="at-btn at-go" onclick="atPostNote(\''+jq(t)+'\')">Send note</button>'+
+        '<button class="at-btn" onclick="atStartMove(\''+jq(t)+'\')">Move…</button>'+
+        '<button class="at-btn at-cancel" onclick="atUnseat(\''+jq(t)+'\')">Unseat</button></div>';
     }
   }else{
     if(seated&&!r.seatAck){
-      h+='<div class="at-acts"><button class="at-btn at-go" onclick="atAckSeat(\''+esc(t)+'\')">Got it</button></div>';
+      h+='<div class="at-acts"><button class="at-btn at-go" onclick="atAckSeat(\''+jq(t)+'\')">Got it</button></div>';
     }
     /* status first (Sam 2026-10-23): the four flags are what a server does most, so they sit at
        the top as a 2x2 grid. The pressed one is the live flag; tapping it again withdraws it.
@@ -13570,10 +13683,10 @@ function atPanelHTML(t){
     h+='<div class="at-lab">Status</div><div class="at-status">'+
       AT_FLAG_ORDER.map(function(k){const on=live===k;
         return '<button class="at-fl at-f-'+AT_FLAG[k].c+(on?' on':'')+(k==='reset'?' at-fl-reset':'')+'" onclick="'+
-          (on?'atUnflag(\''+esc(t)+'\')':'atFlagIt(\''+esc(t)+'\',\''+k+'\')')+'">'+esc(AT_FLAG[k].l)+(on?' \u2713':'')+'</button>';}).join('')+'</div>';
+          (on?'atUnflag(\''+jq(t)+'\')':'atFlagIt(\''+jq(t)+'\',\''+jq(k)+'\')')+'">'+esc(AT_FLAG[k].l)+(on?' \u2713':'')+'</button>';}).join('')+'</div>';
     h+=atThreadHTML(t,r);
     h+='<textarea class="at-note" id="at-nt-'+key+'" placeholder="Note to the MD"></textarea>';
-    h+='<div class="at-acts"><button class="at-btn at-go" onclick="atPostNote(\''+esc(t)+'\')">Send note</button>'+
+    h+='<div class="at-acts"><button class="at-btn at-go" onclick="atPostNote(\''+jq(t)+'\')">Send note</button>'+
       '<span class="at-meta">A status sends whatever is typed here along with it.</span></div>';
   }
 
@@ -13608,7 +13721,7 @@ function atticPaneHTML(){
     '<button class="at-secbtn" onclick="atToggleSecs()">'+esc(atSec)+' <span class="at-caret">'+(atSecOpen?'⌃':'⌄')+'</span></button></div>';
   if(atSecOpen){
     h+='<div class="at-secs">'+order.map(function(n){
-      return '<button class="fchip'+(atSec===n?' active':'')+'" onclick="atPickSec(\''+esc(n)+'\')">'+esc(n)+'</button>';}).join('')+'</div>';
+      return '<button class="fchip'+(atSec===n?' active':'')+'" onclick="atPickSec(\''+jq(n)+'\')">'+esc(n)+'</button>';}).join('')+'</div>';
   }
   if(atMoveFrom)h+='<div class="at-movebar">Moving <b>'+esc(atMoveFrom)+'</b> — tap an open table<button class="at-btn at-cancel" onclick="atCancelMove()">Cancel</button></div>';
   if(!atIsMD())h+=atNeedsHTML();
@@ -13636,7 +13749,7 @@ function startChatSync(){
   }else{ chatSyncErr=!DEMO; CHAT=chatLsGet(); }
 }
 function chatList(){
-  return Object.keys(CHAT).map(function(k){return Object.assign({id:k},CHAT[k]);})
+  return Object.keys(CHAT).map(function(k){return Object.assign({},CHAT[k],{id:k});})
     .sort(function(a,b){return (a.at||0)-(b.at||0);});   // client sort, no index needed
 }
 function chatSend(){
@@ -13707,13 +13820,13 @@ function chatReactsHTML(m){
   let h='';
   if(keys.length)h+='<div class="chat-reacts">'+keys.map(function(e){
     const names=by[e], mineOn=names.indexOf(meN)>=0;
-    return '<button class="chat-rx'+(mineOn?' on':'')+'" data-cid="'+esc(m.id)+'" data-emo="'+esc(e)+'">'+
+    return '<button class="chat-rx'+(mineOn?' on':'')+'" data-cid="'+sfKeep(m.id)+'" data-emo="'+sfKeep(e)+'">'+
       '<span class="chat-rx-e">'+e+'</span>'+esc(names.map(function(n){return String(n).split(' ')[0];}).join(', '))+'</button>';
   }).join('')+'</div>';
   if(chatPickFor===m.id){
     const cur=r[meN]||'';
     h+='<div class="chat-rpick">'+CHAT_EMOJI.map(function(e){
-      return '<button class="'+(cur===e?'on':'')+'" data-cid="'+esc(m.id)+'" data-emo="'+esc(e)+'" aria-label="React '+esc(e)+'">'+e+'</button>';}).join('')+'</div>';
+      return '<button class="'+(cur===e?'on':'')+'" data-cid="'+sfKeep(m.id)+'" data-emo="'+sfKeep(e)+'" aria-label="React '+esc(e)+'">'+e+'</button>';}).join('')+'</div>';
   }
   return h;
 }
@@ -13795,11 +13908,11 @@ function chatPaneHTML(){
   if(!msgs.length)h+='<div class="board-empty">Nothing tonight yet.</div>';
   msgs.forEach(function(m){
     const mine=m.by===meN, seen=(m.seen||[]).filter(function(n){return n!==m.by;});
-    h+='<div class="chat-msg'+(mine?' mine':'')+'" data-cid="'+esc(m.id)+'">'+
+    h+='<div class="chat-msg'+(mine?' mine':'')+'" data-cid="'+sfKeep(m.id)+'">'+
       '<div class="chat-meta">'+pcWho(m.by,(typeof ccAvatar==='function'?ccAvatar(m.by):'')+'<b>'+esc(String(m.by||'?').split(' ')[0])+'</b>')+   // CONTACT CARD   // CREW-CHAT avatars 2026-12-18
       (m.role==='md'?'<span class="chat-role">MD</span>':'')+
       '<span class="chat-at">'+esc(atStamp(m.at))+'</span>'+
-      (chatCanDelete(m)?'<button class="chat-x" onclick="chatDelete(\''+esc(m.id)+'\')" aria-label="Delete">✕</button>':'')+'</div>'+
+      (chatCanDelete(m)?'<button class="chat-x" onclick="chatDelete(\''+jq(m.id)+'\')" aria-label="Delete">✕</button>':'')+'</div>'+
       chatBodyHTML(m)+
       (seen.length?'<div class="chat-seen">✓ seen by '+esc(seen.map(function(n){return String(n).split(' ')[0];}).join(', '))+'</div>'
         :(mine?'<div class="chat-seen chat-unseen">not seen yet</div>':''))+
@@ -13946,7 +14059,7 @@ function atpNightHTML(A){
   if(!msgs&&A.openErr)return h+'<div class="at-warn">'+esc(A.openErr)+'<button class="atp-retry" onclick="atpOpen(atpState().open)">Try again</button></div>';
   if(!msgs)return h+'<div class="board-empty">Loading…</div>';
   const meN=currentUserName();
-  h+='<div class="atp-wrap" id="atpWrap" data-day="'+esc(d)+'">';
+  h+='<div class="atp-wrap" id="atpWrap" data-day="'+sfKeep(d)+'">';
   if(!msgs.length)h+='<div class="board-empty">No messages that night.</div>';
   msgs.forEach(function(m){ h+=atpMsgHTML(m,meN); });
   return h+'</div><div class="chat-hint">Read only. This is the chat as it was that night.</div>';
@@ -13961,7 +14074,7 @@ function atpPaneHTML(){
   if(!A.days.length&&(A.busy||(!A.started&&!A.err)))h+='<div class="board-empty">Loading…</div>';
   else if(!A.days.length&&!A.err&&!A.more)h+='<div class="board-empty">No past nights yet.</div>';
   if(A.days.length)h+='<div class="atp-list" id="atpList">'+A.days.map(function(d){
-    return '<button class="atp-day" data-day="'+esc(d)+'" onclick="atpOpen(this.dataset.day)">'+
+    return '<button class="atp-day" data-day="'+sfKeep(d)+'" onclick="atpOpen(this.dataset.day)">'+
       '<span class="atp-day-d">'+esc(atpDayLabel(d))+'</span><span class="atp-day-n">'+esc(atpCountText(A.counts[d]))+'</span><span class="atp-day-go">›</span></button>';
   }).join('')+'</div>';
   if(A.err)h+='<div class="at-warn">'+esc(A.err)+'<button class="atp-retry" onclick="atpRetry()">Try again</button></div>';
@@ -14043,7 +14156,7 @@ function pcEditMine(){ pcClose(); if(me&&!DEMO)openConsent(); }
 /* The tap target in a chat row: a real button, so a tap on it is never half of a double-tap reaction. */
 function pcWho(name,inner){
   if(!name)return inner;
-  return '<button type="button" class="pc-who" data-pc="'+esc(name)+'" aria-label="Contact card for '+esc(name)+'">'+inner+'</button>';
+  return '<button type="button" class="pc-who" data-pc="'+sfKeep(name)+'" aria-label="Contact card for '+esc(name)+'">'+inner+'</button>';
 }
 /* Capture phase: the card opens and the tap stops here, before the chats' own delegated listeners see it. */
 document.addEventListener('click',function(e){
@@ -14269,11 +14382,11 @@ function ccSetAvatar(emo){
 }
 
 /* ---------- lists ---------- */
-function ccList(obj){ return Object.keys(obj).map(function(k){return Object.assign({id:k},obj[k]);}).sort(function(a,b){return (a.at||0)-(b.at||0);}); }
+function ccList(obj){ return Object.keys(obj).map(function(k){return Object.assign({},obj[k],{id:k});}).sort(function(a,b){return (a.at||0)-(b.at||0);}); }
 function ccFailedIn(where){ const o={}; Object.keys(ccFailed).forEach(function(k){ const f=ccFailed[k]; if(f.where===where)o[k]=Object.assign({_failed:true},f.doc); }); return o; }
 function ccChatList(){ const cut=Date.now()-CC_DAYS*864e5; return ccList(Object.assign({},CC,ccFailedIn('chat'))).filter(function(m){return (m.at||0)>=cut;}); }
 function ccThreads(){
-  return Object.keys(CT).map(function(k){return Object.assign({id:k},CT[k]);})
+  return Object.keys(CT).map(function(k){return Object.assign({},CT[k],{id:k});})
     .sort(function(a,b){return (b.lastAt||b.at||0)-(a.lastAt||a.at||0);});
 }
 function ccQuiet(t){ return Date.now()-(t.lastAt||t.at||0)>CC_QUIET_DAYS*864e5; }
@@ -14337,7 +14450,7 @@ function ccMentionSuggest(el){
   if(!mt){ box.innerHTML=''; return; }
   const q=mt[2].toLowerCase(), meN=ccMe();
   const hits=ccPeople().filter(function(n){return n!==meN&&(!q||n.toLowerCase().indexOf(q)===0||n.toLowerCase().indexOf(' '+q)>0);}).slice(0,6);
-  box.innerHTML=hits.map(function(n){return '<button type="button" data-cc="mention" data-name="'+esc(n)+'">'+ccAvatar(n)+esc(n)+'</button>';}).join('');
+  box.innerHTML=hits.map(function(n){return '<button type="button" data-cc="mention" data-name="'+sfKeep(n)+'">'+ccAvatar(n)+esc(n)+'</button>';}).join('');
 }
 function ccInsertMention(n){
   const el=$('cc-in'); if(!el)return;
@@ -14541,21 +14654,21 @@ function ccReactsHTML(m){
   let h='';
   if(keys.length)h+='<div class="chat-reacts">'+keys.map(function(e){
     const names=by[e];
-    return '<button type="button" class="chat-rx'+(names.indexOf(meN)>=0?' on':'')+'" data-cc="react" data-id="'+esc(m.id)+'" data-emo="'+esc(e)+'"><span class="chat-rx-e">'+e+'</span>'+esc(names.map(ccFirst).join(', '))+'</button>';
+    return '<button type="button" class="chat-rx'+(names.indexOf(meN)>=0?' on':'')+'" data-cc="react" data-id="'+sfKeep(m.id)+'" data-emo="'+sfKeep(e)+'"><span class="chat-rx-e">'+e+'</span>'+esc(names.map(ccFirst).join(', '))+'</button>';
   }).join('')+'</div>';
   if(ccPickFor===m.id){ const cur=r[meN]||'';
     h+='<div class="chat-rpick">'+CC_EMOJI.map(function(e){
-      return '<button type="button" class="'+(cur===e?'on':'')+'" data-cc="react" data-id="'+esc(m.id)+'" data-emo="'+esc(e)+'" aria-label="React '+esc(e)+'">'+e+'</button>';}).join('')+'</div>'; }
+      return '<button type="button" class="'+(cur===e?'on':'')+'" data-cc="react" data-id="'+sfKeep(m.id)+'" data-emo="'+sfKeep(e)+'" aria-label="React '+esc(e)+'">'+e+'</button>';}).join('')+'</div>'; }
   return h;
 }
 function ccMsgHTML(m,prev){
   const mine=m.by===ccMe(), grouped=prev&&prev.by===m.by&&(m.at-prev.at)<5*60000&&ccDayLabel(prev.at)===ccDayLabel(m.at);
-  return '<div class="cc-msg'+(mine?' mine':'')+(grouped?' cc-grouped':'')+(ccMentionsMe(m)&&!mine?' cc-mentioned':'')+'" data-mid="'+esc(m.id)+'" style="--cc:'+ccColor(m.by)+'">'+
+  return '<div class="cc-msg'+(mine?' mine':'')+(grouped?' cc-grouped':'')+(ccMentionsMe(m)&&!mine?' cc-mentioned':'')+'" data-mid="'+sfKeep(m.id)+'" style="--cc:'+ccColor(m.by)+'">'+
     '<div class="cc-avcol">'+(grouped?'':pcWho(m.by,ccAvatar(m.by)))+'</div><div class="cc-bubble">'+
     (grouped?'':'<div class="cc-meta">'+pcWho(m.by,'<b>'+esc(m.by||'?')+'</b>')+'<span class="cc-time">'+esc(ccClock(m.at||0))+'</span>'+
-      ((ccCanDel(m)&&!m._failed)?'<button type="button" class="chat-x" data-cc="del" data-id="'+esc(m.id)+'" aria-label="Delete">✕</button>':'')+'</div>')+
-    ccBodyHTML(m)+(m._failed?'<div class="cc-failed">Not sent. <button type="button" data-cc="retry" data-id="'+esc(m.id)+'">Retry</button> <button type="button" data-cc="discard" data-id="'+esc(m.id)+'">Discard</button></div>':ccReactsHTML(m))+
-    (grouped&&ccCanDel(m)&&!m._failed?'<button type="button" class="chat-x cc-x-g" data-cc="del" data-id="'+esc(m.id)+'" aria-label="Delete">✕</button>':'')+
+      ((ccCanDel(m)&&!m._failed)?'<button type="button" class="chat-x" data-cc="del" data-id="'+sfKeep(m.id)+'" aria-label="Delete">✕</button>':'')+'</div>')+
+    ccBodyHTML(m)+(m._failed?'<div class="cc-failed">Not sent. <button type="button" data-cc="retry" data-id="'+sfKeep(m.id)+'">Retry</button> <button type="button" data-cc="discard" data-id="'+sfKeep(m.id)+'">Discard</button></div>':ccReactsHTML(m))+
+    (grouped&&ccCanDel(m)&&!m._failed?'<button type="button" class="chat-x cc-x-g" data-cc="del" data-id="'+sfKeep(m.id)+'" aria-label="Delete">✕</button>':'')+
     '</div></div>';
 }
 function ccMsgsHTML(list,empty){
@@ -14568,7 +14681,7 @@ function ccMsgsHTML(list,empty){
 function ccTagChip(t){ const f=CC_TAGS.find(function(x){return x[0]===t;}); return '<span class="crew-cat cc-'+esc(f?t:'general')+'">'+esc(f?f[1]:'General')+'</span>'; }
 function ccThreadRowHTML(t){
   const isNew=ccThreadNew(t), n=Math.max(0,Math.floor(+t.replies||0))||0;
-  return '<button type="button" class="cc-trow'+(isNew?' new':'')+(t.closed?' closed':'')+'" data-cc="open" data-id="'+esc(t.id)+'" style="--cc:'+ccColor(t.by)+'">'+
+  return '<button type="button" class="cc-trow'+(isNew?' new':'')+(t.closed?' closed':'')+'" data-cc="open" data-id="'+sfKeep(t.id)+'" style="--cc:'+ccColor(t.by)+'">'+
     '<div class="cc-trow-top">'+ccTagChip(t.tag)+(isNew?'<span class="cc-newdot">new</span>':'')+(t.closed?'<span class="cc-closed">closed</span>':'')+
       '<span class="cc-time">'+esc(ccDayLabel(t.lastAt||t.at||0))+'</span></div>'+
     '<div class="cc-trow-txt">'+(t.text?esc(ccClean(t.text).slice(0,180)):'GIF')+'</div>'+
@@ -14589,9 +14702,9 @@ function ccThreadsHTML(){
 function ccOpenThreadHTML(){
   const t=CT[ccThread]; if(!t)return '<div class="board-empty">This thread is gone.</div>';
   const post=Object.assign({id:ccThread},t);
-  let h='<div class="cc-post" data-mid="'+esc(ccThread)+'" style="--cc:'+ccColor(t.by)+'"><div class="cc-trow-top">'+ccTagChip(t.tag)+(t.closed?'<span class="cc-closed">closed</span>':'')+'<span class="cc-time">'+esc(ccDayLabel(t.at||0))+' '+esc(ccClock(t.at||0))+'</span></div>'+
+  let h='<div class="cc-post" data-mid="'+sfKeep(ccThread)+'" style="--cc:'+ccColor(t.by)+'"><div class="cc-trow-top">'+ccTagChip(t.tag)+(t.closed?'<span class="cc-closed">closed</span>':'')+'<span class="cc-time">'+esc(ccDayLabel(t.at||0))+' '+esc(ccClock(t.at||0))+'</span></div>'+
     '<div class="cc-post-by">'+pcWho(t.by,ccAvatar(t.by,true)+'<b>'+esc(t.by||'?')+'</b>')+'</div>'+ccBodyHTML(post)+ccReactsHTML(post)+
-    (ccCanDel(t)?'<button type="button" class="cc-linkbtn" data-cc="'+(t.closed?'reopen':'close')+'" data-id="'+esc(ccThread)+'">'+(t.closed?'Reopen thread':'Close thread')+'</button>':'')+'</div>';
+    (ccCanDel(t)?'<button type="button" class="cc-linkbtn" data-cc="'+(t.closed?'reopen':'close')+'" data-id="'+sfKeep(ccThread)+'">'+(t.closed?'Reopen thread':'Close thread')+'</button>':'')+'</div>';
   if(crLoadedFor!==ccThread&&!ccErrs.replies)h+='<div class="board-empty">Loading replies…</div>';
   else h+=ccMsgsHTML(ccList(Object.assign({},CR,ccFailedIn('t:'+ccThread))).filter(function(r){return r.thread===ccThread;}),ccErrs.replies?'Replies could not load.':'No replies yet.');
   return h;
@@ -14857,7 +14970,7 @@ function startRecipesSync(){
   const parts=qs.map(function(){ return null; }), fresh=qs.map(function(){ return false; }), uns=[];
   qs.forEach(function(q,qi){ uns.push(q.onSnapshot({includeMetadataChanges:true},function(s){
     if(ep!==rcpEp)return;
-    const out=[]; s.forEach(function(d){ out.push(Object.assign({id:d.id},d.data())); });
+    const out=[]; s.forEach(function(d){ out.push(Object.assign({},d.data(),{id:d.id})); });
     parts[qi]=out; fresh[qi]=!(s.metadata&&s.metadata.fromCache);
     if(parts.some(function(p){ return p===null; }))return;
     const seen={}; RCP=[].concat.apply([],parts).filter(function(r){ if(seen[r.id])return false; seen[r.id]=1; return true; });
@@ -14924,7 +15037,7 @@ function rcpResultsHtml(list){
   if(!list.length)return '<div class="rcp-empty">'+(RCP_VIEW.q?'Nothing matches that.':'No recipes yet. Add the first one.')+'</div>';
   return '<div class="rcp-list">'+list.map(function(r){
     const st=(r.status==='pending'&&r.readFail&&r.readFail.reason&&rcpCanReview())?'Couldn’t read: '+r.readFail.reason:(RCP_STATUS[r.status]||'');
-    return '<button class="rcp-row'+(r.status==='draft'?' is-draft':'')+'" data-rc="open" data-id="'+esc(r.id)+'"><span class="rcp-name">'+esc(r.name)+'</span>'
+    return '<button class="rcp-row'+(r.status==='draft'?' is-draft':'')+'" data-rc="open" data-id="'+sfKeep(r.id)+'"><span class="rcp-name">'+esc(r.name)+'</span>'
       +((r.tags||[]).length?'<span class="rcp-tags">'+esc(r.tags.join(', '))+'</span>':'')
       +(st?'<span class="rcp-st st-'+esc(r.status)+'">'+esc(st)+'</span>':'')+'</button>';
   }).join('')+'</div>';
@@ -14939,7 +15052,7 @@ function rcpPhotosHtml(r){
   const imgs=RCP_IMG[r.id];
   if(RCP_IMG_ERR[r.id])return '<div class="rcp-photos" id="rcpPhotos"><span class="rcp-mute">Couldn’t load the photo. </span><button class="rcp-btn small" data-rc="retryimg">Try again</button></div>';
   if(!imgs)return '<div class="rcp-photos" id="rcpPhotos"><span class="rcp-mute">Loading photos…</span></div>';
-  return '<div class="rcp-photos" id="rcpPhotos">'+imgs.map(function(d,i){ return d?'<img src="'+esc(d)+'" alt="Page '+(i+1)+'" data-rc="zoom" data-id="'+esc(r.id)+'" data-i="'+i+'" onload="rcpImgEv(this,1)" onerror="rcpImgEv(this,0)">':'<span class="rcp-mute">Page '+(i+1)+' missing</span>'; }).join('')+'</div>';
+  return '<div class="rcp-photos" id="rcpPhotos">'+imgs.map(function(d,i){ return d?'<img src="'+esc(d)+'" alt="Page '+(i+1)+'" data-rc="zoom" data-id="'+sfKeep(r.id)+'" data-i="'+i+'" onload="rcpImgEv(this,1)" onerror="rcpImgEv(this,0)">':'<span class="rcp-mute">Page '+(i+1)+' missing</span>'; }).join('')+'</div>';
 }
 function rcpScaledHtml(r){
   const f=rcpFactor(r,RCP_VIEW.ask), y=r.yield||null, yp=y?rcpScaleLine({qty:y.qty},f).qty:'';
@@ -15075,7 +15188,7 @@ function rcpReviewHtml(r){
     +'<button class="rcp-btn small" data-rc="addstep">+ Step</button>'
     +'<div class="rcp-sub">Goes with</div><div class="rcp-tagpick">'
     +dishes.concat(ed.tags.filter(function(t){ return dishes.indexOf(t)<0; })).map(function(d){ const on=ed.tags.indexOf(d)>=0;
-      return '<button class="rcp-chip'+(on?' on':'')+(dishes.indexOf(d)<0?' off':'')+'" data-rc="tag" data-t="'+esc(d)+'">'+esc(d)+(dishes.indexOf(d)<0?' (off menu)':'')+'</button>'; }).join('')+'</div>'
+      return '<button class="rcp-chip'+(on?' on':'')+(dishes.indexOf(d)<0?' off':'')+'" data-rc="tag" data-t="'+sfKeep(d)+'">'+esc(d)+(dishes.indexOf(d)<0?' (off menu)':'')+'</button>'; }).join('')+'</div>'
     +((r.reReadNotes||[]).length?'<div class="rcp-mute">Earlier notes: '+r.reReadNotes.map(function(n){ return esc(n.text); }).join(' · ')+'</div>':'')
     +'<div class="rcp-msg" id="rcpMsg">'+esc(RCP_VIEW.msg||(flags?flags+' thing'+(flags>1?'s':'')+' to check before it can go in the book.':(rcpPhotosReady(r)?'':'The photo has to load before you can approve.')))+'</div>'
     +'<div class="rcp-actions">'+(r.status==='draft'?'<button class="rcp-btn" data-rc="sendback">Read it again</button>':'')
@@ -15098,10 +15211,10 @@ function rcpOnOpen(){ if(RCP_VIEW.mode==='review'&&RCP_VIEW.id&&!rcpById(RCP_VIE
 function rcpDishLinkInner(name){
   if(!rcpVisible()||!rcpLoaded)return '';
   const n=rcpForDish(name).length; if(!n)return '';
-  return '<button class="rcp-dishlink" data-d="'+esc(name)+'" onclick="event.stopPropagation();rcpGoDish(this.dataset.d)">'+(n>1?n+' recipes':'Recipe')+' ›</button>';
+  return '<button class="rcp-dishlink" data-d="'+sfKeep(name)+'" onclick="event.stopPropagation();rcpGoDish(this.dataset.d)">'+(n>1?n+' recipes':'Recipe')+' ›</button>';
 }
 // A slot in every open dish card; recipe snapshots fill it in place, so an expanded card never redraws (Odo #5).
-function rcpDishLinkHTML(name){ return rcpVisible()?'<span class="rcp-dishslot" data-d="'+esc(name)+'">'+rcpDishLinkInner(name)+'</span>':''; }
+function rcpDishLinkHTML(name){ return rcpVisible()?'<span class="rcp-dishslot" data-d="'+sfKeep(name)+'">'+rcpDishLinkInner(name)+'</span>':''; }
 function rcpFillDishLinks(){
   if(typeof document==='undefined'||!document.querySelectorAll)return;
   [].forEach.call(document.querySelectorAll('.rcp-dishslot'),function(el){ const h=rcpDishLinkInner(el.getAttribute('data-d')); if(el.innerHTML!==h)el.innerHTML=h; });
@@ -15214,7 +15327,7 @@ function replacedByLive(name){
 }
 function replaceOptsHTML(type){
   const names=currentItemNames(type);
-  return '<option value="">(none — add alongside)</option>'+names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');
+  return '<option value="">(none — add alongside)</option>'+names.map(n=>`<option value="${sfKeep(n)}">${esc(n)}</option>`).join('');
 }
 function mliveLsGet(){try{return JSON.parse(localStorage.getItem('sf-mlive')||'{}');}catch(e){return {};}}
 function mliveLsSet(){try{localStorage.setItem('sf-mlive',JSON.stringify(MLIVE));}catch(e){}}
@@ -15226,15 +15339,15 @@ function startMenuLiveSync(){
     },function(){ MLIVE=mliveLsGet();renderFresh(); });
   }else{ MLIVE=mliveLsGet(); }
 }
-function liveItems(type){return Object.keys(MLIVE).map(k=>Object.assign({id:k},MLIVE[k])).filter(p=>p.type===type).sort((a,b)=>b.at-a.at);}
+function liveItems(type){return Object.keys(MLIVE).map(k=>Object.assign({},MLIVE[k],{id:k})).filter(p=>p.type===type).sort((a,b)=>b.at-a.at);}
 function liveBlockHTML(type){
   const items=liveItems(type);
   let h='';
-  if(isMgr())h+=`<button class="addlive-btn" onclick="openLiveModal('${type}')">+ Add a ${type==='dish'?'dish':type} live</button>`;
+  if(isMgr())h+=`<button class="addlive-btn" onclick="openLiveModal('${jq(type)}')">+ Add a ${type==='dish'?'dish':type} live</button>`;
   items.forEach(p=>{
     h+=`<div class="live-card"><span class="live-chip">LIVE</span><span class="live-name">${esc(p.name)}</span>`;
     if(p.price)h+=`<span class="live-price">${esc(p.price)}</span>`;
-    if(isMgr())h+=`<span class="live-x" onclick="rmLive('${p.id}')">✕</span>`;
+    if(isMgr())h+=`<span class="live-x" onclick="rmLive('${jq(p.id)}')">✕</span>`;
     if(p.replaces)h+=`<div class="live-replaces">replaces ${esc(p.replaces)}</div>`;
     if(p.sub)h+=`<div class="live-sub">${esc(descCase(p.sub))}</div>`;
     if(p.body)h+=`<div class="live-body">${esc(p.body)}</div>`;
@@ -15332,7 +15445,7 @@ function postLive(){
   $('liveModal').classList.remove('open');
 }
 function rmLive(id){
-  const p=MLIVE[id];if(!p)return;
+  const p=MLIVE[id];if(!p){ alert('That item could not be found. Reload the page and try again.'); return; }
   if(!isMgr())return;
   if(!confirm('Remove "'+p.name+'" from the live block?'))return;
   delete MLIVE[id];renderFresh();
@@ -15416,12 +15529,12 @@ function spMgrRowHTML(it){
   var slug=spSlug(it._originalName||it.name);
   var pr=spPromoted(it);
   if(pr)return '<div class="sp-mgr-row">Manager only — on the permanent menu ('+esc(pr.section)+'); bakes in on the next menu update.'+
-    '<span class="sp-promote"><button class="sp-btn" onclick="spDemote(\''+slug+'\')">Back to Specials</button>'+
-    '<button class="sp-btn" onclick="spSetActive(\''+slug+'\',false)">Take off the menu</button></span></div>';
+    '<span class="sp-promote"><button class="sp-btn" onclick="spDemote(\''+jq(slug)+'\')">Back to Specials</button>'+
+    '<button class="sp-btn" onclick="spSetActive(\''+jq(slug)+'\',false)">Take off the menu</button></span></div>';
   return '<div class="sp-mgr-row">Manager only<span class="sp-promote">'+
-    '<button class="sp-btn" onclick="spSetActive(\''+slug+'\',false)">Hide</button>'+
+    '<button class="sp-btn" onclick="spSetActive(\''+jq(slug)+'\',false)">Hide</button>'+
     '<select id="sp-sec-'+slug+'" onclick="event.stopPropagation()">'+spSectionOpts()+'</select>'+
-    '<button class="sp-btn" onclick="spPromote(\''+slug+'\')">Add to permanent menu</button></span></div>';
+    '<button class="sp-btn" onclick="spPromote(\''+jq(slug)+'\')">Add to permanent menu</button></span></div>';
 }
 function spSectionExists(name){return name==='Dessert'||((SF.menu&&SF.menu.food)||[]).some(function(s){return s.section===name;});}
 function specialsBlockHTML(){
@@ -15437,7 +15550,7 @@ function specialsBlockHTML(){
     h+='<div class="sp-hidden-head">Off the menu right now — managers only</div>';
     hidden.forEach(function(it){
       var slug=spSlug(it.name);
-      h+='<div class="sp-hidden-row"><span class="serif">'+esc(it.name)+'</span><span class="sp-promote"><button class="sp-btn" onclick="spSetActive(\''+slug+'\',true)">Put back on</button><button class="sp-btn" onclick="spRemove(\''+slug+'\')">Remove</button></span></div>';
+      h+='<div class="sp-hidden-row"><span class="serif">'+esc(it.name)+'</span><span class="sp-promote"><button class="sp-btn" onclick="spSetActive(\''+jq(slug)+'\',true)">Put back on</button><button class="sp-btn" onclick="spRemove(\''+jq(slug)+'\')">Remove</button></span></div>';
     });
   }
   return h+'</div>';
@@ -15840,7 +15953,7 @@ function openConfirmModal(origName,idx){
   var h='<div class="cf-q">'+esc(n.label)+'</div>';
   h+='<div class="em-field"><label for="cf-text">Answer</label><textarea id="cf-text" style="min-height:80px" placeholder="Answer the way you would tell a server.">'+esc(n.std||'')+'</textarea></div>';
   h+='<div class="cf-alg"><div class="cf-alg-head">Allergens on this dish — tap to change</div><div class="em-alg-grid">'+ALL_ALLERGENS.map(function(a){
-    return '<div class="em-alg-item'+(s.has(a)?' on':'')+'" data-dish="'+esc(origName)+'" data-alg="'+a+'" onclick="kqToggleAlg(this)"><span>'+(ALG[a]||a)+'</span> <span style="font-size:10px">'+a+'</span></div>'; }).join('')+'</div></div>';
+    return '<div class="em-alg-item'+(s.has(a)?' on':'')+'" data-dish="'+sfKeep(origName)+'" data-alg="'+a+'" onclick="kqToggleAlg(this)"><span>'+(ALG[a]||a)+'</span> <span style="font-size:10px">'+a+'</span></div>'; }).join('')+'</div></div>';
   h+='<div class="em-actions" style="margin-top:8px"><button class="em-save" onclick="cfPlainSave()">Save to the card</button><button class="em-cancel" onclick="cfClose()">Cancel</button></div>';
   $('cfBody').innerHTML=h;
   $('confirmModal').classList.add('open');
@@ -15997,7 +16110,7 @@ const ORD_BUYER='san_fermo';
    attestation/SDK failure never blocks the order composer. */
 let _remyAcDone=false;
 function getRemyApp(){
-  const app=(firebase.apps||[]).find(a=>a.name==='remy')||firebase.initializeApp(window.REMY_ORDERS_CONFIG,'remy');
+  const app=(firebase.apps||[]).find(a=>a.name==='remy')||sfStart(window.REMY_ORDERS_CONFIG,'remy');
   if(!_remyAcDone){try{if(firebase.appCheck&&firebase.appCheck.ReCaptchaEnterpriseProvider){firebase.appCheck(app).activate(new firebase.appCheck.ReCaptchaEnterpriseProvider('6LcpDDMtAAAAANRyfWfGCd6uPgDsMlIsbFRBiozb'),true);_remyAcDone=true;}}catch(e){}}
   return app;
 }
@@ -16276,7 +16389,7 @@ function scwsPeriodRange(key){
 const SL={app:null,auth:null,db:null,user:undefined,drop:false,busy:false,run:0,msg:'',wait:[]};
 function slBoot(){
   if(SL.app)return true; if(!window.firebase||!firebase.initializeApp||!window.FIREBASE_CONFIG)return false;
-  try{ const a=firebase.initializeApp(window.FIREBASE_CONFIG,'scws'); SL.auth=a.auth(); SL.db=a.firestore(); SL.app=a;
+  try{ const a=sfStart(window.FIREBASE_CONFIG,'scws'); SL.auth=a.auth(); SL.db=a.firestore(); SL.app=a;
     SL.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){});
     SL.auth.onAuthStateChanged(function(u){
       if(SL.drop){ SL.drop=false; if(u){ SL.auth.signOut().catch(function(){}); u=null; } }
@@ -16694,14 +16807,14 @@ function scwsEdPaint(){
     const pct=Math.round(F.mult(r.name)*100);
     h+='<tr><td class="nm">'+esc(r.name)+'</td>'
       +'<td style="color:var(--card-soft);font-size:12px">'+(r.hours||0)+'h</td>'
-      +'<td><span class="seg" data-n="'+esc(r.name)+'">'
+      +'<td><span class="seg" data-n="'+sfKeep(r.name)+'">'
       +'<button data-v="split" class="'+(st==='split'?'on':'')+'">Pool</button>'
       +'<button data-v="comm" class="'+(st==='comm'?'on':'')+'">House</button>'
       +'<button data-v="off" class="'+(st==='off'?'on':'')+'">—</button></span></td>'
       +'<td style="text-align:right;white-space:nowrap">'
       +(st==='off'?'<span style="color:var(--card-soft);font-size:12px">—</span>'
         :'<input class="scws-pct" type="number" min="0" max="100" step="5" data-i="'+i+'" '
-         +'data-n="'+esc(r.name)+'" value="'+pct+'" aria-label="percent of a share for '+esc(r.name)+'"><span class="scws-pctm">%</span>')
+         +'data-n="'+sfKeep(r.name)+'" value="'+pct+'" aria-label="percent of a share for '+esc(r.name)+'"><span class="scws-pctm">%</span>')
       +'</td>'
       +'<td style="text-align:right;min-width:74px" id="scwsEdAmt'+i+'"></td></tr>';
   });
@@ -17055,7 +17168,7 @@ function srvPaint(dates){
     h+='<div class="srv-scroll"><table class="scws-tbl srv-tbl"><thead><tr><th>Name</th><th>Glass</th><th>Bottles</th><th>Count</th><th>Avg bottle</th><th>Bottle share</th><th>Wine % of sales</th></tr></thead><tbody>';
     A.rows.filter(r=>r.gl+r.btl>0).sort((a,b)=>(b.gl+b.btl)-(a.gl+a.btl)).forEach(r=>{
       const w=r.gl+r.btl, k='w:'+r.name;
-      h+=`<tr class="srv-row" data-k="${esc(k)}"><td class="nm">${caret(k)}${esc(r.name)}</td><td>${scwsMoney(r.gl)}</td><td>${scwsMoney(r.btl)}</td><td>${r.btl_n}</td>`
+      h+=`<tr class="srv-row" data-k="${sfKeep(k)}"><td class="nm">${caret(k)}${esc(r.name)}</td><td>${scwsMoney(r.gl)}</td><td>${scwsMoney(r.btl)}</td><td>${r.btl_n}</td>`
         +`<td>${r.btl_n?scwsMoney(r.btl/r.btl_n):'—'}</td><td>${w?Math.round(r.btl/w*100):0}%</td><td>${r.net?Math.round(w/r.net*100):0}%</td></tr>`;
       if(SRV.open[k]){
         const its=Object.keys(r.items).map(x=>r.items[x]).filter(i=>i.c==='Wine Bottles'||i.c==='Wine by the Glass').sort((a,b)=>b.t-a.t);
@@ -17070,7 +17183,7 @@ function srvPaint(dates){
     A.rows.forEach(r=>{
       const k='s:'+r.name, gt=SRV_GROUPS.reduce((a,g)=>a+Math.max(0,r.groups[g[0]]||0),0);
       const bar=SRV_GROUPS.map(g=>{const v=Math.max(0,r.groups[g[0]]||0); return v&&gt?`<i style="width:${(v/gt*100).toFixed(1)}%;background:${g[2]}" title="${g[1]} ${scwsMoney(v)}"></i>`:'';}).join('');
-      h+=`<tr class="srv-row" data-k="${esc(k)}"><td class="nm">${caret(k)}${esc(r.name)}</td><td>${scwsMoney(r.net)}</td><td>${A.total?(r.net/A.total*100).toFixed(1):'0'}%</td>`
+      h+=`<tr class="srv-row" data-k="${sfKeep(k)}"><td class="nm">${caret(k)}${esc(r.name)}</td><td>${scwsMoney(r.net)}</td><td>${A.total?(r.net/A.total*100).toFixed(1):'0'}%</td>`
         +`<td>${r.checks||'—'}</td><td>${r.checks?scwsMoney(r.net/r.checks):'—'}</td>${one?'':`<td>${r.nights}</td>`}<td class="srv-barcell"><div class="srv-bar">${bar}</div></td></tr>`;
       if(SRV.open[k]){
         const mix=SRV_GROUPS.filter(g=>(r.groups[g[0]]||0)>0).map(g=>`${g[1]} ${scwsMoney(r.groups[g[0]])} (${gt?Math.round(r.groups[g[0]]/gt*100):0}%)`).join(' · ');
@@ -17143,7 +17256,7 @@ function mpRender(){
   const b=$('mpBody'); if(!b)return; if(!mpCan()){ b.innerHTML=''; return; }
   const T=[['srv','What a server sees'],['kit','What the kitchen sees'],['sam','What you approve']]; if(MP_LOCK)T.push(['lock','Lock test']);
   b.innerHTML='<div class="mp-demo"><b>Sample.</b> Every name and number here is made up. Only Sam can open this page.<div class="mp-seg">'
-    +T.map(function(t){return '<button class="'+(MP.side===t[0]?'on':'')+'" aria-pressed="'+(MP.side===t[0])+'" onclick="mpSide(\''+t[0]+'\')">'+t[1]+'</button>';}).join('')+'</div></div>'
+    +T.map(function(t){return '<button class="'+(MP.side===t[0]?'on':'')+'" aria-pressed="'+(MP.side===t[0])+'" onclick="mpSide(\''+jq(t[0])+'\')">'+t[1]+'</button>';}).join('')+'</div></div>'
     +(MP.side==='sam'?mpSamHTML():MP.side==='lock'?mpLockHTML():mpMeHTML());
 }
 function mpSide(s){ mpKeep(); MP.side=s; MP.err=''; MP.open=MP.edit=false; MP.per=0; mpRender(); }
@@ -17213,7 +17326,7 @@ function mpGuard(){ if(!mpCan())mpDrop(); }   // ODO-3: the session changed in a
 let MPL={app:null,auth:null,db:null,run:0,ready:'',pend:false,leaving:0,stuck:false,busy:false,slow:false,res:null,tm:null};
 function mpLockBoot(){   // on drawing the tab, not on the tap: Safari only lets a pop-up open straight from the tap
   if(MPL.app)return true; if(!window.firebase||!firebase.initializeApp||!window.FIREBASE_CONFIG)return false;
-  try{ const a=firebase.initializeApp(window.FIREBASE_CONFIG,'mypay'); MPL.auth=a.auth(); MPL.db=a.firestore(); MPL.app=a; MPL.ready='wait';   // ODO-1: no test until Google's side has agreed to keep nothing on the phone
+  try{ const a=sfStart(window.FIREBASE_CONFIG,'mypay'); MPL.auth=a.auth(); MPL.db=a.firestore(); MPL.app=a; MPL.ready='wait';   // ODO-1: no test until Google's side has agreed to keep nothing on the phone
     MPL.auth.setPersistence(firebase.auth.Auth.Persistence.NONE).then(function(){ MPL.ready='yes'; mpLockPaint(); },function(){ MPL.ready='no'; mpLockPaint(); }); }catch(e){ return false; }
   return true; }
 function mpLockDrop(){ MPL.run++; MPL.busy=MPL.slow=false; MPL.res=null; clearTimeout(MPL.tm); mpLockOut(); }
