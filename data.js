@@ -20337,6 +20337,10 @@ window.SF = {
     "key": "vandori-bubbles",
     "oz": 2.5
    },
+   "Compliments of San Fermo": {
+    "key": "vandori-bubbles",
+    "oz": 2.5
+   },
    "Ya Sure You Betcha": {
     "key": "vandori-bubbles",
     "oz": 2
@@ -20539,5 +20543,5 @@ window.SF = {
    }
   ]
  },
- "build": "1798756645"
+ "build": "1798764540"
 };
