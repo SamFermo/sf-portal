@@ -9562,7 +9562,7 @@ window.SF = {
      "",
      "",
      "Sup Server",
-     "3:30 Bar",
+     "",
      ""
     ],
     "covNotes": [
@@ -9583,7 +9583,7 @@ window.SF = {
        "",
        "",
        "Float",
-       "Float",
+       "MD",
        "Float"
       ]
      },
@@ -9619,7 +9619,7 @@ window.SF = {
        "",
        "3:30 serve",
        "3:30 Bar",
-       "Sup Server",
+       "3:30 Bar",
        "3:30 Bar"
       ]
      },
@@ -9715,7 +9715,7 @@ window.SF = {
        "MD",
        "MD",
        "MD",
-       "MD",
+       "Sup Server",
        "MD"
       ]
      }
@@ -20543,5 +20543,5 @@ window.SF = {
    }
   ]
  },
- "build": "1798829992"
+ "build": "1798837138"
 };
