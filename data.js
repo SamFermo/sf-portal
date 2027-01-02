@@ -1100,21 +1100,21 @@ window.SF = {
   },
   {
    "section": "White/Rosé/Orange",
-   "name": "House White: Borgo Savaian Pinot Grigio, Collio DOC",
-   "vintage": "2025",
-   "region": "Collio DOC, Friuli-Venezia Giulia, Italy",
+   "name": "House White: Brigaldara Soave DOC",
+   "vintage": "2023",
+   "region": "Soave DOC, Veneto, Italy",
    "type": "white",
    "glass": "13",
    "bottle": "50",
-   "grapes": "100% Pinot Grigio",
-   "pour": "Deep straw yellow, with acacia flower and white orchard fruit — banana and pear — leading to a notably intense palate. A richer, Collio style of Pinot Grigio.",
-   "producer": "From the Bastiani family's Borgo Savaian estate at Cormons in the Collio, the same growers behind the Masaret orange wine. The Pinot Grigio comes off ponca, the stratified marl-and-sandstone soil of the Collio hills, from vines averaging around 15 years, in a temperate Upper Adriatic climate moderated by the nearby sea. We pour the 2025. ABV was not on the fresh sheet; confirm with your lead before quoting it.",
-   "winemaking": "100% Pinot Grigio off ponca (marl and sandstone) in the Collio; vines about 15 years old. Vinified and matured in stainless steel for 5–6 months.",
+   "grapes": "100% Garganega",
+   "pour": "Yellow apple and citrus with delicate floral notes and hints of mint and chamomile. Smooth and fluid on the palate, lifted by vibrant freshness and a subtle mineral touch, finishing clean.",
+   "producer": "Brigaldara belongs to the Cesari family, who have owned the villa and land since 1928, in the hills north of Verona. They're far better known for Amarone and Valpolicella, and they make our Valpolicella too.",
+   "winemaking": "100% Garganega from vines planted in 1980, hand-harvested in the second half of September. Temperature-controlled vinification, 6 months in stainless steel.",
    "has_notes": true,
    "specs": [
     {
      "label": "Body",
-     "rating": 3,
+     "rating": 2,
      "low": "light",
      "high": "full"
     },
@@ -1139,26 +1139,19 @@ window.SF = {
    ],
    "pronguide": [
     {
-     "term": "Borgo Savaian",
-     "pron": "BOR-goh sah-vah-YAHN"
+     "term": "Brigaldara",
+     "pron": "bree-gahl-DAH-rah"
     },
     {
-     "term": "Pinot Grigio",
-     "pron": "PEE-noh GREE-joh"
+     "term": "Soave",
+     "pron": "soh-AH-veh"
     },
     {
-     "term": "Collio",
-     "pron": "KOHL-lyoh"
-    },
-    {
-     "term": "Cormons",
-     "pron": "KOR-mohns"
-    },
-    {
-     "term": "ponca",
-     "pron": "POHN-kah"
+     "term": "Garganega",
+     "pron": "gar-GAH-neh-gah"
     }
-   ]
+   ],
+   "added": "2027-01-01"
   },
   {
    "section": "White/Rosé/Orange",
@@ -1283,64 +1276,6 @@ window.SF = {
   },
   {
    "section": "White/Rosé/Orange",
-   "name": "Angelo Negro Vino Bianco, Unfiltered Arneis",
-   "vintage": "2024",
-   "region": "Piedmont, Italy",
-   "type": "white",
-   "glass": "15",
-   "bottle": "60",
-   "grapes": "100% Arneis",
-   "pour": "Tangerine, ripe pear, and lychee — unfiltered and unfined, so it carries a pleasing textural weight and mineral, slightly saline finish. A more expressive, natural take on Piedmont's signature white grape.",
-   "producer": "Angelo Negro & Figli has farmed in the Roero hills of Monteu Roero since 1670, making them one of the region's defining estates. Patriarch Giovanni Negro vinified the first dry Roero Arneis on record in 1971. Current winemaker Angelo Negro works exclusively with indigenous varieties across 70 organically farmed hectares on sandy, fossil-laden soils.",
-   "winemaking": "Hand-harvested Arneis, cryo-macerated for 8–10 hours, then fermented with native yeasts in stainless steel. Matured for 4+ months on the lees with regular bâtonnage. Bottled unfiltered and unfined.",
-   "has_notes": true,
-   "specs": [
-    {
-     "label": "Body",
-     "rating": 2,
-     "low": "light",
-     "high": "full"
-    },
-    {
-     "label": "Dryness",
-     "rating": 5,
-     "low": "sweet",
-     "high": "bone dry"
-    },
-    {
-     "label": "Acidity",
-     "rating": 4,
-     "low": "soft",
-     "high": "bright"
-    },
-    {
-     "label": "Tannins",
-     "rating": 1,
-     "low": "none",
-     "high": "grippy"
-    }
-   ],
-   "pronguide": [
-    {
-     "term": "Angelo Negro",
-     "pron": "AHN-jeh-loh NEH-groh"
-    },
-    {
-     "term": "Arneis",
-     "pron": "ar-NAY-ss"
-    },
-    {
-     "term": "Roero",
-     "pron": "roh-EH-roh"
-    },
-    {
-     "term": "bâtonnage",
-     "pron": "bah-toh-NAHJ"
-    }
-   ]
-  },
-  {
-   "section": "White/Rosé/Orange",
    "name": "Vigna del Lauro Sauvignon Blanc, Collio DOC",
    "vintage": "2024",
    "region": "Collio, Friuli-Venezia Giulia, Italy",
@@ -1455,65 +1390,6 @@ window.SF = {
      "pron": "teh-ree-CHOH-lah"
     }
    ]
-  },
-  {
-   "section": "White/Rosé/Orange",
-   "name": "Rocca del Principe Fiano di Avellino DOCG",
-   "vintage": "2025",
-   "region": "Campania (Lapio, Irpinia), Italy",
-   "type": "white",
-   "glass": "17",
-   "bottle": "70",
-   "grapes": "100% Fiano",
-   "pour": "White peach, lemon, lime, and crushed stone on the nose, lifted by flowers and aromatic herbs. Pure, fresh, and juicy on the palate, finishing with outstanding length and great acidity — a textbook, mineral-driven Fiano di Avellino.",
-   "producer": "Rocca del Principe is a small family estate in Lapio, one of the most respected crus for Fiano di Avellino. Vines (10-25 years) sit at 500-600 meters on the Arianiello hillside, split between complex volcanic soils and calcareous clay. Around 13.5% ABV per the importer, Indigenous Selections — confirm with your lead before quoting.",
-   "winemaking": "100% Fiano, hand-harvested. Fermented in stainless steel with partial malolactic, then aged on the fine lees in stainless for 10 months, plus a minimum 3-4 months in bottle before release.",
-   "has_notes": true,
-   "specs": [
-    {
-     "label": "Body",
-     "rating": 3,
-     "low": "light",
-     "high": "full"
-    },
-    {
-     "label": "Dryness",
-     "rating": 4,
-     "low": "sweet",
-     "high": "bone dry"
-    },
-    {
-     "label": "Acidity",
-     "rating": 5,
-     "low": "soft",
-     "high": "bright"
-    },
-    {
-     "label": "Tannins",
-     "rating": 1,
-     "low": "none",
-     "high": "grippy"
-    }
-   ],
-   "pronguide": [
-    {
-     "term": "Fiano di Avellino",
-     "pron": "fee-AH-noh dee ah-vel-LEE-noh"
-    },
-    {
-     "term": "Rocca del Principe",
-     "pron": "ROH-kah del PREEN-chee-peh"
-    },
-    {
-     "term": "Lapio",
-     "pron": "LAH-pyoh"
-    },
-    {
-     "term": "Irpinia",
-     "pron": "eer-PEE-nyah"
-    }
-   ],
-   "added": "2026-07-18"
   },
   {
    "section": "White/Rosé/Orange",
@@ -1695,104 +1571,6 @@ window.SF = {
     }
    ],
    "added": "2026-12-12"
-  },
-  {
-   "section": "White/Rosé/Orange",
-   "name": "Viberti \"Derthona\" Timorasso, Colli Tortonesi DOC",
-   "vintage": "2023",
-   "region": "Monleale, Colli Tortonesi, Piedmont, Italy",
-   "type": "white",
-   "glass": "",
-   "bottle": "95",
-   "grapes": "100% Timorasso",
-   "pour": "Straw yellow in youth, turning golden with age. Peach, acacia flower and hawthorn up front, with the hydrocarbon and mineral notes Timorasso is famous for emerging after a few years in bottle. High acidity and low pH keep it taut and long-lived, with no malolactic. Serve around 14°C, and don't be afraid to cellar it 15 years or more.",
-   "producer": "Viberti Giovanni farms 9.5 hectares in the upper part of Monleale, a medieval hill town central to the Timorasso revival of the 1980s led by Walter Massa. The vineyards sit at around 400 meters with east to southeast exposure on light, clay-limestone soils ideal for the grape. \"Derthona\" is the ancient Latin name for nearby Tortona, heart of the four valleys that have always grown this rare Piedmontese white, one of the oldest and among the few capable of great long-aging wines.",
-   "winemaking": "Grapes are harvested in mid-September from the upper part of Monleale at 350 meters and trucked refrigerated to the Barolo winery. Pneumatic pressing, cold settling, and fermentation at 12°C for 10 to 14 days, then storage on fine lees. Malolactic does not occur, blocked by the cold and the grape's naturally high acidity and low pH. The wine then matures on its lees for 10 to 12 months with weekly batonnage.",
-   "has_notes": true,
-   "pronguide": [
-    {
-     "term": "Viberti",
-     "pron": "vee-BEHR-tee"
-    },
-    {
-     "term": "Derthona",
-     "pron": "der-TOH-nah"
-    },
-    {
-     "term": "Timorasso",
-     "pron": "tee-moh-RAH-soh"
-    },
-    {
-     "term": "Colli Tortonesi",
-     "pron": "KOH-lee tor-toh-NEH-zee"
-    },
-    {
-     "term": "Monleale",
-     "pron": "mohn-leh-AH-leh"
-    },
-    {
-     "term": "batonnage",
-     "pron": "bah-toh-NAHZH"
-    }
-   ]
-  },
-  {
-   "section": "White/Rosé/Orange",
-   "name": "Terlan \"Terlaner I\" Primo Grande Cuvee DOC",
-   "vintage": "2021",
-   "region": "Alto Adige, Italy",
-   "type": "white",
-   "glass": "",
-   "bottle": "340",
-   "grapes": "65% Pinot Bianco, 33% Chardonnay, 2% Sauvignon",
-   "pour": "Rich and complex — citrus fruit, white pepper, herbs, and a delicate smoky note on the nose; extraordinary structure and subtle texture on the palate with an extremely long mineral finish. The supreme expression of a unique terroir.",
-   "producer": "Kellerei Cantina Terlan (Terlano), Alto Adige. Only 3,190 bottles produced. This old cuvée dates to the winery's founding; Pinot Bianco provides freshness and acid structure, Chardonnay adds warmth and mellowness, Sauvignon contributes aromatic finesse.",
-   "winemaking": "Gentle whole-cluster pressing; natural must sedimentation. Slow fermentation in 12hl oak casks; malolactic fermentation and aging on lees for 12 months in large wooden barrels. Assembled May 2023, bottled August 2023.",
-   "has_notes": true,
-   "specs": [
-    {
-     "label": "Body",
-     "rating": 4,
-     "low": "light",
-     "high": "full"
-    },
-    {
-     "label": "Dryness",
-     "rating": 5,
-     "low": "sweet",
-     "high": "bone dry"
-    },
-    {
-     "label": "Acidity",
-     "rating": 4,
-     "low": "soft",
-     "high": "bright"
-    },
-    {
-     "label": "Tannins",
-     "rating": 1,
-     "low": "none",
-     "high": "grippy"
-    }
-   ],
-   "pronguide": [
-    {
-     "term": "Terlan / Terlano",
-     "pron": "tehr-LAHN / tehr-LAH-noh"
-    },
-    {
-     "term": "Terlaner",
-     "pron": "tehr-LAH-ner"
-    },
-    {
-     "term": "Pinot Bianco",
-     "pron": "PEE-noh BYAHN-koh"
-    },
-    {
-     "term": "Kellerei Cantina",
-     "pron": "keh-leh-RYE kahn-TEE-nah"
-    }
-   ]
   },
   {
    "section": "Red",
@@ -2661,60 +2439,6 @@ window.SF = {
     {
      "term": "Nebbiolo",
      "pron": "neb-BYOH-loh"
-    }
-   ]
-  },
-  {
-   "section": "Red",
-   "name": "Ferrante Chianti Colli Senesi DOCG",
-   "vintage": "2024",
-   "region": "Tuscany, Italy",
-   "type": "red",
-   "glass": "",
-   "bottle": "",
-   "grapes": "100% Sangiovese",
-   "pour": "Young and elegant — ruby red with black-cherry and plum fruit over bramble, dry and balanced with a fresh, velvety finish. An easy, food-friendly Sangiovese.",
-   "producer": "Chianti Colli Senesi is the Chianti subzone in the hills south of Siena, one of the largest in the DOCG and known for brighter, earlier-drinking Sangiovese. Estate details for the Ferrante bottling could not be confirmed in research; confirm the producer background with your lead before quoting.",
-   "winemaking": "100% Sangiovese, 2024 vintage.",
-   "has_notes": true,
-   "specs": [
-    {
-     "label": "Body",
-     "rating": 2,
-     "low": "light",
-     "high": "full"
-    },
-    {
-     "label": "Dryness",
-     "rating": 5,
-     "low": "sweet",
-     "high": "bone dry"
-    },
-    {
-     "label": "Acidity",
-     "rating": 4,
-     "low": "soft",
-     "high": "bright"
-    },
-    {
-     "label": "Tannins",
-     "rating": 2,
-     "low": "none",
-     "high": "grippy"
-    }
-   ],
-   "pronguide": [
-    {
-     "term": "Ferrante",
-     "pron": "feh-RAHN-teh"
-    },
-    {
-     "term": "Chianti Colli Senesi",
-     "pron": "KYAHN-tee KOHL-lee seh-NEH-zee"
-    },
-    {
-     "term": "Sangiovese",
-     "pron": "san-joh-VEH-zeh"
     }
    ]
   }
@@ -19437,7 +19161,7 @@ window.SF = {
    },
    {
     "key": "le-vaglie-verdicchio-house-white",
-    "name": "House White: Brigaldara Soave DOC 2023 (pouring Borgo PG until gone)",
+    "name": "House White: Brigaldara Soave DOC 2023",
     "short": "Soave",
     "type": "White",
     "status": "core-glass",
@@ -20543,5 +20267,5 @@ window.SF = {
    }
   ]
  },
- "build": "1798871320"
+ "build": "1798871847"
 };
