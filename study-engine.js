@@ -112,8 +112,10 @@ const clip = (s, n) => (s && s.length > n ? s.slice(0, n).replace(/\s+\S*$/, "")
 // A card's "why" ends with the note for its subject, so the answer connects to the
 // grape's structure or the place's logic rather than restating the label. Sam,
 // 2026-10-06: "understand wine from the ground up, with our bottles as examples."
-function teach(c, kind, name) {
-  const n = c.teach && c.teach[kind] && c.teach[kind][name];
+// "Chardonnay@Tuscany" wins over "Chardonnay" for a Tuscan wine: the plain note is about Champagne.
+function teach(c, kind, name, w) {
+  const set = (c.teach && c.teach[kind]) || {};
+  const n = (w && set[`${name}@${region(w)}`]) || set[name];
   return n && n.note ? " " + n.note : "";
 }
 const spec = (w, label) => { const s = (w.specs || []).find((x) => x.label === label); return s ? s.rating : null; };
@@ -237,7 +239,7 @@ const GENERATORS = [
       return {
         key: `wine.grape|${w.id}`, ref: { type: "wine", name: w.name }, concept: `wine.grape.${slug(w.grapes[0])}`,
         form: "choice", stem: `What grape is ${label(w, c)} made from?`, ...ch,
-        why: `${w.name} — 100% ${w.grapes[0]}.` + teach(c, "grapes", w.grapes[0]),
+        why: `${w.name} — 100% ${w.grapes[0]}.` + teach(c, "grapes", w.grapes[0], w),
       };
     },
   },
@@ -254,8 +256,8 @@ const GENERATORS = [
         form: "choice", stem: `Is the ${w.name} on our list right now?`,
         choices: ["Yes", "No"], answer: onList ? 0 : 1,
         why: onList
-          ? `Yes — it is on the printed list.`
-          : `No. It was on the list once and is kept in the inventory sheet for price tracking, but it is not in the building.`,
+          ? `Yes, it is on our list.`
+          : `No. The wine count still tracks it, but it is not on our list.`,
       };
     },
   },
@@ -263,6 +265,7 @@ const GENERATORS = [
     id: "wine.btg", weight: 1,
     make(c, rng) {
       const w = pick(keepers(c), rng);
+      if (!w) return null;
       const byGlass = w.status === "core-glass";
       return {
         key: `wine.btg|${w.id}`, ref: { type: "wine", name: w.name }, concept: "wine.list.btg",
@@ -277,6 +280,7 @@ const GENERATORS = [
     make(c, rng) {
       const pool = keepers(c).filter((w) => w.bottle);
       const a = pick(pool, rng);
+      if (!a) return null;
       const b = pick(pool.filter((w) => w.bottle !== a.bottle && w.type === a.type), rng);
       if (!b) return null;
       const dearer = a.bottle > b.bottle ? a : b;
@@ -308,7 +312,7 @@ const GENERATORS = [
         form: "choice",
         stem: `A guest likes the look of the ${target.name} at $${target.bottle} but wants to spend about half that. What do you pour?`,
         ...ch,
-        why: `${right.name} at $${right.bottle} is the closest ${right.type} under $${cap}.` + teach(c, "grapes", right.grapes[0]),
+        why: `${right.name} at $${right.bottle} is the closest ${right.type} under $${cap}.` + teach(c, "grapes", right.grapes[0], right),
       };
     },
   },
@@ -334,7 +338,8 @@ const GENERATORS = [
   {
     id: "wine.phaseout", weight: 1,
     make(c, rng) {
-      const w = pick(c.wines, rng);
+      const w = pick(c.wines.filter((x) => !x.stand_in), rng);
+      if (!w) return null;
       const going = w.status === "phase-out";
       return {
         key: `wine.phaseout|${w.id}`, ref: { type: "wine", name: w.name }, concept: "wine.list.phaseout",
@@ -354,6 +359,7 @@ const GENERATORS = [
       if (!w) return null;
       const fields = [["pour", "Which wine is this pour note for?"], ["producer_note", "Whose story is this?"],
                       ["winemaking", "Which wine is made this way?"]].filter(([f]) => w[f] && w[f].length > 60);
+      if (!fields.length) return null;
       const [field, stem] = pick(fields, rng);
       const hide = [w.name, ...w.grapes, w.region, producer(w, c) || ""];
       const text = clip(redact(w[field], hide), 230);
@@ -364,7 +370,7 @@ const GENERATORS = [
       return {
         key: `wine.note|${w.id}|${field}`, ref: { type: "wine", name: w.name }, concept: `wine.note.${w.id.replace(/^wine:/, "")}`,
         form: "choice", stem: `${stem} "${text}"`, ...ch,
-        why: `${w.name}. ${clip(w[field], 220)}` + teach(c, "grapes", w.grapes[0]),
+        why: `${w.name}. ${clip(w[field], 220)}` + teach(c, "grapes", w.grapes[0], w),
       };
     },
   },
@@ -453,7 +459,7 @@ const GENERATORS = [
         concept: `wine.structure.${slug(axis)}`, form: "choice",
         stem: `Two ${a.type}s. Which is ${word}, and what in the grape tells you?`,
         choices: all.map((w) => w.name), answer: all.indexOf(right),
-        why: `${right.name} (${right.grapes[0]}) scores ${spec(right, axis)}/5 on ${axis.toLowerCase()}; ${other.name} (${other.grapes[0]}) ${spec(other, axis)}/5.` + teach(c, "grapes", right.grapes[0]),
+        why: `${right.name} (${right.grapes[0]}) scores ${spec(right, axis)}/5 on ${axis.toLowerCase()}; ${other.name} (${other.grapes[0]}) ${spec(other, axis)}/5.` + teach(c, "grapes", right.grapes[0], right),
       };
     },
   },
@@ -476,7 +482,7 @@ const GENERATORS = [
         key: `wine.lighter|${target.id}|${right.id}`, ref: { type: "wine", name: right.name }, concept: `wine.grape.${slug(g)}`,
         form: "choice",
         stem: `A guest loved the ${target.name} and wants the same family, but lighter. What do you pour?`, ...ch,
-        why: `Same grape — ${g}. ${right.name} is body ${spec(right, "Body")}/5 against ${spec(target, "Body")}/5, and $${right.bottle} against $${target.bottle}.` + teach(c, "grapes", g),
+        why: `Same grape — ${g}. ${right.name} is body ${spec(right, "Body")}/5 against ${spec(target, "Body")}/5, and $${right.bottle} against $${target.bottle}.` + teach(c, "grapes", g, right),
       };
     },
   },
@@ -651,19 +657,20 @@ const GENERATORS = [
       return {
         key: `wine.grape.set|${right.id}|${slug(g)}`, ref: { type: "wine", name: right.name }, concept: `wine.grape.${slug(g)}`,
         form: "choice", stem: `Which of these is made from ${g}?`, ...ch,
-        why: `${right.name} — ${right.grapes.join(", ")}, ${right.region}.` + teach(c, "grapes", g),
+        why: `${right.name} — ${right.grapes.join(", ")}, ${right.region}.` + teach(c, "grapes", g, right),
       };
     },
   },
   {
-    // One producer, more than one wine on the list. Brigaldara (Soave + Valpolicella),
-    // Ruggeri Corsini (Matot + Armujan), La Spinetta, Terre Nere.
+    // One producer, more than one wine on the list, such as Ruggeri Corsini (Matot + Armujan).
+    // A house with only one wine left on the list is skipped.
     id: "wine.producer", weight: 1,
     make(c, rng) {
-      const houses = ["Brigaldara","Ruggeri Corsini","La Spinetta","Terre Nere","Viberti"];
+      const houses = ["Brigaldara","Ruggeri Corsini","La Spinetta","Terre Nere","Viberti","Felsina","Borgo Savaian"]
+        .filter((x) => c.wines.filter((w) => w.name.includes(x)).length >= 2);
       const h = pick(houses, rng);
+      if (!h) return null;
       const mine = c.wines.filter((w) => w.name.includes(h));
-      if (mine.length < 2) return null;
       const a = pick(mine, rng);
       const b = pick(mine.filter((w) => w.id !== a.id), rng);
       if (!b) return null;
